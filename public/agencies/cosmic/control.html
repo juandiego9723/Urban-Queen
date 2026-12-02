@@ -1839,6 +1839,10 @@
                                     </div>
                                 </div>
                             </div>
+                            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-top:12px;background:var(--surface);padding:10px 14px;border-radius:10px;border:1px solid var(--border);">
+                                <input type="checkbox" id="clasicoMostrarActivadores" checked onchange="guardarFutbolConfig(true)">
+                                <span class="label" style="text-transform:none;letter-spacing:0;font-weight:600;margin:0;font-size:13px;">🎁 Mostrar Regalos Activadores en Clásico y HUD Clásico</span>
+                            </label>
                             <div class="row-3" style="margin-top:10px">
                                 <button class="btn btn-primary btn-full" onclick="guardarFutbolConfig()">💾 Guardar
                                     Equipos</button>
@@ -4762,12 +4766,16 @@
 
                     renderChecks(eq1Miembros, 'eq1Miembros');
                     renderChecks(eq2Miembros, 'eq2Miembros');
+
+                    if (document.getElementById('clasicoMostrarActivadores')) {
+                        document.getElementById('clasicoMostrarActivadores').checked = config.mostrarActivadores !== false;
+                    }
                 } catch (e) {
                     console.error("Error al cargar config de futbol:", e);
                 }
             }
 
-            async function guardarFutbolConfig() {
+            async function guardarFutbolConfig(silencioso = false) {
                 const getChecked = (containerId) => {
                     const inputs = document.getElementById(containerId).querySelectorAll('input[type="checkbox"]:checked');
                     return Array.from(inputs).map(inp => inp.value);
@@ -4787,11 +4795,13 @@
                         color1: document.getElementById('eq2Color1').value,
                         color2: document.getElementById('eq2Color2').value,
                         miembros: getChecked('eq2Miembros')
-                    }
+                    },
+                    mostrarActivadores: document.getElementById('clasicoMostrarActivadores') ? document.getElementById('clasicoMostrarActivadores').checked : true
                 };
 
                 if (!config.equipo1.nombre || !config.equipo2.nombre) {
-                    return alert('Los nombres de los equipos son obligatorios.');
+                    if (!silencioso) alert('Los nombres de los equipos son obligatorios.');
+                    return;
                 }
 
                 try {
@@ -4800,9 +4810,11 @@
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(config)
                     });
-                    alert('✅ Equipos guardados exitosamente');
+                    if (!silencioso) {
+                        alert('✅ Equipos guardados exitosamente');
+                    }
                 } catch (e) {
-                    alert('Error al guardar equipos.');
+                    if (!silencioso) alert('Error al guardar equipos.');
                 }
             }
 
@@ -4954,9 +4966,27 @@
 
             // ── Ruleta de la Suerte / Retos ──
             const RULETA_COLORES_DEFAULT = ['#FF2A5F', '#7C3AED', '#00E5FF', '#F59E0B', '#10B981', '#3B82F6', '#EC4899', '#8B5CF6', '#14B8A6', '#F97316'];
+            const RULETA_RETOS_DEFAULT = [
+                { id: 'opt-1', texto: 'Baile Sorpresa', emoji: '💃', color: '#FF2A5F', peso: 1 },
+                { id: 'opt-2', texto: 'Reto del Chat', emoji: '🔥', color: '#7C3AED', peso: 1 },
+                { id: 'opt-3', texto: 'Cantar 30 seg', emoji: '🎤', color: '#00E5FF', peso: 1 },
+                { id: 'opt-4', texto: 'Castigo Random', emoji: '😈', color: '#F59E0B', peso: 1 },
+                { id: 'opt-5', texto: 'Saludo VIP', emoji: '👑', color: '#10B981', peso: 1 },
+                { id: 'opt-6', texto: '¡Se Salva!', emoji: '🍀', color: '#3B82F6', peso: 1 }
+            ];
             let _ruletaOpciones = [];
+            let _ruletaRetosGuardados = [];
+            let _ruletaModoActual = 'retos';
             let _ruletaLiveConectado = false;
             let _ruletaRegaloPts = 0;
+
+            function esListaQueensRuleta(lista) {
+                return Array.isArray(lista) && lista.length > 0 && lista.every(o => o && String(o.id || '').startsWith('queen-'));
+            }
+
+            function clonarOpcionesRuleta(lista) {
+                return (Array.isArray(lista) ? lista : []).map(o => ({ ...o }));
+            }
 
             async function cargarRuletaConfig() {
                 try {
@@ -4977,7 +5007,15 @@
                     if (elSon) elSon.checked = cfg.sonidoActivo !== false;
                     _ruletaRegaloPts = parseInt(cfg.regaloPts) || 0;
                     setRuletaRegaloUI(cfg.regalo || '');
-                    _ruletaOpciones = Array.isArray(cfg.opciones) && cfg.opciones.length >= 2 ? cfg.opciones : [];
+                    _ruletaOpciones = Array.isArray(cfg.opciones) && cfg.opciones.length >= 2 ? clonarOpcionesRuleta(cfg.opciones) : clonarOpcionesRuleta(RULETA_RETOS_DEFAULT);
+                    _ruletaModoActual = cfg.modoActual === 'queens' || esListaQueensRuleta(_ruletaOpciones) ? 'queens' : 'retos';
+                    if (Array.isArray(cfg.presetsRetos) && cfg.presetsRetos.length >= 2) {
+                        _ruletaRetosGuardados = clonarOpcionesRuleta(cfg.presetsRetos);
+                    } else if (_ruletaModoActual === 'retos') {
+                        _ruletaRetosGuardados = clonarOpcionesRuleta(_ruletaOpciones);
+                    } else {
+                        _ruletaRetosGuardados = clonarOpcionesRuleta(RULETA_RETOS_DEFAULT);
+                    }
                     renderOpcionesRuleta();
 
                     const stRes = await fetch('/api/ruleta/estado');
@@ -5013,13 +5051,21 @@
                 }).join('');
             }
 
+            function sincronizarRespaldoRetos() {
+                if (_ruletaModoActual === 'retos') {
+                    _ruletaRetosGuardados = clonarOpcionesRuleta(_ruletaOpciones);
+                }
+            }
+
             function actualizarCampoOpcionRuleta(idx, campo, valor) {
                 if (!_ruletaOpciones[idx]) return;
                 if (campo === 'peso') {
                     _ruletaOpciones[idx].peso = Math.max(1, parseInt(valor) || 1);
+                    sincronizarRespaldoRetos();
                     renderOpcionesRuleta();
                 } else {
                     _ruletaOpciones[idx][campo] = valor;
+                    sincronizarRespaldoRetos();
                 }
             }
 
@@ -5032,6 +5078,7 @@
                     color: RULETA_COLORES_DEFAULT[idx % RULETA_COLORES_DEFAULT.length],
                     peso: 1
                 });
+                sincronizarRespaldoRetos();
                 renderOpcionesRuleta();
             }
 
@@ -5041,6 +5088,7 @@
                     return;
                 }
                 _ruletaOpciones.splice(idx, 1);
+                sincronizarRespaldoRetos();
                 renderOpcionesRuleta();
             }
 
@@ -5050,6 +5098,11 @@
                         alert('Se necesitan al menos 2 bailarinas activas para cargar este preset.');
                         return;
                     }
+                    // Antes de pasar a Queens, guardar los retos personalizados que el usuario estaba editando
+                    if (_ruletaModoActual === 'retos' && _ruletaOpciones.length >= 2) {
+                        _ruletaRetosGuardados = clonarOpcionesRuleta(_ruletaOpciones);
+                    }
+                    _ruletaModoActual = 'queens';
                     _ruletaOpciones = QUEENS.map((q, idx) => ({
                         id: 'queen-' + idx,
                         texto: (APODOS[q] || q),
@@ -5058,14 +5111,13 @@
                         peso: 1
                     }));
                 } else {
-                    _ruletaOpciones = [
-                        { id: 'opt-1', texto: 'Baile Sorpresa', emoji: '💃', color: '#FF2A5F', peso: 1 },
-                        { id: 'opt-2', texto: 'Reto del Chat', emoji: '🔥', color: '#7C3AED', peso: 1 },
-                        { id: 'opt-3', texto: 'Cantar 30 seg', emoji: '🎤', color: '#00E5FF', peso: 1 },
-                        { id: 'opt-4', texto: 'Castigo Random', emoji: '😈', color: '#F59E0B', peso: 1 },
-                        { id: 'opt-5', texto: 'Saludo VIP', emoji: '👑', color: '#10B981', peso: 1 },
-                        { id: 'opt-6', texto: '¡Se Salva!', emoji: '🍀', color: '#3B82F6', peso: 1 }
-                    ];
+                    _ruletaModoActual = 'retos';
+                    if (Array.isArray(_ruletaRetosGuardados) && _ruletaRetosGuardados.length >= 2) {
+                        _ruletaOpciones = clonarOpcionesRuleta(_ruletaRetosGuardados);
+                    } else {
+                        _ruletaOpciones = clonarOpcionesRuleta(RULETA_RETOS_DEFAULT);
+                        _ruletaRetosGuardados = clonarOpcionesRuleta(RULETA_RETOS_DEFAULT);
+                    }
                 }
                 renderOpcionesRuleta();
             }
@@ -5078,6 +5130,12 @@
                     alert('Agrega al menos 2 casillas con texto.');
                     return;
                 }
+                if (_ruletaModoActual === 'retos') {
+                    _ruletaRetosGuardados = clonarOpcionesRuleta(opcionesValidas);
+                }
+                const retosValidados = (_ruletaRetosGuardados || [])
+                    .map(o => ({ ...o, texto: String(o.texto || '').trim() }))
+                    .filter(o => o.texto.length > 0);
                 const config = {
                     activo: document.getElementById('ruletaActivo').checked,
                     titulo: document.getElementById('ruletaTitulo').value.trim() || '¡RULETA DE RETOS!',
@@ -5087,7 +5145,9 @@
                     duracionGiroSeg: parseFloat(document.getElementById('ruletaDuracionSeg').value) || 5,
                     tiempoResultadoSeg: parseFloat(document.getElementById('ruletaResultadoSeg').value) || 4,
                     sonidoActivo: document.getElementById('ruletaSonidoActivo').checked,
-                    opciones: opcionesValidas
+                    modoActual: _ruletaModoActual,
+                    opciones: opcionesValidas,
+                    presetsRetos: retosValidados.length >= 2 ? retosValidados : clonarOpcionesRuleta(RULETA_RETOS_DEFAULT)
                 };
                 try {
                     const res = await fetch('/api/ruleta/config', {

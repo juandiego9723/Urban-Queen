@@ -276,9 +276,16 @@
             height: 180px;
         }
 
+        /* WRAPPER DE TARJETA PARA PERMITIR REGALOS ACTIVADORES FLOTANTES EN ESQUINA */
+        .team-card-wrap {
+            flex: 1;
+            height: 100%;
+            position: relative;
+        }
+
         /* TARJETAS DE EQUIPO */
         .team-card {
-            flex: 1;
+            width: 100%;
             height: 100%;
             border-radius: 30px;
             border: 5px solid rgba(255, 255, 255, 0.8);
@@ -291,6 +298,92 @@
             transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             box-shadow: 0 15px 35px rgba(0, 0, 0, 0.85);
             padding: 12px 0;
+        }
+
+        /* ── ÍCONOS DE REGALOS ACTIVADORES EN ESQUINA DE TARJETA ── */
+        .activator-gifts-corner {
+            position: absolute;
+            top: -22px;
+            display: flex;
+            align-items: center;
+            z-index: 35;
+            pointer-events: none;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .activator-gifts-corner.corner-left {
+            left: 14px;
+            justify-content: flex-start;
+        }
+
+        .activator-gifts-corner.corner-right {
+            right: 14px;
+            justify-content: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .activator-gift-item {
+            width: 58px;
+            height: 58px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 12px rgba(255, 255, 255, 0.8));
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        .activator-gift-item.compact {
+            width: 50px;
+            height: 50px;
+        }
+
+        .activator-gifts-corner.corner-left .activator-gift-item.compact:not(:first-child) {
+            margin-left: -8px;
+        }
+
+        .activator-gifts-corner.corner-right .activator-gift-item.compact:not(:first-child) {
+            margin-right: -8px;
+        }
+
+        .activator-gift-item.mini {
+            width: 44px;
+            height: 44px;
+        }
+
+        .activator-gifts-corner.corner-left .activator-gift-item.mini:not(:first-child) {
+            margin-left: -10px;
+        }
+
+        .activator-gifts-corner.corner-right .activator-gift-item.mini:not(:first-child) {
+            margin-right: -10px;
+        }
+
+        .activator-gift-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            pointer-events: auto;
+        }
+
+        .activator-gift-item.bounce,
+        .activator-gifts-corner.bounce {
+            animation: gift-corner-pop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes gift-corner-pop {
+            0% {
+                transform: scale(1) rotate(0deg);
+            }
+            40% {
+                transform: scale(1.38) rotate(-10deg);
+            }
+            70% {
+                transform: scale(0.9) rotate(5deg);
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+            }
         }
 
         /* Glossy en tarjetas */
@@ -630,18 +723,24 @@
         </div>
 
         <div class="clasico-vs">
-            <div class="team-card eq1" id="card-eq1">
-                <div class="balon-gol" id="balon-eq1">⚽</div>
-                <div class="nombre-equipo" id="nombre-eq1">EQUIPO 1</div>
-                <div class="integrantes" id="miembros-eq1">RAY & NUCITA</div>
-                <div class="puntos" id="pts-eq1">0</div>
+            <div class="team-card-wrap">
+                <div class="activator-gifts-corner corner-left" id="activator-badge-eq1"></div>
+                <div class="team-card eq1" id="card-eq1">
+                    <div class="balon-gol" id="balon-eq1">⚽</div>
+                    <div class="nombre-equipo" id="nombre-eq1">EQUIPO 1</div>
+                    <div class="integrantes" id="miembros-eq1">RAY & NUCITA</div>
+                    <div class="puntos" id="pts-eq1">0</div>
+                </div>
             </div>
 
-            <div class="team-card eq2" id="card-eq2">
-                <div class="balon-gol" id="balon-eq2">⚽</div>
-                <div class="nombre-equipo" id="nombre-eq2">EQUIPO 2</div>
-                <div class="integrantes" id="miembros-eq2">AMY & VENUS</div>
-                <div class="puntos" id="pts-eq2">0</div>
+            <div class="team-card-wrap">
+                <div class="activator-gifts-corner corner-right" id="activator-badge-eq2"></div>
+                <div class="team-card eq2" id="card-eq2">
+                    <div class="balon-gol" id="balon-eq2">⚽</div>
+                    <div class="nombre-equipo" id="nombre-eq2">EQUIPO 2</div>
+                    <div class="integrantes" id="miembros-eq2">AMY & VENUS</div>
+                    <div class="puntos" id="pts-eq2">0</div>
+                </div>
             </div>
         </div>
     </div>
@@ -680,8 +779,166 @@
 
         let futbolConfig = {
             equipo1: { nombre: 'EQUIPO 1', color1: '#004D98', color2: '#A50044', miembros: [] },
-            equipo2: { nombre: 'EQUIPO 2', color1: '#FFFFFF', color2: '#CCCCCC', miembros: [] }
+            equipo2: { nombre: 'EQUIPO 2', color1: '#FFFFFF', color2: '#CCCCCC', miembros: [] },
+            mostrarActivadores: true
         };
+
+        let equipos = {};
+
+        function resolverImagenRegalo(rawImg) {
+            if (!rawImg) return '';
+            if (rawImg.startsWith('/') || rawImg.startsWith('http') || rawImg.startsWith('data:')) return rawImg;
+            return '/regalos/' + rawImg;
+        }
+
+        function obtenerRegalosEquipo(equipoObj) {
+            if (!equipoObj) return [];
+            const regalos = [];
+            const vistos = new Set();
+
+            if (equipoObj.regalo_img) {
+                const src = resolverImagenRegalo(equipoObj.regalo_img);
+                if (src && !vistos.has(src.toLowerCase())) {
+                    vistos.add(src.toLowerCase());
+                    regalos.push({ src, nombre: equipoObj.nombre || 'Equipo' });
+                }
+            }
+
+            const miembros = equipoObj.miembros || [];
+            miembros.forEach(m => {
+                const mName = String(m).trim();
+                const qKey = Object.keys(equipos).find(k => k.toLowerCase() === mName.toLowerCase());
+                const eqInfo = qKey ? equipos[qKey] : null;
+                if (eqInfo && eqInfo.regalo_img) {
+                    const src = resolverImagenRegalo(eqInfo.regalo_img);
+                    if (src && !vistos.has(src.toLowerCase())) {
+                        vistos.add(src.toLowerCase());
+                        regalos.push({ src, nombre: mName });
+                    }
+                }
+            });
+
+            return regalos;
+        }
+
+        function renderizarRegalosActivadores() {
+            const cont1 = document.getElementById('activator-badge-eq1');
+            const cont2 = document.getElementById('activator-badge-eq2');
+            if (!cont1 || !cont2) return;
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const paramAct = urlParams.get('activadores');
+            let visible = true;
+            if (paramAct !== null) {
+                visible = paramAct === '1' || paramAct === 'true' || paramAct === 'si';
+            } else if (futbolConfig && futbolConfig.mostrarActivadores !== undefined) {
+                visible = futbolConfig.mostrarActivadores !== false;
+            }
+
+            if (!visible) {
+                cont1.style.display = 'none';
+                cont2.style.display = 'none';
+                cont1.innerHTML = '';
+                cont2.innerHTML = '';
+                return;
+            }
+
+            cont1.style.display = 'flex';
+            cont2.style.display = 'flex';
+
+            let regalos1 = obtenerRegalosEquipo(futbolConfig.equipo1);
+            let regalos2 = obtenerRegalosEquipo(futbolConfig.equipo2);
+
+            if (regalos1.length === 0) {
+                regalos1 = [{ src: '/regalos/Rosa.png', nombre: 'Equipo 1' }];
+            }
+            if (regalos2.length === 0) {
+                regalos2 = [{ src: '/regalos/tiktok.png', nombre: 'Equipo 2' }];
+            }
+
+            cont1.innerHTML = '';
+            const sizeClass1 = regalos1.length > 2 ? 'mini' : (regalos1.length === 2 ? 'compact' : '');
+            regalos1.forEach((reg, idx) => {
+                const item = document.createElement('div');
+                item.className = `activator-gift-item ${sizeClass1}`.trim();
+                item.id = `gift-item-eq1-${idx}`;
+                item.dataset.queen = reg.nombre.toLowerCase();
+                item.title = `Activador: ${reg.nombre}`;
+                item.innerHTML = `<img src="${reg.src}" alt="${reg.nombre}" onerror="this.src='/regalos/Rosa.png'">`;
+                cont1.appendChild(item);
+            });
+
+            cont2.innerHTML = '';
+            const sizeClass2 = regalos2.length > 2 ? 'mini' : (regalos2.length === 2 ? 'compact' : '');
+            regalos2.forEach((reg, idx) => {
+                const item = document.createElement('div');
+                item.className = `activator-gift-item ${sizeClass2}`.trim();
+                item.id = `gift-item-eq2-${idx}`;
+                item.dataset.queen = reg.nombre.toLowerCase();
+                item.title = `Activador: ${reg.nombre}`;
+                item.innerHTML = `<img src="${reg.src}" alt="${reg.nombre}" onerror="this.src='/regalos/tiktok.png'">`;
+                cont2.appendChild(item);
+            });
+        }
+
+        function animarRegaloActivador(lado, queenName) {
+            const cont = document.getElementById(`activator-badge-${lado}`);
+            if (!cont) return;
+
+            let target = null;
+            if (queenName) {
+                target = cont.querySelector(`.activator-gift-item[data-queen="${String(queenName).toLowerCase()}"]`);
+            }
+            if (!target) {
+                target = cont.querySelector('.activator-gift-item') || cont;
+            }
+
+            target.classList.remove('bounce');
+            void target.offsetWidth;
+            target.classList.add('bounce');
+        }
+
+        async function cargarEquiposCatalogo() {
+            try {
+                const res = await fetch('/api/queens/all');
+                if (res.ok) {
+                    const data = await res.json();
+                    if (Array.isArray(data)) {
+                        data.forEach(q => {
+                            equipos[q.name] = {
+                                nombre: q.name,
+                                color: q.color,
+                                regalo_img: q.regalo_img || '',
+                                apodo: q.apodo || ''
+                            };
+                        });
+                        renderizarRegalosActivadores();
+                    }
+                }
+            } catch (e) {
+                console.warn('Error cargando catálogo de queens para activadores:', e);
+            }
+        }
+        cargarEquiposCatalogo();
+
+        socket.on('queensActualizadas', (d) => {
+            if (d && d.equipos) {
+                equipos = d.equipos;
+                renderizarRegalosActivadores();
+            }
+        });
+
+        socket.on('nuevoRegalo', (data) => {
+            if (!data) return;
+            const eq1M = (futbolConfig.equipo1 && futbolConfig.equipo1.miembros) || [];
+            const eq2M = (futbolConfig.equipo2 && futbolConfig.equipo2.miembros) || [];
+            let lado = null;
+            if (eq1M.some(m => String(m).toLowerCase() === String(data.nombre || '').toLowerCase())) lado = 'eq1';
+            else if (eq2M.some(m => String(m).toLowerCase() === String(data.nombre || '').toLowerCase())) lado = 'eq2';
+            if (lado) {
+                animarRegaloActivador(lado, data.nombre);
+            }
+        });
 
         // Utilidad para saber si un color es oscuro o claro y ajustar el texto
         function isLightColor(color) {
@@ -728,6 +985,8 @@
             document.getElementById('nombre-eq2').className = 'nombre-equipo ' + (light2 ? 'text-dark' : 'text-light');
             document.getElementById('pts-eq2').className = 'puntos ' + (light2 ? 'text-dark' : 'text-light');
             document.getElementById('miembros-eq2').className = 'integrantes ' + (light2 ? 'bg-light' : 'bg-dark');
+
+            renderizarRegalosActivadores();
         }
 
         // Cargar config al iniciar

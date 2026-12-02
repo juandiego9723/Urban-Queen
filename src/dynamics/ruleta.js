@@ -69,6 +69,10 @@ function setupRuletaDynamics(app, io, requireSession, activeSessions) {
         try {
             const raw = session && session.db ? session.db.getConfigVal('ruleta_config') : null;
             const parsed = raw ? JSON.parse(raw) : {};
+            const opcionesActuales = normalizarOpciones(parsed.opciones);
+            const presetsRetos = parsed.presetsRetos
+                ? normalizarOpciones(parsed.presetsRetos)
+                : (parsed.modoActual !== 'queens' ? opcionesActuales : OPCIONES_DEFAULT.map(o => ({ ...o })));
             return {
                 ...CONFIG_DEFAULT,
                 ...parsed,
@@ -80,7 +84,9 @@ function setupRuletaDynamics(app, io, requireSession, activeSessions) {
                 duracionGiroSeg: Math.min(15, Math.max(2, parseFloat(parsed.duracionGiroSeg) || CONFIG_DEFAULT.duracionGiroSeg)),
                 tiempoResultadoSeg: Math.min(15, Math.max(2, parseFloat(parsed.tiempoResultadoSeg) || CONFIG_DEFAULT.tiempoResultadoSeg)),
                 sonidoActivo: parsed.sonidoActivo !== false,
-                opciones: normalizarOpciones(parsed.opciones)
+                modoActual: parsed.modoActual === 'queens' ? 'queens' : 'retos',
+                opciones: opcionesActuales,
+                presetsRetos
             };
         } catch (e) {
             return { ...CONFIG_DEFAULT, opciones: OPCIONES_DEFAULT.map(o => ({ ...o })) };
@@ -255,6 +261,11 @@ function setupRuletaDynamics(app, io, requireSession, activeSessions) {
         const s = req.userSession;
         const body = req.body || {};
         const prev = leerConfig(s);
+        const modoActual = body.modoActual === 'queens' ? 'queens' : (body.modoActual === 'retos' ? 'retos' : prev.modoActual);
+        const opciones = normalizarOpciones(body.opciones !== undefined ? body.opciones : prev.opciones);
+        const presetsRetos = body.presetsRetos !== undefined
+            ? normalizarOpciones(body.presetsRetos)
+            : (modoActual === 'retos' ? opciones : prev.presetsRetos);
         const config = {
             activo: body.activo !== false,
             titulo: String(body.titulo !== undefined ? body.titulo : prev.titulo).trim() || CONFIG_DEFAULT.titulo,
@@ -264,7 +275,9 @@ function setupRuletaDynamics(app, io, requireSession, activeSessions) {
             duracionGiroSeg: Math.min(15, Math.max(2, parseFloat(body.duracionGiroSeg) || prev.duracionGiroSeg || CONFIG_DEFAULT.duracionGiroSeg)),
             tiempoResultadoSeg: Math.min(15, Math.max(2, parseFloat(body.tiempoResultadoSeg) || prev.tiempoResultadoSeg || CONFIG_DEFAULT.tiempoResultadoSeg)),
             sonidoActivo: body.sonidoActivo !== false,
-            opciones: normalizarOpciones(body.opciones !== undefined ? body.opciones : prev.opciones)
+            modoActual,
+            opciones,
+            presetsRetos
         };
         s.db.setConfigVal('ruleta_config', JSON.stringify(config));
         io.to(req.username).emit('ruletaConfigActualizada', config);
