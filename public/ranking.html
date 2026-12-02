@@ -206,8 +206,9 @@
         }
         .update-anim { display: inline-block; animation: pulse 0.4s ease-out; }
     </style>
+    <link rel="stylesheet" href="/css/christmas-theme.css?v=5">
 </head>
-<body>
+<body data-xmas-type="ranking">
     
     <div class="container" id="ranking-container">
         <!-- ENCABEZADO ORIGINAL (RANKING SEMANAL / CLICK PARA CAMBIAR) -->
@@ -543,5 +544,6 @@
         }
         socket.on('marcaCambiado', aplicarMarca);
     </script>
+    <script src="/js/christmas-theme.js?v=5"></script>
 </body>
 </html>

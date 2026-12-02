@@ -42,27 +42,24 @@
         })();
     </script>
     <meta charset="UTF-8">
-    <title>Top 3 Tap Tap — Edición Navidad Festiva (Cosmic)</title>
+    <title>Top 5 Tap Tap — Edición Navidad Transparente (Cosmic)</title>
     <!-- Tipografía TikTok Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=TikTok+Sans:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
-    
+    <link rel="stylesheet" href="/css/christmas-theme.css?v=5">
+
     <style>
         @import url('https://fonts.googleapis.com/css2?family=TikTok+Sans:ital,wght@0,300..900;1,300..900&display=swap');
 
         :root {
-            --xmas-green-deep: #0b2919;
-            --xmas-green-card: rgba(11, 38, 23, 0.94);
-            --xmas-green-inner: #103822;
-            --xmas-red: #c1121f;
-            --xmas-red-dark: #780000;
-            --xmas-red-glow: rgba(214, 40, 40, 0.65);
             --gold-bright: #ffd700;
             --gold-metallic: #e5b842;
             --gold-light: #fff3b0;
-            --gold-glow: rgba(255, 215, 0, 0.8);
-            --snow-white: #f8fafc;
+            --gold-glow: rgba(255, 215, 0, 0.75);
+            --silver-bright: #e2e8f0;
+            --bronze-bright: #f59e0b;
+            --heart-red: #ff2d55;
             --font-tiktok: 'TikTok Sans', 'Proxima Nova', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         }
 
@@ -84,42 +81,33 @@
             display: flex;
             justify-content: flex-start;
             align-items: flex-start;
-            padding: 20px;
+            padding: 18px;
         }
 
         .widget-wrapper {
             position: relative;
-            width: 295px;
-            margin-top: 32px;
-            filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 22px rgba(193, 18, 31, 0.35));
+            width: 286px;
+            margin-top: 30px;
             transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
 
-        .snow-cap-left {
+        /* Copos de nieve acumulados en las esquinas superiores */
+        .snow-cap-left, .snow-cap-right {
             position: absolute;
-            top: -11px;
-            left: 8px;
-            width: 72px;
-            height: 24px;
+            top: -10px;
+            width: 64px;
+            height: 20px;
             z-index: 11;
             pointer-events: none;
-            filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45));
+            filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.4));
         }
+        .snow-cap-left { left: 10px; }
+        .snow-cap-right { right: 10px; }
 
-        .snow-cap-right {
-            position: absolute;
-            top: -11px;
-            right: 8px;
-            width: 72px;
-            height: 24px;
-            z-index: 11;
-            pointer-events: none;
-            filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45));
-        }
-
+        /* Banner superior compacto TOP 5 TAP TAP + Gorro Santa */
         .top-badge-anchor {
             position: absolute;
-            top: -34px;
+            top: -32px;
             left: 50%;
             transform: translateX(-50%);
             z-index: 15;
@@ -129,18 +117,18 @@
         }
 
         .santa-hat-roof {
-            width: 68px;
-            height: 44px;
-            margin-bottom: -14px;
-            margin-left: -6px;
+            width: 60px;
+            height: 38px;
+            margin-bottom: -12px;
+            margin-left: -4px;
             z-index: 18;
-            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.65));
+            filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6));
             animation: hatFloat 3.5s infinite alternate ease-in-out;
         }
 
         @keyframes hatFloat {
             0%, 100% { transform: translateY(0) rotate(-2deg); }
-            50% { transform: translateY(-3px) rotate(1deg); }
+            50% { transform: translateY(-2.5px) rotate(1deg); }
         }
 
         .top-pill-wrapper {
@@ -152,103 +140,135 @@
 
         .top-pill {
             position: relative;
-            background: linear-gradient(180deg, #9e0b16 0%, #580409 100%);
-            border: 2px solid var(--gold-metallic);
+            background: linear-gradient(180deg, rgba(168, 14, 26, 0.78) 0%, rgba(94, 6, 14, 0.82) 100%);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1.8px solid rgba(229, 184, 66, 0.9);
             border-radius: 999px;
-            padding: 4px 18px;
+            padding: 3px 16px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 6px;
-            box-shadow: 
-                0 4px 14px rgba(0, 0, 0, 0.7),
-                0 0 16px rgba(255, 215, 0, 0.35),
-                inset 0 1px 6px rgba(255, 255, 255, 0.25);
+            box-shadow:
+                0 4px 12px rgba(0, 0, 0, 0.4),
+                0 0 12px rgba(255, 215, 0, 0.25),
+                inset 0 1px 4px rgba(255, 255, 255, 0.28);
             white-space: nowrap;
             z-index: 16;
         }
 
         .pill-snow-left, .pill-snow-right {
             position: absolute;
-            top: -5px;
-            width: 38px;
-            height: 14px;
+            top: -4px;
+            width: 34px;
+            height: 12px;
             z-index: 17;
             pointer-events: none;
-            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.35));
+            filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
         }
-        .pill-snow-left { left: -3px; }
-        .pill-snow-right { right: -3px; transform: scaleX(-1); }
+        .pill-snow-left { left: -2px; }
+        .pill-snow-right { right: -2px; transform: scaleX(-1); }
 
         .pill-holly-left, .pill-holly-right {
             position: absolute;
             bottom: -4px;
-            width: 22px;
-            height: 22px;
+            width: 20px;
+            height: 20px;
             z-index: 18;
             pointer-events: none;
-            filter: drop-shadow(0 2px 3px rgba(0,0,0,0.6));
+            filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
         }
-        .pill-holly-left { left: -9px; }
-        .pill-holly-right { right: -9px; transform: scaleX(-1); }
+        .pill-holly-left { left: -8px; }
+        .pill-holly-right { right: -8px; transform: scaleX(-1); }
 
         .pill-title {
-            font-size: 0.94rem;
+            font-size: 0.88rem;
             font-weight: 900;
             color: #ffffff;
             letter-spacing: 1px;
             text-transform: uppercase;
-            text-shadow: 2px 2px 0px #2b0000, 0 0 8px rgba(255, 255, 255, 0.5);
+            text-shadow: 1.5px 1.5px 0px #2b0000, 0 0 8px rgba(255, 255, 255, 0.45);
         }
 
         .pill-highlight {
-            font-size: 0.94rem;
+            font-size: 0.88rem;
             font-weight: 900;
             color: #ffd166;
             letter-spacing: 1px;
             text-transform: uppercase;
-            text-shadow: 2px 2px 0px #2b0000, 0 0 10px rgba(255, 209, 102, 0.8);
+            text-shadow: 1.5px 1.5px 0px #2b0000, 0 0 10px rgba(255, 209, 102, 0.75);
         }
 
+        /* Contenedor principal ultra-transparente tipo cristal */
         .christmas-card {
             position: relative;
-            background: 
-                radial-gradient(circle at 80% 15%, rgba(255, 215, 0, 0.08) 0%, transparent 45%),
-                radial-gradient(circle at 20% 85%, rgba(193, 18, 31, 0.12) 0%, transparent 50%),
-                linear-gradient(180deg, #0f3822 0%, #071f12 100%);
-            border-radius: 22px;
-            padding: 25px 11px 16px 11px;
-            border: 2.5px solid #d4a338;
-            box-shadow: 
-                0 0 22px rgba(214, 40, 40, 0.35),
-                inset 0 0 24px rgba(0, 0, 0, 0.75),
-                inset 0 0 12px rgba(212, 163, 56, 0.25);
+            background:
+                linear-gradient(160deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.02) 38%, transparent 65%),
+                linear-gradient(180deg, rgba(11, 38, 23, 0.24) 0%, rgba(6, 22, 13, 0.32) 100%);
+            backdrop-filter: blur(8px) saturate(125%);
+            -webkit-backdrop-filter: blur(8px) saturate(125%);
+            border-radius: 20px;
+            padding: 24px 12px 12px 10px;
+            border: 1.8px solid rgba(212, 163, 56, 0.65);
+            box-shadow:
+                0 8px 24px rgba(0, 0, 0, 0.28),
+                inset 0 1px 1px rgba(255, 255, 255, 0.26),
+                inset 0 0 14px rgba(212, 163, 56, 0.10);
             display: flex;
             flex-direction: column;
-            gap: 9px;
             overflow: visible;
         }
 
-        .christmas-card::after {
-            content: '';
-            position: absolute;
-            inset: 4px;
-            border-radius: 17px;
-            border: 1.2px solid rgba(229, 184, 66, 0.45);
-            pointer-events: none;
-            z-index: 1;
+        /* Modo sin fondo (?fondo=0) por si se desea 100% flotante sin marco */
+        body.no-bg .christmas-card {
+            background: transparent;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            border-color: transparent;
+            box-shadow: none;
+        }
+        body.no-bg .snow-cap-left,
+        body.no-bg .snow-cap-right,
+        body.no-bg .lights-garland-svg {
+            display: none;
         }
 
-        /* ══════════════════════════════════════════════════════════════
-           EFECTO DE NIEVE CAYENDO DENTRO DEL OVERLAY
-           ══════════════════════════════════════════════════════════════ */
+        /* Modo Clásico al pulsar tecla 'N' o '?theme=clasico' */
+        body:not(.xmas-enabled) .snow-cap-left,
+        body:not(.xmas-enabled) .snow-cap-right,
+        body:not(.xmas-enabled) .santa-hat-roof,
+        body:not(.xmas-enabled) .pill-snow-left,
+        body:not(.xmas-enabled) .pill-snow-right,
+        body:not(.xmas-enabled) .pill-holly-left,
+        body:not(.xmas-enabled) .pill-holly-right,
+        body:not(.xmas-enabled) .snowfall-layer,
+        body:not(.xmas-enabled) .lights-garland-svg,
+        body:not(.xmas-enabled) .avatar-santa-hat {
+            display: none !important;
+        }
+        body:not(.xmas-enabled) .top-badge-anchor {
+            top: -16px;
+        }
+        body:not(.xmas-enabled) .top-pill {
+            background: rgba(15, 23, 42, 0.78);
+            border-color: rgba(255, 255, 255, 0.28);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+        body:not(.xmas-enabled) .christmas-card {
+            background: rgba(15, 23, 42, 0.34);
+            border-color: rgba(255, 255, 255, 0.22);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Nieve cayendo suave dentro del overlay */
         .snowfall-layer {
             position: absolute;
             inset: 2px;
-            border-radius: 20px;
+            border-radius: 18px;
             overflow: hidden;
             pointer-events: none;
-            z-index: 7;
+            z-index: 6;
         }
 
         .snowflake-drop {
@@ -263,13 +283,13 @@
 
         .snowflake-drop.flake-dot {
             background: radial-gradient(circle, #ffffff 30%, rgba(255, 255, 255, 0.2) 100%);
-            box-shadow: 0 0 6px rgba(255, 255, 255, 0.85);
+            box-shadow: 0 0 5px rgba(255, 255, 255, 0.8);
         }
 
         .snowflake-drop.flake-star {
-            font-size: 10px;
+            font-size: 9px;
             line-height: 1;
-            text-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.85);
         }
 
         @keyframes snowFallAnim {
@@ -278,16 +298,16 @@
                 opacity: 0;
             }
             12% {
-                opacity: var(--flake-opacity, 0.85);
+                opacity: var(--flake-opacity, 0.75);
             }
             50% {
-                transform: translate3d(var(--flake-sway, 14px), 175px, 0) rotate(180deg);
+                transform: translate3d(var(--flake-sway, 12px), 210px, 0) rotate(180deg);
             }
             88% {
-                opacity: var(--flake-opacity, 0.85);
+                opacity: var(--flake-opacity, 0.75);
             }
             100% {
-                transform: translate3d(calc(var(--flake-sway, 14px) * -0.6), 360px, 0) rotate(360deg);
+                transform: translate3d(calc(var(--flake-sway, 12px) * -0.6), 420px, 0) rotate(360deg);
                 opacity: 0;
             }
         }
@@ -298,9 +318,9 @@
             left: 8px;
             right: 8px;
             width: calc(100% - 16px);
-            height: 20px;
+            height: 18px;
             pointer-events: none;
-            z-index: 6;
+            z-index: 5;
         }
 
         .bulb-glow {
@@ -310,119 +330,88 @@
         .bulb-glow.d3 { animation-delay: 1.3s; }
 
         @keyframes twinkleBulb {
-            0% { opacity: 0.65; filter: brightness(0.9); }
+            0% { opacity: 0.6; filter: brightness(0.9); }
             100% { opacity: 1; filter: brightness(1.35) drop-shadow(0 0 5px currentColor); }
         }
 
-        .bottom-festive-trim {
-            position: absolute;
-            bottom: -5px;
-            left: -2px;
-            right: -2px;
-            width: calc(100% + 4px);
-            height: 30px;
-            pointer-events: none;
-            z-index: 8;
-        }
-
+        /* ══════════════════════════════════════════════════════════════
+           LISTA TOP 5 ESTILO TIKFINITY (LIMPIA Y TRANSPARENTE)
+           ══════════════════════════════════════════════════════════════ */
         .tappers-list {
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 4px;
             z-index: 3;
         }
 
-        .hero-tapper-card {
+        .tapper-row {
             position: relative;
-            background: 
-                radial-gradient(circle at 85% 30%, rgba(255, 215, 0, 0.14) 0%, transparent 55%),
-                linear-gradient(135deg, rgba(22, 68, 42, 0.94) 0%, rgba(9, 33, 19, 0.97) 100%);
-            border-radius: 15px;
-            border: 1.8px solid #d4a338;
-            padding: 11px 12px;
             display: flex;
             align-items: center;
-            gap: 12px;
-            overflow: visible;
-            box-shadow: 
-                0 4px 12px rgba(0, 0, 0, 0.5),
-                inset 0 0 14px rgba(255, 215, 0, 0.12);
-            transition: all 0.3s ease;
-            z-index: 3;
+            gap: 10px;
+            padding: 7px 6px;
+            border-radius: 12px;
+            background: transparent;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            transition: transform 0.25s ease, background 0.25s ease;
         }
 
-        .hero-tapper-card.rank-2 {
-            border-color: rgba(203, 213, 225, 0.75);
-            border-left: 4px solid #e2e8f0;
-            background: 
-                radial-gradient(circle at 85% 30%, rgba(226, 232, 240, 0.12) 0%, transparent 55%),
-                linear-gradient(135deg, rgba(24, 65, 43, 0.94) 0%, rgba(10, 35, 21, 0.97) 100%);
+        .tapper-row:last-child {
+            border-bottom: none;
         }
 
-        .hero-tapper-card.rank-3 {
-            border-color: rgba(245, 158, 11, 0.75);
-            border-left: 4px solid #f59e0b;
-            background: 
-                radial-gradient(circle at 85% 30%, rgba(245, 158, 11, 0.12) 0%, transparent 55%),
-                linear-gradient(135deg, rgba(38, 56, 28, 0.94) 0%, rgba(11, 35, 21, 0.97) 100%);
+        .tapper-row.rank-1 {
+            padding-top: 12px;
+            background: linear-gradient(90deg, rgba(255, 215, 0, 0.10) 0%, rgba(255, 215, 0, 0.02) 70%, transparent 100%);
         }
 
-        .card-snowflakes-bg {
-            position: absolute;
-            inset: 0;
-            border-radius: 14px;
-            overflow: hidden;
-            pointer-events: none;
-            z-index: 1;
+        .tapper-row.empty-slot {
+            opacity: 0.52;
         }
 
-        .corner-holly {
-            position: absolute;
-            width: 19px;
-            height: 19px;
-            pointer-events: none;
-            z-index: 6;
-            filter: drop-shadow(0 2px 3px rgba(0,0,0,0.6));
+        /* Columna izquierda: Medallas (1-3) o Números (4. 5.) */
+        .rank-indicator {
+            width: 30px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
-        .corner-holly.tl { top: -5px; left: -5px; }
-        .corner-holly.tr { top: -5px; right: -5px; transform: scaleX(-1); }
-        .corner-holly.bl { bottom: -5px; left: -5px; transform: scaleY(-1); }
-        .corner-holly.br { bottom: -5px; right: -5px; transform: scale(-1, -1); }
 
-        .snowman-buddy {
-            position: absolute;
-            top: -16px;
-            right: 4px;
-            width: 26px;
+        .medal-ribbon-svg {
+            width: 28px;
             height: 32px;
-            pointer-events: none;
-            z-index: 10;
-            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.7));
-            animation: snowmanBob 3s infinite ease-in-out;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.75));
         }
 
-        @keyframes snowmanBob {
-            0%, 100% { transform: translateY(0) rotate(2deg); }
-            50% { transform: translateY(-2px) rotate(-3deg); }
+        .rank-num-plain {
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: #ffffff;
+            letter-spacing: -0.5px;
+            text-shadow:
+                0 2px 4px rgba(0, 0, 0, 0.95),
+                1.5px 1.5px 0 #000000;
         }
 
+        /* Avatar circular estilo TikFinity + Gorro Santa en #1 */
         .avatar-section {
             position: relative;
-            width: 56px;
-            height: 56px;
+            width: 46px;
+            height: 46px;
             flex-shrink: 0;
             z-index: 4;
         }
 
         .avatar-santa-hat {
             position: absolute;
-            top: -15px;
-            left: 48%;
-            transform: translateX(-40%) rotate(8deg);
-            width: 40px;
-            height: 27px;
+            top: -16px;
+            left: 50%;
+            transform: translateX(-46%) rotate(6deg);
+            width: 38px;
+            height: 25px;
             z-index: 8;
-            filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.65));
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.7));
             pointer-events: none;
         }
 
@@ -430,24 +419,32 @@
             width: 100%;
             height: 100%;
             border-radius: 50%;
-            border: 2.5px solid var(--gold-bright);
-            box-shadow: 
-                0 0 12px var(--gold-glow),
-                0 0 6px rgba(193, 18, 31, 0.7),
-                inset 0 0 8px rgba(0, 0, 0, 0.7);
+            border: 2px solid rgba(255, 255, 255, 0.55);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
             overflow: hidden;
-            background: radial-gradient(circle at 35% 30%, #e63946 0%, #9e0b16 65%, #4a0207 100%);
+            background: rgba(255, 255, 255, 0.14);
             position: relative;
         }
 
+        .rank-1 .avatar-circle-ring {
+            border: 2.5px solid var(--gold-bright);
+            box-shadow:
+                0 0 12px var(--gold-glow),
+                0 2px 8px rgba(0, 0, 0, 0.65);
+        }
+
         .rank-2 .avatar-circle-ring {
-            border-color: #e2e8f0;
-            box-shadow: 0 0 10px rgba(226, 232, 240, 0.5), inset 0 0 8px rgba(0,0,0,0.7);
+            border: 2.5px solid var(--silver-bright);
+            box-shadow:
+                0 0 9px rgba(226, 232, 240, 0.55),
+                0 2px 8px rgba(0, 0, 0, 0.6);
         }
 
         .rank-3 .avatar-circle-ring {
-            border-color: #f59e0b;
-            box-shadow: 0 0 10px rgba(245, 158, 11, 0.6), inset 0 0 8px rgba(0,0,0,0.7);
+            border: 2.5px solid var(--bronze-bright);
+            box-shadow:
+                0 0 9px rgba(245, 158, 11, 0.55),
+                0 2px 8px rgba(0, 0, 0, 0.6);
         }
 
         .avatar-img {
@@ -463,196 +460,140 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.45rem;
+            font-size: 1.2rem;
             font-weight: 900;
             color: #ffffff;
-            background: radial-gradient(circle at 35% 30%, #e63946 0%, #a40e1a 65%, #580409 100%);
-            text-shadow: 1px 2px 3px rgba(0, 0, 0, 0.8);
+            background: radial-gradient(circle at 35% 30%, #ef4444 0%, #991b1b 70%, #450a0a 100%);
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.8);
         }
 
         .rank-2 .avatar-fallback {
-            background: radial-gradient(circle at 35% 30%, #1b6b3a, #0b3b1e);
+            background: radial-gradient(circle at 35% 30%, #22c55e 0%, #15803d 70%, #052e16 100%);
         }
 
         .rank-3 .avatar-fallback {
-            background: radial-gradient(circle at 35% 30%, #a855f7, #581c87);
+            background: radial-gradient(circle at 35% 30%, #a855f7 0%, #7e22ce 70%, #3b0764 100%);
         }
 
-        .rank-medal-badge {
-            position: absolute;
-            bottom: -4px;
-            right: -4px;
-            width: 26px;
-            height: 26px;
-            border-radius: 50%;
-            background: radial-gradient(circle at 35% 35%, #fffde7 0%, #ffd600 55%, #d48800 100%);
-            border: 1.5px solid #ffffff;
-            color: #3e2723;
-            font-size: 0.92rem;
-            font-weight: 900;
+        .rank-4 .avatar-fallback {
+            background: radial-gradient(circle at 35% 30%, #3b82f6 0%, #1d4ed8 70%, #172554 100%);
+        }
+
+        .rank-5 .avatar-fallback {
+            background: radial-gradient(circle at 35% 30%, #ec4899 0%, #be185d 70%, #500724 100%);
+        }
+
+        .avatar-empty-silhouette {
+            width: 100%;
+            height: 100%;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.85), 0 0 8px var(--gold-glow);
-            z-index: 9;
+            background: rgba(226, 232, 240, 0.85);
         }
 
-        .rank-medal-badge::before {
-            content: '';
-            position: absolute;
-            top: -4px;
-            width: 6px;
-            height: 3.5px;
-            border: 1.2px solid #ffd700;
-            border-radius: 2px;
-            background: #b8860b;
-        }
-
-        .rank-medal-badge.medal-2 {
-            background: radial-gradient(circle at 35% 30%, #ffffff 0%, #cbd5e1 55%, #64748b 100%);
-            border-color: #f8fafc;
-            color: #0f172a;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.8);
-        }
-
-        .rank-medal-badge.medal-3 {
-            background: radial-gradient(circle at 35% 30%, #fef08a 0%, #f59e0b 55%, #92400e 100%);
-            border-color: #fde68a;
-            color: #271202;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.8);
-        }
-
-        .hero-tapper-info {
+        /* Información: Nombre arriba + Corazón y Likes abajo */
+        .tapper-info {
             display: flex;
             flex-direction: column;
-            gap: 3px;
+            gap: 2px;
             flex-grow: 1;
             min-width: 0;
             z-index: 4;
         }
 
-        .tapper-header-row {
-            display: flex;
+        .tapper-name {
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: 0.15px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-shadow:
+                0 2px 5px rgba(0, 0, 0, 0.95),
+                1.5px 1.5px 0 rgba(0, 0, 0, 0.95);
+        }
+
+        .rank-1 .tapper-name {
+            color: #fff3b0;
+            text-shadow:
+                0 2px 5px rgba(0, 0, 0, 0.95),
+                1.5px 1.5px 0 rgba(0, 0, 0, 0.95),
+                0 0 10px rgba(255, 215, 0, 0.45);
+        }
+
+        .likes-row {
+            display: inline-flex;
             align-items: center;
             gap: 6px;
         }
 
-        .mvp-tag-ribbon {
-            position: relative;
-            font-size: 0.7rem;
-            font-weight: 900;
-            color: #fff3b0;
-            background: linear-gradient(180deg, #d62828 0%, #8a0812 100%);
-            border: 1.2px solid #f4c44e;
-            border-radius: 5px;
-            padding: 1.5px 6px;
-            letter-spacing: 0.4px;
-            text-shadow: 1px 1px 0 #3d0000;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.5), inset 0 1px 2px rgba(255,255,255,0.3);
-            display: inline-flex;
-            align-items: center;
-            gap: 3px;
+        .heart-svg {
+            width: 15px;
+            height: 15px;
             flex-shrink: 0;
+            filter: drop-shadow(0 0 5px rgba(255, 23, 68, 0.8)) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9));
         }
 
-        .tapper-name {
-            font-size: 1.02rem;
-            font-weight: 800;
-            color: #ffffff;
-            letter-spacing: 0.2px;
-            text-shadow: 2px 2px 0 #05160c, 0 0 8px rgba(255, 255, 255, 0.4);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            max-width: 175px;
-        }
-
-        .rank-1 .tapper-name {
-            max-width: 118px;
-        }
-
-        .metrics-row {
-            display: flex;
-            align-items: center;
-            gap: 13px;
-            margin-top: 2px;
-        }
-
-        .metric-group {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            font-size: 1.26rem;
-            font-weight: 900;
-            letter-spacing: -0.3px;
-            text-shadow: 2px 2px 0 #000;
-        }
-
-        .streak-num {
-            color: #ffffff;
-            font-size: 1.24rem;
-            font-weight: 900;
-        }
-
-        .candy-cane-icon {
-            width: 18px;
-            height: 22px;
-            display: inline-block;
-            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
-            transform: rotate(12deg);
-        }
-
-        .stat-icon.heart {
-            font-size: 1.12rem;
-            filter: drop-shadow(0 0 6px #ff1744);
+        .rank-1 .heart-svg {
             animation: gentleHeart 2s infinite ease-in-out;
         }
 
         @keyframes gentleHeart {
             0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.14); filter: drop-shadow(0 0 9px #ff2d55); }
+            50% { transform: scale(1.16); }
         }
 
         .stat-val-likes {
-            font-size: 1.32rem;
-            font-weight: 900;
-            color: #ffd166;
-            text-shadow: 2px 2px 0 #000, 0 0 10px rgba(255, 209, 102, 0.7);
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #f8fafc;
+            letter-spacing: 0.2px;
+            text-shadow:
+                0 2px 5px rgba(0, 0, 0, 0.95),
+                1.5px 1.5px 0 rgba(0, 0, 0, 0.95);
         }
 
-        .empty-slot {
-            opacity: 0.55;
-            border-style: dashed;
+        .rank-1 .stat-val-likes {
+            color: #ffd166;
+            font-weight: 900;
+            text-shadow:
+                0 2px 5px rgba(0, 0, 0, 0.95),
+                1.5px 1.5px 0 rgba(0, 0, 0, 0.95),
+                0 0 8px rgba(255, 209, 102, 0.55);
         }
 
         .empty-slot-text {
-            font-size: 0.82rem;
+            font-size: 0.84rem;
             font-weight: 700;
-            color: rgba(255, 255, 255, 0.7);
+            color: rgba(255, 255, 255, 0.8);
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
         }
 
+        /* Animaciones en vivo */
         .tap-pulse {
             animation: tapPulseAnim 0.35s ease-out;
         }
 
         @keyframes tapPulseAnim {
             0% { transform: scale(1); }
-            50% { transform: scale(1.18); color: #fff; filter: drop-shadow(0 0 10px #ffd700); }
+            50% { transform: scale(1.15); filter: drop-shadow(0 0 8px #ffd700); }
             100% { transform: scale(1); }
         }
 
         .new-mvp-crown {
-            animation: newMvpFlash 0.9s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: newMvpFlash 0.85s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
 
         @keyframes newMvpFlash {
-            0% { transform: scale(0.92); filter: brightness(2) drop-shadow(0 0 35px #ffd700); }
-            50% { transform: scale(1.05); filter: brightness(1.4) drop-shadow(0 0 45px #c1121f); }
+            0% { transform: scale(0.94); filter: brightness(1.8) drop-shadow(0 0 18px #ffd700); }
+            50% { transform: scale(1.04); filter: brightness(1.3) drop-shadow(0 0 22px #ff2d55); }
             100% { transform: scale(1); filter: brightness(1); }
         }
     </style>
 </head>
-<body>
+<body data-xmas-type="top-likes">
 
     <svg width="0" height="0" style="position:absolute; pointer-events:none;">
         <defs>
@@ -667,6 +608,22 @@
                 <stop offset="100%" stop-color="#94a3b8"/>
             </radialGradient>
 
+            <linearGradient id="goldMedalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fff3b0"/>
+                <stop offset="45%" stop-color="#ffd700"/>
+                <stop offset="100%" stop-color="#d97706"/>
+            </linearGradient>
+            <linearGradient id="silverMedalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="50%" stop-color="#cbd5e1"/>
+                <stop offset="100%" stop-color="#64748b"/>
+            </linearGradient>
+            <linearGradient id="bronzeMedalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fde68a"/>
+                <stop offset="50%" stop-color="#f59e0b"/>
+                <stop offset="100%" stop-color="#92400e"/>
+            </linearGradient>
+
             <g id="holly-cluster">
                 <path d="M11 11 C7 4, 2 5, 1 2 C4 8, 2 11, 6 13 C3 15, 6 19, 2 21 C8 19, 11 16, 11 11 Z" fill="#1b7a3d" stroke="#0a3d1c" stroke-width="0.8"/>
                 <path d="M11 11 C18 7, 17 2, 20 1 C14 4, 11 2, 9 6 C7 3, 3 6, 1 2 C3 8, 6 11, 11 11 Z" fill="#259c4f" stroke="#0a3d1c" stroke-width="0.8"/>
@@ -675,27 +632,11 @@
                 <circle cx="13.2" cy="8.5" r="2.4" fill="#c1121f" stroke="#580409" stroke-width="0.5"/>
                 <circle cx="10.2" cy="10.2" r="0.8" fill="#ffb3c1"/>
             </g>
-
-            <g id="gold-snowflake" stroke="#e5b842" stroke-linecap="round">
-                <line x1="12" y1="2" x2="12" y2="22" stroke-width="1.3"/>
-                <line x1="2" y1="12" x2="22" y2="12" stroke-width="1.3"/>
-                <line x1="5" y1="5" x2="19" y2="19" stroke-width="1.1"/>
-                <line x1="19" y1="5" x2="5" y2="19" stroke-width="1.1"/>
-                <polyline points="9,4 12,7 15,4" fill="none" stroke-width="1"/>
-                <polyline points="9,20 12,17 15,20" fill="none" stroke-width="1"/>
-                <polyline points="4,9 7,12 4,15" fill="none" stroke-width="1"/>
-                <polyline points="20,9 17,12 20,15" fill="none" stroke-width="1"/>
-            </g>
-
-            <g id="candy-cane-svg">
-                <path d="M8,32 L18,14 C21,9 19,4 14,4 C10,4 7,7 6,11" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
-                <path d="M8,32 L18,14 C21,9 19,4 14,4 C10,4 7,7 6,11" fill="none" stroke="#d62828" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="4 4.5"/>
-            </g>
         </defs>
     </svg>
 
     <div class="widget-wrapper" id="widgetCard">
-        
+
         <svg class="snow-cap-left" viewBox="0 0 110 30" preserveAspectRatio="none">
             <path d="M2,26 C2,10 18,4 38,5 C58,6 75,2 95,6 C103,8 108,14 104,20 C98,25 78,18 60,21 C40,24 22,19 12,26 C6,29 2,28 2,26 Z" fill="#f1f5f9"/>
             <path d="M5,23 C8,11 22,6 40,7 C58,8 75,5 92,8 C99,10 102,14 98,17 C90,21 75,15 58,18 C38,21 20,17 10,24 Z" fill="#ffffff"/>
@@ -725,7 +666,7 @@
                 </svg>
 
                 <div class="top-pill">
-                    <span class="pill-title">TOP 3</span>
+                    <span class="pill-title">TOP 5</span>
                     <span class="pill-highlight">TAP TAP</span>
                 </div>
 
@@ -735,34 +676,25 @@
         </div>
 
         <div class="christmas-card">
-            
-            <!-- Capa de nieve cayendo dentro del overlay -->
+
+            <!-- Capa de nieve cayendo suavemente -->
             <div class="snowfall-layer" id="snowfallLayer"></div>
 
+            <!-- Luces navideñas superiores -->
             <svg class="lights-garland-svg" viewBox="0 0 280 22" preserveAspectRatio="none">
-                <path d="M0,4 Q35,16 70,6 Q105,14 140,6 Q175,14 210,6 Q245,16 280,4" fill="none" stroke="#051c0e" stroke-width="1.5"/>
-                <circle class="bulb-glow" cx="20" cy="9" r="3.2" fill="#ff2a2a" style="color:#ff2a2a"/>
-                <circle class="bulb-glow d2" cx="50" cy="10" r="3.2" fill="#00f5d4" style="color:#00f5d4"/>
-                <circle class="bulb-glow d3" cx="76" cy="7" r="3" fill="#fee440" style="color:#fee440"/>
-                <circle class="bulb-glow" cx="204" cy="7" r="3" fill="#fee440" style="color:#fee440"/>
-                <circle class="bulb-glow d2" cx="230" cy="10" r="3.2" fill="#ff2a2a" style="color:#ff2a2a"/>
-                <circle class="bulb-glow d3" cx="260" cy="9" r="3.2" fill="#00e676" style="color:#00e676"/>
+                <path d="M0,4 Q35,16 70,6 Q105,14 140,6 Q175,14 210,6 Q245,16 280,4" fill="none" stroke="rgba(10,30,18,0.65)" stroke-width="1.3"/>
+                <circle class="bulb-glow" cx="20" cy="9" r="3" fill="#ff2a2a" style="color:#ff2a2a"/>
+                <circle class="bulb-glow d2" cx="50" cy="10" r="3" fill="#00f5d4" style="color:#00f5d4"/>
+                <circle class="bulb-glow d3" cx="76" cy="7" r="2.8" fill="#fee440" style="color:#fee440"/>
+                <circle class="bulb-glow" cx="204" cy="7" r="2.8" fill="#fee440" style="color:#fee440"/>
+                <circle class="bulb-glow d2" cx="230" cy="10" r="3" fill="#ff2a2a" style="color:#ff2a2a"/>
+                <circle class="bulb-glow d3" cx="260" cy="9" r="3" fill="#00e676" style="color:#00e676"/>
             </svg>
 
-            <div class="tappers-list" id="tappersList">
-            </div>
-
-            <svg class="bottom-festive-trim" viewBox="0 0 300 34" preserveAspectRatio="none">
-                <path d="M0,10 Q28,32 76,32 L28,32 Q6,32 0,18 Z" fill="#9e0b16"/>
-                <path d="M0,5 Q22,24 66,29 Q34,17 2,2 Z" fill="#f8fafc"/>
-                <path d="M0,8 Q26,29 72,31" fill="none" stroke="#e5b842" stroke-width="2.2"/>
-                <path d="M300,10 Q272,32 224,32 L272,32 Q294,32 300,18 Z" fill="#9e0b16"/>
-                <path d="M300,5 Q278,24 234,29 Q266,17 298,2 Z" fill="#f8fafc"/>
-                <path d="M300,8 Q274,29 228,31" fill="none" stroke="#e5b842" stroke-width="2.2"/>
-            </svg>
+            <!-- Lista limpia Top 5 -->
+            <div class="tappers-list" id="tappersList"></div>
 
         </div>
-
     </div>
 
     <!-- PUENTE IFRAME Y SOCKET.IO DE TIKDANCE -->
@@ -773,22 +705,27 @@
         function formatLikes(num) {
             if (!num || isNaN(num)) return '0';
             if (num >= 1000000) return (num / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
-            if (num >= 1000) return (num / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
-            return num.toString();
+            return Number(num).toLocaleString('en-US');
         }
 
         const urlParams = new URLSearchParams(window.location.search);
         const userParam = urlParams.get('user') || '';
         const isTestMode = urlParams.get('test') === 'true';
 
+        if (urlParams.get('fondo') === '0' || urlParams.get('clean') === '1') {
+            document.body.classList.add('no-bg');
+        }
+
         let isUsingDemoData = !isTestMode;
         let tappersData = [];
         let lastLeaderId = null;
 
         const demoData = [
-            { uniqueId: 'eclonyx', nickname: 'ECLONYX', profilePictureUrl: '', likes: 14500, streak: 7, coins: 3 },
-            { uniqueId: 'queendancer', nickname: 'Sofia Queen 👑', profilePictureUrl: '', likes: 9800, streak: 5, coins: 2 },
-            { uniqueId: 'alex_tapper', nickname: 'Alex VIP ✨', profilePictureUrl: '', likes: 6200, streak: 3, coins: 1 }
+            { uniqueId: 'eclonyx', nickname: 'ECLONYX', profilePictureUrl: '', likes: 15005 },
+            { uniqueId: 'queendancer', nickname: 'Sofia Queen 👑', profilePictureUrl: '', likes: 10536 },
+            { uniqueId: 'alex_tapper', nickname: 'Alex VIP ✨', profilePictureUrl: '', likes: 7056 },
+            { uniqueId: 'luna_dance', nickname: 'Luna Dance', profilePictureUrl: '', likes: 1533 },
+            { uniqueId: 'mateo_live', nickname: 'Mateo Live', profilePictureUrl: '', likes: 830 }
         ];
 
         if (isUsingDemoData) {
@@ -801,7 +738,7 @@
         function initSnowfall() {
             if (!snowfallLayerEl) return;
             snowfallLayerEl.innerHTML = '';
-            const totalFlakes = 26;
+            const totalFlakes = 22;
             const symbols = ['❄', '❅', '❆'];
 
             for (let i = 0; i < totalFlakes; i++) {
@@ -810,10 +747,10 @@
                 flake.className = `snowflake-drop ${isStar ? 'flake-star' : 'flake-dot'}`;
 
                 const left = Math.random() * 96 + 2;
-                const duration = (Math.random() * 4.5 + 4.2).toFixed(2);
+                const duration = (Math.random() * 4.5 + 4.5).toFixed(2);
                 const delay = (Math.random() * -9).toFixed(2);
-                const sway = (Math.random() * 28 - 14).toFixed(1) + 'px';
-                const opacity = (Math.random() * 0.45 + 0.4).toFixed(2);
+                const sway = (Math.random() * 24 - 12).toFixed(1) + 'px';
+                const opacity = (Math.random() * 0.4 + 0.35).toFixed(2);
 
                 flake.style.left = `${left}%`;
                 flake.style.animationDuration = `${duration}s`;
@@ -823,9 +760,9 @@
 
                 if (isStar) {
                     flake.textContent = symbols[i % symbols.length];
-                    flake.style.fontSize = `${Math.floor(Math.random() * 6 + 8)}px`;
+                    flake.style.fontSize = `${Math.floor(Math.random() * 5 + 8)}px`;
                 } else {
-                    const size = (Math.random() * 3.5 + 2.5).toFixed(1);
+                    const size = (Math.random() * 3 + 2.2).toFixed(1);
                     flake.style.width = `${size}px`;
                     flake.style.height = `${size}px`;
                 }
@@ -835,39 +772,6 @@
         }
         initSnowfall();
 
-        const snowmanSVG = `
-            <svg class="snowman-buddy" viewBox="0 0 40 50">
-                <rect x="11" y="10" width="18" height="3" rx="1.5" fill="#1e293b"/>
-                <rect x="14" y="2" width="12" height="9" rx="1" fill="#0f172a"/>
-                <rect x="14" y="8" width="12" height="2.2" fill="#d62828"/>
-                <circle cx="20" cy="36" r="11" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.8"/>
-                <circle cx="20" cy="20" r="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>
-                <circle cx="17.5" cy="18.5" r="1.2" fill="#0f172a"/>
-                <circle cx="22.5" cy="18.5" r="1.2" fill="#0f172a"/>
-                <polygon points="20,19.5 26,21 20,22" fill="#fb8500"/>
-                <path d="M13,25 Q20,28 27,25 L26,28 Q20,30 14,28 Z" fill="#d62828"/>
-                <path d="M23,26 L26,34 L22,34 Z" fill="#e63946"/>
-                <circle cx="20" cy="33" r="1.2" fill="#1e293b"/>
-                <circle cx="20" cy="38" r="1.2" fill="#1e293b"/>
-            </svg>
-        `;
-
-        const cardSnowflakesBg = `
-            <svg class="card-snowflakes-bg" viewBox="0 0 270 80" preserveAspectRatio="xMidYMid slice">
-                <g opacity="0.2" stroke="#2d8a4e" stroke-width="1.4" fill="none">
-                    <path d="M0,0 L28,20 M8,0 L22,12"/>
-                    <path d="M270,80 L240,55 M262,80 L246,64"/>
-                </g>
-                <use href="#gold-snowflake" x="232" y="5" width="24" height="24" opacity="0.55"/>
-                <use href="#gold-snowflake" x="202" y="30" width="20" height="20" opacity="0.4"/>
-                <use href="#gold-snowflake" x="178" y="54" width="18" height="18" opacity="0.45"/>
-                <use href="#gold-snowflake" x="228" y="56" width="16" height="16" opacity="0.45"/>
-                <circle cx="195" cy="16" r="1.5" fill="#fff3b0" opacity="0.75"/>
-                <circle cx="220" cy="46" r="1.4" fill="#ffd700" opacity="0.65"/>
-                <path d="M185,22 L186.5,26 L190.5,27.5 L186.5,29 L185,33 L183.5,29 L179.5,27.5 L183.5,26 Z" fill="#ffd700" opacity="0.55"/>
-            </svg>
-        `;
-
         const santaHatAvatarSVG = `
             <svg class="avatar-santa-hat" viewBox="0 0 100 68">
                 <path d="M16,46 C22,18 46,6 70,12 C86,16 94,30 95,45 C82,36 68,34 54,42 Z" fill="url(#hatRed)"/>
@@ -876,7 +780,56 @@
             </svg>
         `;
 
-        function renderTop3() {
+        const heartSVG = `
+            <svg class="heart-svg" viewBox="0 0 24 24">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#ff2d55"/>
+            </svg>
+        `;
+
+        const emptySilhouetteSVG = `
+            <div class="avatar-empty-silhouette">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="#94a3b8">
+                    <circle cx="12" cy="8" r="4.2"/>
+                    <path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>
+                </svg>
+            </div>
+        `;
+
+        function getRankIndicatorHTML(rank) {
+            if (rank === 1) {
+                return `
+                    <svg class="medal-ribbon-svg" viewBox="0 0 32 38">
+                        <polygon points="8,20 4,36 12,32 15,36 16,22" fill="#e63946"/>
+                        <polygon points="24,20 28,36 20,32 17,36 16,22" fill="#c1121f"/>
+                        <circle cx="16" cy="14" r="11" fill="url(#goldMedalGrad)" stroke="#fff3b0" stroke-width="1.6"/>
+                        <text x="16" y="18.5" text-anchor="middle" font-size="13" font-weight="900" fill="#451a03">1</text>
+                    </svg>
+                `;
+            }
+            if (rank === 2) {
+                return `
+                    <svg class="medal-ribbon-svg" viewBox="0 0 32 38">
+                        <polygon points="8,20 4,36 12,32 15,36 16,22" fill="#94a3b8"/>
+                        <polygon points="24,20 28,36 20,32 17,36 16,22" fill="#64748b"/>
+                        <circle cx="16" cy="14" r="11" fill="url(#silverMedalGrad)" stroke="#ffffff" stroke-width="1.5"/>
+                        <text x="16" y="18.5" text-anchor="middle" font-size="13" font-weight="900" fill="#0f172a">2</text>
+                    </svg>
+                `;
+            }
+            if (rank === 3) {
+                return `
+                    <svg class="medal-ribbon-svg" viewBox="0 0 32 38">
+                        <polygon points="8,20 4,36 12,32 15,36 16,22" fill="#d97706"/>
+                        <polygon points="24,20 28,36 20,32 17,36 16,22" fill="#92400e"/>
+                        <circle cx="16" cy="14" r="11" fill="url(#bronzeMedalGrad)" stroke="#fde68a" stroke-width="1.5"/>
+                        <text x="16" y="18.5" text-anchor="middle" font-size="13" font-weight="900" fill="#451a03">3</text>
+                    </svg>
+                `;
+            }
+            return `<span class="rank-num-plain">${rank}.</span>`;
+        }
+
+        function renderTop5() {
             tappersData.sort((a, b) => b.likes - a.likes);
             tappersListEl.innerHTML = '';
 
@@ -889,89 +842,57 @@
                 }
             }
 
-            for (let i = 0; i < 3; i++) {
+            for (let i = 0; i < 5; i++) {
                 const rank = i + 1;
                 const user = tappersData[i];
 
-                const card = document.createElement('div');
-                card.className = `hero-tapper-card rank-${rank}`;
+                const row = document.createElement('div');
+                row.className = `tapper-row rank-${rank}`;
                 if (rank === 1 && leaderChanged) {
-                    card.classList.add('new-mvp-crown');
+                    row.classList.add('new-mvp-crown');
                 }
 
-                const cornersHTML = `
-                    <svg class="corner-holly tl" viewBox="0 0 24 24"><use href="#holly-cluster"/></svg>
-                    <svg class="corner-holly tr" viewBox="0 0 24 24"><use href="#holly-cluster"/></svg>
-                    <svg class="corner-holly bl" viewBox="0 0 24 24"><use href="#holly-cluster"/></svg>
-                    <svg class="corner-holly br" viewBox="0 0 24 24"><use href="#holly-cluster"/></svg>
-                    ${rank === 3 ? snowmanSVG : ''}
-                    ${cardSnowflakesBg}
-                `;
-
                 if (user) {
-                    card.id = `row-${user.uniqueId}`;
+                    row.id = `row-${user.uniqueId}`;
                     const initial = (user.nickname || user.uniqueId || '?').trim().charAt(0).toUpperCase();
-                    const streakVal = user.streak || Math.max(1, Math.min(99, Math.floor(user.likes / 500) || 1));
-                    const medalText = rank === 1 ? '1' : `#${rank}`;
 
                     const avatarHTML = user.profilePictureUrl && user.profilePictureUrl.trim().length > 0 ?
                         `<img src="${user.profilePictureUrl}" class="avatar-img" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\\'avatar-fallback\\'>${initial}</div>';" />` :
                         `<div class="avatar-fallback">${initial}</div>`;
 
-                    card.innerHTML = `
-                        ${cornersHTML}
+                    row.innerHTML = `
+                        <div class="rank-indicator">${getRankIndicatorHTML(rank)}</div>
                         <div class="avatar-section">
                             ${rank === 1 ? santaHatAvatarSVG : ''}
-                            <div class="avatar-circle-ring">
-                                ${avatarHTML}
-                            </div>
-                            <div class="rank-medal-badge medal-${rank}">${medalText}</div>
+                            <div class="avatar-circle-ring">${avatarHTML}</div>
                         </div>
-
-                        <div class="hero-tapper-info">
-                            <div class="tapper-header-row">
-                                ${rank === 1 ? '<span class="mvp-tag-ribbon">👑 MVP</span>' : ''}
-                                <span class="tapper-name">${user.nickname || user.uniqueId}</span>
-                            </div>
-
-                            <div class="metrics-row">
-                                <div class="metric-group">
-                                    <span class="streak-num">${streakVal}</span>
-                                    <svg class="candy-cane-icon" viewBox="0 0 28 36"><use href="#candy-cane-svg"/></svg>
-                                </div>
-                                <div class="metric-group" id="pts-${user.uniqueId}">
-                                    <span class="stat-icon heart">❤️</span>
-                                    <span class="stat-val-likes">${formatLikes(user.likes)}</span>
-                                </div>
+                        <div class="tapper-info">
+                            <span class="tapper-name">${user.nickname || user.uniqueId}</span>
+                            <div class="likes-row" id="pts-${user.uniqueId}">
+                                ${heartSVG}
+                                <span class="stat-val-likes">${formatLikes(user.likes)}</span>
                             </div>
                         </div>
                     `;
                 } else {
-                    card.classList.add('empty-slot');
-                    const medalText = rank === 1 ? '1' : `#${rank}`;
-                    card.innerHTML = `
-                        ${cornersHTML}
+                    row.classList.add('empty-slot');
+                    row.innerHTML = `
+                        <div class="rank-indicator">${getRankIndicatorHTML(rank)}</div>
                         <div class="avatar-section">
                             ${rank === 1 ? santaHatAvatarSVG : ''}
-                            <div class="avatar-circle-ring">
-                                <div class="avatar-fallback">🎅</div>
-                            </div>
-                            <div class="rank-medal-badge medal-${rank}">${medalText}</div>
+                            <div class="avatar-circle-ring">${emptySilhouetteSVG}</div>
                         </div>
-                        <div class="hero-tapper-info">
-                            <div class="tapper-header-row">
-                                <span class="empty-slot-text">👆 Tap tap para #${rank}</span>
-                            </div>
-                            <div class="metrics-row">
-                                <div class="metric-group">
-                                    <span style="opacity:0.4;">--</span>
-                                </div>
+                        <div class="tapper-info">
+                            <span class="empty-slot-text">Tap tap para #${rank}</span>
+                            <div class="likes-row">
+                                ${heartSVG}
+                                <span class="stat-val-likes" style="opacity:0.55;">0</span>
                             </div>
                         </div>
                     `;
                 }
 
-                tappersListEl.appendChild(card);
+                tappersListEl.appendChild(row);
             }
         }
 
@@ -1001,7 +922,6 @@
                 } else {
                     user.likes += likesAmount;
                 }
-                user.streak = (user.streak || 1) + 1;
                 if (nickname) user.nickname = nickname;
                 if (profilePictureUrl) user.profilePictureUrl = profilePictureUrl;
             } else {
@@ -1009,18 +929,16 @@
                     uniqueId: uniqueId,
                     nickname: nickname || uniqueId,
                     profilePictureUrl: profilePictureUrl || '',
-                    likes: totalLikesSent || likesAmount,
-                    streak: 1,
-                    coins: 1
+                    likes: totalLikesSent || likesAmount
                 };
                 tappersData.push(user);
             }
 
-            renderTop3();
+            renderTop5();
             triggerPulse(uniqueId);
         }
 
-        renderTop3();
+        renderTop5();
 
         const socket = window.__iframeBridgeSocket || (typeof io !== 'undefined' ? io({ query: userParam ? { user: userParam } : {} }) : null);
 
@@ -1070,7 +988,7 @@
         if (isTestMode) {
             isUsingDemoData = false;
             tappersData = JSON.parse(JSON.stringify(demoData));
-            renderTop3();
+            renderTop5();
         }
 
         window.addEventListener('keydown', (e) => {
@@ -1080,12 +998,15 @@
                     { id: 'eclonyx', name: 'ECLONYX' },
                     { id: 'queendancer', name: 'Sofia Queen 👑' },
                     { id: 'alex_tapper', name: 'Alex VIP ✨' },
+                    { id: 'luna_dance', name: 'Luna Dance' },
+                    { id: 'mateo_live', name: 'Mateo Live' },
                     { id: 'new_challenger', name: 'Nuevo Fan 🎄' }
                 ];
                 const selected = testUsers[Math.floor(Math.random() * testUsers.length)];
-                processLiveLike(selected.id, selected.name, '', 0, Math.floor(Math.random() * 85) + 15);
+                processLiveLike(selected.id, selected.name, '', 0, Math.floor(Math.random() * 120) + 25);
             }
         });
     </script>
+    <script src="/js/christmas-theme.js?v=5"></script>
 </body>
 </html>

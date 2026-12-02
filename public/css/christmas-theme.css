@@ -1,0 +1,744 @@
+/* ═══════════════════════════════════════════════════════════════════
+   🎄 TikDance — Tema Navideño Cristal Transparente (Compartido)
+   Activable/desactivable con tecla 'N' o parámetro '?theme=clasico'
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+    --xmas-glass-top: rgba(11, 38, 23, 0.26);
+    --xmas-glass-bottom: rgba(6, 22, 13, 0.36);
+    --xmas-glass-card: rgba(13, 44, 27, 0.30);
+    --xmas-gold: #e5b842;
+    --xmas-gold-bright: #ffd700;
+    --xmas-gold-border: rgba(212, 163, 56, 0.78);
+    --xmas-gold-soft: rgba(255, 215, 0, 0.22);
+    --xmas-ruby-top: rgba(176, 16, 30, 0.84);
+    --xmas-ruby-bottom: rgba(98, 6, 15, 0.88);
+    --xmas-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
+}
+
+/* ── Ocultar todos los adornos navideños cuando el tema está desactivado ── */
+body:not(.xmas-enabled) .xmas-deco {
+    display: none !important;
+}
+
+/* ── Toast breve al pulsar la tecla 'N' ── */
+.xmas-toast {
+    position: fixed;
+    top: 14px;
+    right: 14px;
+    z-index: 99999;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(168, 14, 26, 0.92), rgba(92, 6, 14, 0.94));
+    border: 1.5px solid rgba(255, 215, 0, 0.85);
+    color: #ffffff;
+    font-family: 'TikTok Sans', 'Inter', 'Montserrat', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), 0 0 14px rgba(255, 215, 0, 0.3);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(-8px) scale(0.95);
+    transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.xmas-toast.show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+.xmas-toast.classic-mode {
+    background: rgba(15, 23, 42, 0.9);
+    border-color: rgba(255, 255, 255, 0.35);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   ELEMENTOS DECORATIVOS INYECTADOS (.xmas-deco)
+   ═══════════════════════════════════════════════════════════════════ */
+
+.xmas-snow-cap-left,
+.xmas-snow-cap-right {
+    position: absolute;
+    top: -9px;
+    width: 62px;
+    height: 19px;
+    z-index: 26;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.38));
+}
+
+.xmas-snow-cap-left { left: 12px; }
+.xmas-snow-cap-right { right: 12px; }
+
+.xmas-snow-cap-bar-left,
+.xmas-snow-cap-bar-right {
+    position: absolute;
+    top: -8px;
+    width: 58px;
+    height: 16px;
+    z-index: 26;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.42));
+}
+.xmas-snow-cap-bar-left { left: 18px; }
+.xmas-snow-cap-bar-right { right: 18px; }
+
+.xmas-hat-roof {
+    position: absolute;
+    top: -31px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 58px;
+    height: 38px;
+    z-index: 30;
+    pointer-events: none;
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6));
+    animation: xmasHatFloat 3.4s ease-in-out infinite alternate;
+}
+
+.xmas-hat-pill {
+    position: absolute;
+    top: -28px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 54px;
+    height: 35px;
+    z-index: 32;
+    pointer-events: none;
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.65));
+    animation: xmasHatFloat 3.4s ease-in-out infinite alternate;
+}
+
+.xmas-hat-corner {
+    position: absolute;
+    top: -22px;
+    left: -10px;
+    width: 44px;
+    height: 29px;
+    z-index: 30;
+    pointer-events: none;
+    transform: rotate(-14deg);
+    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.65));
+    animation: xmasHatCornerFloat 3.6s ease-in-out infinite alternate;
+}
+
+.xmas-hat-mini {
+    position: absolute;
+    top: -17px;
+    left: 50%;
+    transform: translateX(-46%) rotate(7deg);
+    width: 36px;
+    height: 24px;
+    z-index: 30;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.7));
+}
+
+@keyframes xmasHatFloat {
+    0% { transform: translateX(-50%) translateY(0) rotate(-2deg); }
+    100% { transform: translateX(-50%) translateY(-2.5px) rotate(1.5deg); }
+}
+
+@keyframes xmasHatCornerFloat {
+    0% { transform: rotate(-14deg) translateY(0); }
+    100% { transform: rotate(-10deg) translateY(-2px); }
+}
+
+.xmas-lights-garland {
+    position: absolute;
+    top: 2px;
+    left: 12px;
+    right: 12px;
+    width: calc(100% - 24px);
+    height: 16px;
+    pointer-events: none;
+    z-index: 22;
+}
+
+.xmas-bulb {
+    animation: xmasBulbTwinkle 2s infinite alternate ease-in-out;
+}
+.xmas-bulb.d2 { animation-delay: 0.65s; }
+.xmas-bulb.d3 { animation-delay: 1.3s; }
+
+@keyframes xmasBulbTwinkle {
+    0% { opacity: 0.55; filter: brightness(0.9); }
+    100% { opacity: 1; filter: brightness(1.4) drop-shadow(0 0 5px currentColor); }
+}
+
+.xmas-holly-pill-l,
+.xmas-holly-pill-r {
+    position: absolute;
+    bottom: -4px;
+    width: 19px;
+    height: 19px;
+    pointer-events: none;
+    z-index: 30;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
+}
+.xmas-holly-pill-l { left: -7px; }
+.xmas-holly-pill-r { right: -7px; transform: scaleX(-1); }
+
+/* ── Guirnalda Navideña de Pino con Esferas en los Laterales (Acumulados) ── */
+.xmas-side-rail {
+    position: absolute;
+    top: 16px;
+    bottom: 14px;
+    width: 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 27;
+}
+
+.xmas-side-rail.left {
+    left: -14px;
+}
+
+.xmas-side-rail.right {
+    right: -14px;
+}
+
+/* Tallo continuo de guirnalda verde pino que conecta las ramas */
+.xmas-pine-stem {
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 14px;
+    height: calc(100% - 12px);
+    pointer-events: none;
+    z-index: 1;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
+}
+
+.xmas-pine-cluster {
+    position: relative;
+    width: 28px;
+    height: 44px;
+    z-index: 3;
+    flex-shrink: 0;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.65));
+}
+
+.xmas-side-rail.right .xmas-pine-cluster {
+    transform: scaleX(-1);
+}
+
+.xmas-pine-sparkle {
+    animation: xmasSideBulbTwinkle 2.1s ease-in-out infinite alternate;
+}
+
+.xmas-pine-sparkle.d2 {
+    animation-delay: 0.7s;
+}
+
+.xmas-pine-sparkle.d3 {
+    animation-delay: 1.3s;
+}
+
+@keyframes xmasSideBulbTwinkle {
+    0% { opacity: 0.5; filter: brightness(0.9); }
+    100% { opacity: 1; filter: brightness(1.45); }
+}
+
+/* Capa de nieve cayendo (dentro de un contenedor o a pantalla completa) */
+.xmas-snowfall-layer {
+    position: absolute;
+    inset: 2px;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 16;
+}
+
+.xmas-snowfall-layer.xmas-snowfall-fixed {
+    position: fixed;
+    inset: 0;
+    border-radius: 0;
+    z-index: 12;
+}
+
+.xmas-flake {
+    position: absolute;
+    top: -16px;
+    color: #ffffff;
+    border-radius: 50%;
+    pointer-events: none;
+    will-change: transform, opacity;
+    animation: xmasSnowFall linear infinite;
+}
+
+.xmas-flake.dot {
+    background: radial-gradient(circle, #ffffff 30%, rgba(255, 255, 255, 0.2) 100%);
+    box-shadow: 0 0 5px rgba(255, 255, 255, 0.85);
+}
+
+.xmas-flake.star {
+    line-height: 1;
+    text-shadow: 0 0 5px rgba(255, 255, 255, 0.9);
+}
+
+@keyframes xmasSnowFall {
+    0% {
+        transform: translate3d(0, -14px, 0) rotate(0deg);
+        opacity: 0;
+    }
+    12% {
+        opacity: var(--xmas-flake-opacity, 0.68);
+    }
+    50% {
+        transform: translate3d(var(--xmas-flake-sway, 14px), calc(var(--xmas-fall-h, 380px) * 0.5), 0) rotate(180deg);
+    }
+    88% {
+        opacity: var(--xmas-flake-opacity, 0.68);
+    }
+    100% {
+        transform: translate3d(calc(var(--xmas-flake-sway, 14px) * -0.55), var(--xmas-fall-h, 380px), 0) rotate(360deg);
+        opacity: 0;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   1. ACUMULADOS / RANKINGS (data-xmas-type="ranking")
+   ═══════════════════════════════════════════════════════════════════ */
+
+body.xmas-enabled[data-xmas-type="ranking"] .container,
+body.xmas-enabled[data-xmas-type="ranking"] .ranking-card,
+body.xmas-enabled[data-xmas-type="ranking"] .ranking-panel-bottom-right,
+body.xmas-enabled[data-xmas-type="ranking"] .copa-container {
+    position: relative;
+    background:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.02) 38%, transparent 64%),
+        linear-gradient(180deg, var(--xmas-glass-top) 0%, var(--xmas-glass-bottom) 100%) !important;
+    backdrop-filter: blur(10px) saturate(130%) !important;
+    -webkit-backdrop-filter: blur(10px) saturate(130%) !important;
+    border: 2px solid var(--xmas-gold-border) !important;
+    box-shadow:
+        var(--xmas-shadow),
+        0 0 18px rgba(193, 18, 31, 0.16),
+        inset 0 1px 1px rgba(255, 255, 255, 0.30),
+        inset 0 0 14px rgba(212, 163, 56, 0.10) !important;
+    overflow: visible !important;
+    margin-top: 28px;
+    margin-left: 15px;
+    margin-right: 15px;
+    padding-top: 24px !important;
+}
+
+body.xmas-enabled[data-xmas-type="ranking"] .header-box,
+body.xmas-enabled[data-xmas-type="ranking"] .titulo-copa {
+    position: relative;
+    z-index: 24;
+}
+
+/* Título estilo píldora rojo rubí en Ranking Podio / Ranking Conociendo */
+body.xmas-enabled[data-xmas-type="ranking"] .ranking-title {
+    position: relative;
+    z-index: 24;
+    align-self: center;
+    text-align: center;
+    background: linear-gradient(180deg, var(--xmas-ruby-top) 0%, var(--xmas-ruby-bottom) 100%) !important;
+    border: 1.8px solid rgba(229, 184, 66, 0.92) !important;
+    border-radius: 999px !important;
+    padding: 4px 20px !important;
+    margin: -38px auto 10px auto !important;
+    font-size: 0.96rem !important;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #fff8db !important;
+    box-shadow:
+        0 4px 14px rgba(0, 0, 0, 0.45),
+        0 0 14px rgba(255, 215, 0, 0.28),
+        inset 0 1px 4px rgba(255, 255, 255, 0.28) !important;
+    text-shadow: 1.5px 1.5px 0 rgba(56, 0, 0, 0.95) !important;
+}
+
+body.xmas-enabled[data-xmas-type="ranking"] .header-titulo,
+body.xmas-enabled[data-xmas-type="ranking"] .titulo-copa {
+    color: #fff8db !important;
+    text-shadow:
+        0 2px 5px rgba(0, 0, 0, 0.95),
+        1.5px 1.5px 0 rgba(120, 0, 0, 0.85),
+        0 0 12px rgba(255, 215, 0, 0.5) !important;
+}
+
+body.xmas-enabled[data-xmas-type="ranking"] .header-box {
+    border-bottom: 1.5px solid rgba(229, 184, 66, 0.28) !important;
+}
+
+body.xmas-enabled[data-xmas-type="ranking"] .modo-label,
+body.xmas-enabled[data-xmas-type="ranking"] .subtitulo {
+    color: #ffd166 !important;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95) !important;
+}
+
+body.xmas-enabled[data-xmas-type="ranking"] .row,
+body.xmas-enabled[data-xmas-type="ranking"] .rank-row,
+body.xmas-enabled[data-xmas-type="ranking"] .ranking-item-row,
+body.xmas-enabled[data-xmas-type="ranking"] .equipo-fila {
+    position: relative;
+    z-index: 20;
+    border-bottom-color: rgba(255, 255, 255, 0.10) !important;
+}
+
+body.xmas-enabled[data-xmas-type="ranking"] .rank-row:not(.is-active-dancer) {
+    background: rgba(255, 255, 255, 0.04) !important;
+    border-color: rgba(255, 255, 255, 0.09) !important;
+}
+
+body.xmas-enabled[data-xmas-type="ranking"] .name,
+body.xmas-enabled[data-xmas-type="ranking"] .queen-name,
+body.xmas-enabled[data-xmas-type="ranking"] .puntos,
+body.xmas-enabled[data-xmas-type="ranking"] .equipo-nombre,
+body.xmas-enabled[data-xmas-type="ranking"] .equipo-puntos {
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.95), 1px 1px 0 rgba(0, 0, 0, 0.9) !important;
+}
+
+/* Goleadores Clásico (mantiene colores de equipo con cristal + borde dorado navideño) */
+body.xmas-enabled[data-xmas-type="goleadores"] .cgw-card {
+    border: 2px solid var(--xmas-gold-border) !important;
+    backdrop-filter: blur(10px) saturate(125%) !important;
+    -webkit-backdrop-filter: blur(10px) saturate(125%) !important;
+    box-shadow:
+        0 10px 26px rgba(0, 0, 0, 0.45),
+        0 0 14px rgba(255, 215, 0, 0.20),
+        inset 0 1px 1px rgba(255, 255, 255, 0.35) !important;
+    margin-top: 24px;
+    padding-top: 16px !important;
+}
+
+body.xmas-enabled[data-xmas-type="goleadores"] .cgw-theme-barsa {
+    background: linear-gradient(112deg, rgba(6, 37, 89, 0.56) 0%, rgba(12, 53, 118, 0.52) 45%, rgba(124, 14, 56, 0.58) 100%) !important;
+}
+
+body.xmas-enabled[data-xmas-type="goleadores"] .cgw-theme-real {
+    background: linear-gradient(112deg, rgba(39, 46, 56, 0.54) 0%, rgba(72, 82, 95, 0.50) 50%, rgba(124, 138, 153, 0.48) 100%) !important;
+}
+
+body.xmas-enabled[data-xmas-type="goleadores"] .cgw-theme-psg {
+    background: linear-gradient(112deg, rgba(7, 25, 54, 0.56) 0%, rgba(13, 43, 87, 0.52) 50%, rgba(127, 18, 36, 0.58) 100%) !important;
+}
+
+body.xmas-enabled[data-xmas-type="goleadores"] .cgw-row {
+    background: linear-gradient(90deg, rgba(8, 28, 18, 0.40) 0%, rgba(12, 34, 60, 0.34) 100%) !important;
+    border-color: rgba(229, 184, 66, 0.42) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   2. BATALLAS Y CLÁSICO FÚTBOL (data-xmas-type="batalla")
+   Diseño limpio, proporcional y sin bloques gigantes ni luces tapando texto
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* Reloj compacto tipo píldora rubí centrada (Batalla Normal) */
+body.xmas-enabled[data-xmas-type="batalla"] #timer {
+    position: relative;
+    width: fit-content !important;
+    min-width: 190px;
+    align-self: center !important;
+    margin: 26px auto 8px auto !important;
+    padding: 6px 28px !important;
+    border-radius: 999px !important;
+    background: linear-gradient(180deg, var(--xmas-ruby-top) 0%, var(--xmas-ruby-bottom) 100%) !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    border: 2px solid var(--xmas-gold-border) !important;
+    box-shadow:
+        0 6px 20px rgba(0, 0, 0, 0.5),
+        0 0 18px rgba(255, 215, 0, 0.30),
+        inset 0 1px 5px rgba(255, 255, 255, 0.28) !important;
+    color: #fff8db !important;
+    font-size: 40px !important;
+    letter-spacing: 2.5px !important;
+    overflow: visible !important;
+}
+
+/* Reloj compacto en El Clásico (batalla-futbol.html) */
+body.xmas-enabled[data-xmas-type="batalla"] .timer-header {
+    position: relative;
+    background: linear-gradient(180deg, var(--xmas-ruby-top) 0%, var(--xmas-ruby-bottom) 100%) !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    border: 2px solid var(--xmas-gold-border) !important;
+    box-shadow:
+        0 6px 20px rgba(0, 0, 0, 0.48),
+        0 0 16px rgba(255, 215, 0, 0.28),
+        inset 0 1px 4px rgba(255, 255, 255, 0.26) !important;
+    overflow: visible !important;
+}
+
+/* Reloj compacto en Batalla VS y HUD Clásico */
+body.xmas-enabled[data-xmas-type="batalla"] .battle-timer-wrap,
+body.xmas-enabled[data-xmas-type="batalla"] .center-top-wrapper {
+    position: relative;
+    overflow: visible !important;
+}
+
+body.xmas-enabled[data-xmas-type="batalla"] .battle-timer {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 24px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--xmas-ruby-top) 0%, var(--xmas-ruby-bottom) 100%) !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 2px solid var(--xmas-gold-border);
+    box-shadow:
+        0 6px 20px rgba(0, 0, 0, 0.5),
+        0 0 18px rgba(255, 215, 0, 0.35),
+        inset 0 1px 4px rgba(255, 255, 255, 0.28);
+    font-size: 40px !important;
+    color: #fff8db !important;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95), 0 0 12px rgba(255, 215, 0, 0.6) !important;
+}
+
+body.xmas-enabled[data-xmas-type="batalla"] .match-timer {
+    text-shadow:
+        0 2px 6px rgba(0, 0, 0, 0.95),
+        0 0 14px rgba(255, 215, 0, 0.85),
+        0 0 24px rgba(193, 18, 31, 0.65) !important;
+}
+
+/* Barras de poder con marco dorado festivo limpio y elegante (conservando overflow original de cada barra) */
+body.xmas-enabled[data-xmas-type="batalla"] #bar-outer,
+body.xmas-enabled[data-xmas-type="batalla"] .pk-bar-outer,
+body.xmas-enabled[data-xmas-type="batalla"] .barra-poder-container,
+body.xmas-enabled[data-xmas-type="batalla"] .hud-capsule {
+    border: 2.5px solid rgba(229, 184, 66, 0.92) !important;
+    box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.5),
+        0 0 18px rgba(255, 215, 0, 0.32),
+        inset 0 1px 2px rgba(255, 255, 255, 0.28) !important;
+}
+
+/* Mantener contenedor de batalla PK 100% transparente (nunca caja gigante) */
+body.xmas-enabled[data-xmas-type="batalla"] #pk-header {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+/* Cápsulas de competidoras en Batalla PK y Batalla Normal V2 (cristal elegante con borde dorado) */
+body.xmas-enabled[data-xmas-type="batalla"] .competitor-meta,
+body.xmas-enabled[data-xmas-type="batalla"] .queen-name-capsule {
+    background:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.14) 0%, transparent 55%),
+        linear-gradient(180deg, rgba(11, 38, 23, 0.42) 0%, rgba(6, 22, 13, 0.54) 100%) !important;
+    backdrop-filter: blur(10px) saturate(125%) !important;
+    -webkit-backdrop-filter: blur(10px) saturate(125%) !important;
+    border: 1.8px solid var(--xmas-gold-border) !important;
+    box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.42),
+        inset 0 1px 1px rgba(255, 255, 255, 0.25) !important;
+}
+
+body.xmas-enabled[data-xmas-type="batalla"] .queen-name-capsule.leader-capsule {
+    background: linear-gradient(180deg, var(--xmas-ruby-top) 0%, var(--xmas-ruby-bottom) 100%) !important;
+    border: 2px solid var(--xmas-gold-bright) !important;
+    box-shadow:
+        0 6px 20px rgba(0, 0, 0, 0.5),
+        0 0 18px rgba(255, 215, 0, 0.45),
+        inset 0 1px 3px rgba(255, 255, 255, 0.3) !important;
+}
+
+/* En HUD Clásico Fútbol: preservar contraste negro/blanco de equipos y solo dar borde dorado fino */
+body.xmas-enabled[data-xmas-type="batalla"] .team-pill-badge {
+    border-color: var(--xmas-gold-border) !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55), 0 0 10px rgba(255, 215, 0, 0.2) !important;
+}
+
+/* Línea láser en Batalla PK con brillo dorado navideño */
+body.xmas-enabled[data-xmas-type="batalla"] #laser-divider {
+    background: linear-gradient(180deg, #ffd700, #ef233c, #ffd700, #22c55e, #ffd700) !important;
+    box-shadow: 0 0 12px rgba(255, 215, 0, 0.85), 0 0 24px rgba(239, 35, 60, 0.55) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   3. HUD ACTIVADORES (data-xmas-type="activadores")
+   ═══════════════════════════════════════════════════════════════════ */
+
+body.xmas-enabled[data-xmas-type="activadores"] .dancer-photo-frame {
+    border-color: rgba(212, 163, 56, 0.65) !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), 0 0 10px rgba(212, 163, 56, 0.2) !important;
+}
+
+body.xmas-enabled[data-xmas-type="activadores"] .dancer-card.is-leader .dancer-photo-frame {
+    border-color: var(--xmas-gold-bright) !important;
+    box-shadow:
+        0 0 18px rgba(255, 215, 0, 0.65),
+        0 0 28px rgba(193, 18, 31, 0.45),
+        0 8px 22px rgba(0, 0, 0, 0.65) !important;
+}
+
+body.xmas-enabled[data-xmas-type="activadores"] .count-pill,
+body.xmas-enabled[data-xmas-type="activadores"] .dancer-name-pill {
+    background:
+        linear-gradient(180deg, rgba(11, 38, 23, 0.48) 0%, rgba(6, 22, 13, 0.60) 100%) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    border-color: var(--xmas-gold-border) !important;
+}
+
+body.xmas-enabled[data-xmas-type="activadores"] .dancer-card.is-leader .count-pill {
+    background: linear-gradient(180deg, var(--xmas-ruby-top) 0%, var(--xmas-ruby-bottom) 100%) !important;
+    border-color: var(--xmas-gold-bright) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   4. REVIVIR (data-xmas-type="revivir")
+   ═══════════════════════════════════════════════════════════════════ */
+
+body.xmas-enabled[data-xmas-type="revivir"] .revivir-top-panel {
+    position: relative;
+    background:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.02) 40%, transparent 65%),
+        linear-gradient(180deg, rgba(11, 38, 23, 0.30) 0%, rgba(6, 22, 13, 0.42) 100%) !important;
+    backdrop-filter: blur(10px) saturate(130%) !important;
+    -webkit-backdrop-filter: blur(10px) saturate(130%) !important;
+    border: 2px solid var(--xmas-gold-border) !important;
+    box-shadow:
+        var(--xmas-shadow),
+        0 0 16px rgba(193, 18, 31, 0.20),
+        inset 0 1px 1px rgba(255, 255, 255, 0.3) !important;
+    overflow: visible !important;
+    margin-top: 22px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   5. PODIO, CONOCIENDO, TIMER Y DINÁMICA (data-xmas-type="timer-card")
+   Estética limpia tipo Top 5: píldora rubí flotante arriba + cristal transparente
+   ═══════════════════════════════════════════════════════════════════ */
+
+body.xmas-enabled[data-xmas-type="timer-card"] .conociendo-widget,
+body.xmas-enabled[data-xmas-type="timer-card"] .timer-container {
+    margin-top: 28px;
+}
+
+body.xmas-enabled[data-xmas-type="timer-card"] .hud-banner,
+body.xmas-enabled[data-xmas-type="timer-card"] .caja-central,
+body.xmas-enabled[data-xmas-type="timer-card"] .card-body,
+body.xmas-enabled[data-xmas-type="timer-card"] .container {
+    position: relative;
+    background:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.02) 38%, transparent 65%),
+        linear-gradient(180deg, var(--xmas-glass-top) 0%, var(--xmas-glass-bottom) 100%) !important;
+    backdrop-filter: blur(10px) saturate(130%) !important;
+    -webkit-backdrop-filter: blur(10px) saturate(130%) !important;
+    border: 2px solid var(--xmas-gold-border) !important;
+    box-shadow:
+        var(--xmas-shadow),
+        0 0 18px rgba(193, 18, 31, 0.18),
+        inset 0 1px 1px rgba(255, 255, 255, 0.32),
+        inset 0 0 16px rgba(212, 163, 56, 0.10) !important;
+    overflow: visible !important;
+}
+
+/* Podio / Conociendo (Urban & Cosmic): píldora de nombre estilo Top 5 Tap Tap flotando en el techo */
+body.xmas-enabled[data-xmas-type="timer-card"] .card-body {
+    padding-top: 26px !important;
+}
+
+body.xmas-enabled[data-xmas-type="timer-card"] .queen-name-header {
+    position: relative;
+    z-index: 28;
+    margin-top: -44px !important;
+    margin-bottom: 10px !important;
+    padding: 6px 28px !important;
+    border-radius: 999px !important;
+    background: linear-gradient(180deg, var(--xmas-ruby-top) 0%, var(--xmas-ruby-bottom) 100%) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    border: 2px solid rgba(229, 184, 66, 0.95) !important;
+    box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.5),
+        0 0 18px rgba(255, 215, 0, 0.32),
+        inset 0 1px 5px rgba(255, 255, 255, 0.30) !important;
+    overflow: visible !important;
+}
+
+body.xmas-enabled[data-xmas-type="timer-card"] .queen-name-header span {
+    color: #fff8db !important;
+    font-size: 1.48rem !important;
+    text-shadow: 2px 2px 0 rgba(56, 0, 0, 0.95), 0 0 10px rgba(255, 215, 0, 0.5) !important;
+}
+
+body.xmas-enabled[data-xmas-type="timer-card"] .digital-timer {
+    position: relative;
+    z-index: 20;
+    color: #ffffff !important;
+    text-shadow:
+        0 3px 10px rgba(0, 0, 0, 0.95),
+        2px 2px 0 rgba(5, 22, 12, 0.95),
+        0 0 18px rgba(255, 215, 0, 0.38) !important;
+}
+
+/* Barra de progreso navideña cristalina (rojo rubí → dorado, mantiene arcoíris al llegar a la meta) */
+body.xmas-enabled[data-xmas-type="timer-card"] .progress-bar-wrapper {
+    position: relative;
+    z-index: 20;
+    background: rgba(6, 22, 13, 0.52) !important;
+    border: 1.8px solid rgba(229, 184, 66, 0.65) !important;
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.65), 0 2px 10px rgba(0, 0, 0, 0.3) !important;
+}
+
+body.xmas-enabled[data-xmas-type="timer-card"] .progress-fill:not(.rainbow-active) {
+    background: linear-gradient(90deg, #b91c1c 0%, #ef4444 45%, #f59e0b 82%, #ffd700 100%) !important;
+    box-shadow: 0 0 16px rgba(255, 215, 0, 0.55) !important;
+}
+
+body.xmas-enabled[data-xmas-type="timer-card"] .neon-tube-top,
+body.xmas-enabled[data-xmas-type="timer-card"] .neon-tube-bottom {
+    background: linear-gradient(90deg, #ef233c, #ffd700, #22c55e, #ffd700, #ef233c) !important;
+    box-shadow: 0 0 12px rgba(255, 215, 0, 0.75) !important;
+}
+
+body.xmas-enabled[data-xmas-type="timer-card"] .title-pill {
+    position: relative;
+    z-index: 28;
+    background: linear-gradient(180deg, var(--xmas-ruby-top) 0%, var(--xmas-ruby-bottom) 100%) !important;
+    border: 1.8px solid rgba(229, 184, 66, 0.92) !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), 0 0 14px rgba(255, 215, 0, 0.30) !important;
+    overflow: visible !important;
+}
+
+body.xmas-enabled[data-xmas-type="timer-card"] .titulo-bailando,
+body.xmas-enabled[data-xmas-type="timer-card"] .header-nombre {
+    text-shadow:
+        0 2px 6px rgba(0, 0, 0, 0.95),
+        0 0 12px rgba(255, 215, 0, 0.45) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   6. GESTOR DE REGALOS (data-xmas-type="gestor-regalos")
+   ═══════════════════════════════════════════════════════════════════ */
+
+body.xmas-enabled[data-xmas-type="gestor-regalos"] h1 {
+    position: relative;
+    color: #fff8db !important;
+    text-shadow:
+        0 2px 6px rgba(0, 0, 0, 0.95),
+        0 0 16px rgba(255, 215, 0, 0.55),
+        0 0 28px rgba(193, 18, 31, 0.4) !important;
+}
+
+body.xmas-enabled[data-xmas-type="gestor-regalos"] .card {
+    position: relative;
+    background:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.02) 42%, transparent 65%),
+        linear-gradient(180deg, rgba(11, 38, 23, 0.32) 0%, rgba(6, 22, 13, 0.44) 100%) !important;
+    backdrop-filter: blur(10px) saturate(128%) !important;
+    -webkit-backdrop-filter: blur(10px) saturate(128%) !important;
+    border: 2px solid var(--xmas-gold-border) !important;
+    box-shadow:
+        0 8px 22px rgba(0, 0, 0, 0.38),
+        inset 0 1px 1px rgba(255, 255, 255, 0.28) !important;
+}

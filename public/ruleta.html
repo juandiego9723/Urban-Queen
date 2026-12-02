@@ -43,6 +43,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;0,900;1,800;1,900&display=swap"
         rel="stylesheet">
+    <link rel="stylesheet" href="/css/christmas-theme.css?v=5">
     <style>
         * {
             box-sizing: border-box;
@@ -432,14 +433,212 @@
                 opacity: 0;
             }
         }
+
+        /* ══════════════════════════════════════════════════════════════
+           🎄 EDICIÓN NAVIDAD CRISTAL TRANSPARENTE (body.xmas-enabled)
+           ══════════════════════════════════════════════════════════════ */
+        .roulette-title-wrap {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 12;
+        }
+
+        .ruleta-santa-hat {
+            position: absolute;
+            top: -36px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 72px;
+            height: 46px;
+            z-index: 16;
+            pointer-events: none;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.65));
+            animation: xmasHatFloat 3.4s ease-in-out infinite alternate;
+        }
+
+        .ruleta-snow-l,
+        .ruleta-snow-r {
+            position: absolute;
+            top: -5px;
+            width: 48px;
+            height: 15px;
+            z-index: 15;
+            pointer-events: none;
+            filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+        }
+
+        .ruleta-snow-l { left: 10px; }
+        .ruleta-snow-r { right: 10px; transform: scaleX(-1); }
+
+        .ruleta-holly-l,
+        .ruleta-holly-r {
+            position: absolute;
+            bottom: -5px;
+            width: 24px;
+            height: 24px;
+            z-index: 16;
+            pointer-events: none;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.65));
+        }
+
+        .ruleta-holly-l { left: -8px; }
+        .ruleta-holly-r { right: -8px; transform: scaleX(-1); }
+
+        .ruleta-pointer-holly {
+            position: absolute;
+            top: 2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 26px;
+            height: 26px;
+            z-index: 14;
+            pointer-events: none;
+            filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7));
+        }
+
+        .winner-snow-l,
+        .winner-snow-r {
+            position: absolute;
+            top: -8px;
+            width: 78px;
+            height: 22px;
+            z-index: 22;
+            pointer-events: none;
+            filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.4));
+        }
+
+        .winner-snow-l { left: 16px; }
+        .winner-snow-r { right: 16px; transform: scaleX(-1); }
+
+        body.xmas-enabled .roulette-title-badge {
+            background: linear-gradient(180deg, rgba(176, 16, 30, 0.84) 0%, rgba(98, 6, 15, 0.88) 100%);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 2.5px solid #e5b842;
+            box-shadow:
+                0 6px 20px rgba(0, 0, 0, 0.55),
+                0 0 22px rgba(255, 215, 0, 0.4),
+                inset 0 1px 6px rgba(255, 255, 255, 0.3);
+            color: #fff8db;
+            text-shadow:
+                0 2px 5px rgba(0, 0, 0, 0.95),
+                0 0 12px rgba(255, 215, 0, 0.75);
+        }
+
+        body.xmas-enabled .viewer-pill {
+            background:
+                linear-gradient(160deg, rgba(255, 255, 255, 0.14) 0%, transparent 50%),
+                linear-gradient(180deg, rgba(11, 38, 23, 0.52) 0%, rgba(6, 22, 13, 0.64) 100%);
+            border: 2px solid rgba(229, 184, 66, 0.85);
+            box-shadow:
+                0 8px 20px rgba(0, 0, 0, 0.48),
+                0 0 16px rgba(255, 215, 0, 0.25),
+                inset 0 1px 1px rgba(255, 255, 255, 0.28);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        body.xmas-enabled .viewer-sub {
+            color: #ffd166;
+        }
+
+        body.xmas-enabled .wheel-glow {
+            background: radial-gradient(circle, var(--glow-color, rgba(255, 215, 0, 0.55)) 0%, rgba(193, 18, 31, 0.30) 48%, rgba(16, 120, 62, 0.18) 68%, transparent 78%);
+        }
+
+        body.xmas-enabled .wheel-outer-rim {
+            background: repeating-conic-gradient(from 0deg,
+                    #d4a338 0deg 15deg,
+                    #b91c1c 15deg 22deg,
+                    #fef08a 22deg 37deg,
+                    #15803d 37deg 45deg);
+            box-shadow:
+                0 22px 50px rgba(0, 0, 0, 0.78),
+                0 0 38px rgba(255, 215, 0, 0.5),
+                0 0 55px rgba(193, 18, 31, 0.35),
+                inset 0 0 18px rgba(0, 0, 0, 0.75);
+        }
+
+        body.xmas-enabled .wheel-inner-track {
+            background: #081e12;
+        }
+
+        body.xmas-enabled .rim-bulb:nth-child(3n+1) {
+            background: #ff3b3b;
+            box-shadow: 0 0 10px #ff2a2a, 0 0 18px #dc2626;
+            animation-delay: 0s;
+        }
+
+        body.xmas-enabled .rim-bulb:nth-child(3n+2) {
+            background: #fff3b0;
+            box-shadow: 0 0 10px #fde047, 0 0 18px #f59e0b;
+            animation-delay: 0.25s;
+        }
+
+        body.xmas-enabled .rim-bulb:nth-child(3n) {
+            background: #4ade80;
+            box-shadow: 0 0 10px #22c55e, 0 0 18px #15803d;
+            animation-delay: 0.5s;
+        }
+
+        body.xmas-enabled .wheel-center-cap {
+            background: radial-gradient(circle at 32% 30%, #ef4444 0%, #b91c1c 48%, #580409 92%);
+            border: 4px solid #ffd700;
+            box-shadow:
+                0 8px 22px rgba(0, 0, 0, 0.75),
+                0 0 24px rgba(255, 215, 0, 0.8),
+                inset 0 3px 8px rgba(255, 255, 255, 0.45);
+        }
+
+        body.xmas-enabled .winner-banner {
+            background:
+                linear-gradient(160deg, rgba(255, 255, 255, 0.14) 0%, transparent 45%),
+                linear-gradient(135deg, rgba(11, 44, 26, 0.82), rgba(118, 10, 22, 0.86));
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 3px solid #ffd700;
+            box-shadow:
+                0 20px 46px rgba(0, 0, 0, 0.75),
+                0 0 36px rgba(255, 215, 0, 0.55),
+                inset 0 1px 2px rgba(255, 255, 255, 0.35);
+            overflow: visible;
+        }
+
+        .confetti.xmas-snow-confetti {
+            background: transparent !important;
+            color: #ffffff;
+            font-size: 16px;
+            line-height: 1;
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.95);
+        }
     </style>
 </head>
 
-<body>
+<body data-xmas-type="ruleta">
     <div class="stage">
         <div id="rouletteOverlay" class="roulette-overlay">
-            <!-- Título de la Ruleta -->
-            <div id="rouletteTitle" class="roulette-title-badge">¡RULETA DE RETOS!</div>
+            <!-- Título de la Ruleta (con gorro Santa, nieve y acebo en modo Navidad) -->
+            <div class="roulette-title-wrap">
+                <svg class="xmas-deco ruleta-santa-hat" viewBox="0 0 120 75">
+                    <path d="M25,52 C12,42 5,45 3,36 C10,36 16,32 20,38 C18,30 24,25 30,27 C28,36 28,44 25,52 Z" fill="#1b7a3d" stroke="#082e13" stroke-width="1.2"/>
+                    <circle cx="24" cy="48" r="4.5" fill="#d62828"/>
+                    <circle cx="19" cy="52" r="4" fill="#e63946"/>
+                    <path d="M24,52 C28,22 52,6 78,10 C98,13 108,30 110,48 C96,38 82,36 68,46 Z" fill="url(#xmasHatRed)"/>
+                    <circle cx="107" cy="49" r="11" fill="url(#xmasFurWhite)"/>
+                    <path d="M18,52 C18,43 34,40 58,41 C80,42 94,46 95,55 C95,63 78,65 56,64 C32,63 18,60 18,52 Z" fill="url(#xmasFurWhite)"/>
+                </svg>
+                <svg class="xmas-deco ruleta-snow-l" viewBox="0 0 60 22" preserveAspectRatio="none">
+                    <path d="M2,18 C4,6 18,2 38,4 C50,5 58,9 54,14 C48,18 32,12 18,16 C10,19 4,21 2,18 Z" fill="#ffffff"/>
+                </svg>
+                <svg class="xmas-deco ruleta-snow-r" viewBox="0 0 60 22" preserveAspectRatio="none">
+                    <path d="M2,18 C4,6 18,2 38,4 C50,5 58,9 54,14 C48,18 32,12 18,16 C10,19 4,21 2,18 Z" fill="#ffffff"/>
+                </svg>
+                <div id="rouletteTitle" class="roulette-title-badge">¡RULETA DE RETOS!</div>
+                <svg class="xmas-deco ruleta-holly-l" viewBox="0 0 24 24"><use href="#xmas-holly-cluster"/></svg>
+                <svg class="xmas-deco ruleta-holly-r" viewBox="0 0 24 24"><use href="#xmas-holly-cluster"/></svg>
+            </div>
 
             <!-- Tarjeta del Donador / Viewer -->
             <div id="viewerPill" class="viewer-pill">
@@ -472,6 +671,7 @@
                         <circle cx="32" cy="16" r="12" fill="#1E293B" stroke="#FFD700" stroke-width="3.5" />
                         <circle cx="32" cy="16" r="5" fill="#FFF7B0" />
                     </svg>
+                    <svg class="xmas-deco ruleta-pointer-holly" viewBox="0 0 24 24"><use href="#xmas-holly-cluster"/></svg>
                 </div>
 
                 <!-- Aro exterior + Bombillas + Canvas -->
@@ -485,7 +685,13 @@
 
                 <!-- Banner de Resultado Ganador -->
                 <div id="winnerBanner" class="winner-banner">
-                    <div class="winner-label">✨ ¡RESULTADO GANADOR! ✨</div>
+                    <svg class="xmas-deco winner-snow-l" viewBox="0 0 110 30" preserveAspectRatio="none">
+                        <path d="M2,26 C2,10 18,4 38,5 C58,6 75,2 95,6 C103,8 108,14 104,20 C98,25 78,18 60,21 C40,24 22,19 12,26 C6,29 2,28 2,26 Z" fill="#ffffff"/>
+                    </svg>
+                    <svg class="xmas-deco winner-snow-r" viewBox="0 0 110 30" preserveAspectRatio="none">
+                        <path d="M2,26 C2,10 18,4 38,5 C58,6 75,2 95,6 C103,8 108,14 104,20 C98,25 78,18 60,21 C40,24 22,19 12,26 C6,29 2,28 2,26 Z" fill="#ffffff"/>
+                    </svg>
+                    <div id="winnerLabel" class="winner-label">✨ ¡RESULTADO GANADOR! ✨</div>
                     <div class="winner-main">
                         <span id="winnerEmoji">💃</span>
                         <span id="winnerText">BAILE SORPRESA</span>
@@ -830,7 +1036,12 @@
             ganadorResaltadoIdx = -1;
 
             titleEl.textContent = data.titulo || '¡RULETA DE RETOS!';
-            centerCapEl.textContent = '🎰';
+            const isXmas = document.body.classList.contains('xmas-enabled');
+            centerCapEl.textContent = isXmas ? '🎄' : '🎰';
+            const winnerLabelEl = document.getElementById('winnerLabel');
+            if (winnerLabelEl) {
+                winnerLabelEl.textContent = isXmas ? '🎄 ✨ ¡RESULTADO GANADOR! ✨ 🎄' : '✨ ¡RESULTADO GANADOR! ✨';
+            }
             wheelGlowEl.style.setProperty('--glow-color', 'rgba(255, 215, 0, 0.55)');
             winnerBannerEl.classList.remove('show');
 
@@ -928,14 +1139,24 @@
         }
 
         function lanzarConfeti(colorPrincipal) {
-            const colores = [colorPrincipal || '#FFD700', '#FFD700', '#FF2A5F', '#00E5FF', '#FFFFFF', '#7CFF6B'];
+            const isXmas = document.body.classList.contains('xmas-enabled');
+            const colores = isXmas
+                ? ['#ef233c', '#ffd700', '#22c55e', '#ffffff', '#fff3b0', colorPrincipal || '#ffd700']
+                : [colorPrincipal || '#FFD700', '#FFD700', '#FF2A5F', '#00E5FF', '#FFFFFF', '#7CFF6B'];
+            const flakes = ['❄', '❅', '❆'];
             for (let i = 0; i < 65; i++) {
                 const c = document.createElement('div');
-                c.className = 'confetti';
+                const isSnowFlake = isXmas && (i % 4 === 0);
+                c.className = isSnowFlake ? 'confetti xmas-snow-confetti' : 'confetti';
                 c.style.left = (15 + Math.random() * 70) + 'vw';
-                c.style.width = (7 + Math.random() * 8) + 'px';
-                c.style.height = (9 + Math.random() * 12) + 'px';
-                c.style.background = colores[Math.floor(Math.random() * colores.length)];
+                if (isSnowFlake) {
+                    c.textContent = flakes[i % flakes.length];
+                    c.style.fontSize = (13 + Math.random() * 9) + 'px';
+                } else {
+                    c.style.width = (7 + Math.random() * 8) + 'px';
+                    c.style.height = (9 + Math.random() * 12) + 'px';
+                    c.style.background = colores[Math.floor(Math.random() * colores.length)];
+                }
                 c.style.setProperty('--drift', (Math.random() * 200 - 100) + 'px');
                 c.style.animationDuration = (1.8 + Math.random() * 1.8) + 's';
                 c.style.animationDelay = (Math.random() * 0.45) + 's';
@@ -943,6 +1164,17 @@
                 setTimeout(() => c.remove(), 4200);
             }
         }
+
+        window.addEventListener('xmasThemeChanged', (ev) => {
+            const enabled = !!(ev.detail && ev.detail.enabled);
+            if (!winnerBannerEl.classList.contains('show')) {
+                centerCapEl.textContent = enabled ? '🎄' : '🎰';
+            }
+            const winnerLabelEl = document.getElementById('winnerLabel');
+            if (winnerLabelEl) {
+                winnerLabelEl.textContent = enabled ? '🎄 ✨ ¡RESULTADO GANADOR! ✨ 🎄' : '✨ ¡RESULTADO GANADOR! ✨';
+            }
+        });
 
         // Dibujo inicial en reposo
         dibujarRuleta(opcionesActuales, 0, -1);
@@ -997,6 +1229,7 @@
             }
         });
     </script>
+    <script src="/js/christmas-theme.js?v=5"></script>
 </body>
 
 </html>

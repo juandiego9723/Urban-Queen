@@ -142,6 +142,7 @@
                     if (userParam && !defaultVista.includes('user=')) {
                         defaultVista += `?user=${encodeURIComponent(userParam)}`;
                     }
+                    defaultVista = appendThemeParams(defaultVista);
                     frame.src = defaultVista;
                 }
             }, 400);
@@ -179,7 +180,33 @@
                 const connector = targetUrl.includes('?') ? '&' : '?';
                 targetUrl += `${connector}user=${userParam}`;
             }
+            targetUrl = appendThemeParams(targetUrl);
             frame.src = targetUrl;
+        });
+
+        // ── Propagación de tema navideño (?theme= / tecla 'N') hacia el iframe ──
+        function appendThemeParams(url) {
+            const themeParam = urlParams.get('theme');
+            const navParam = urlParams.get('navidad');
+            if (themeParam && !url.includes('theme=')) {
+                url += (url.includes('?') ? '&' : '?') + 'theme=' + encodeURIComponent(themeParam);
+            }
+            if (navParam !== null && !url.includes('navidad=')) {
+                url += (url.includes('?') ? '&' : '?') + 'navidad=' + encodeURIComponent(navParam);
+            }
+            return url;
+        }
+
+        window.addEventListener('keydown', function(e) {
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            if (e.key === 'n' || e.key === 'N') {
+                const cur = localStorage.getItem('tikdance_xmas_theme') !== 'clasico';
+                const next = !cur;
+                try { localStorage.setItem('tikdance_xmas_theme', next ? 'navidad' : 'clasico'); } catch (err) {}
+                if (frame && frame.contentWindow) {
+                    try { frame.contentWindow.postMessage({ type: 'XMAS_THEME_SET', enabled: next, toast: true }, '*'); } catch (err) {}
+                }
+            }
         });
     </script>
 </body>
