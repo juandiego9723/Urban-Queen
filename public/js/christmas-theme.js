@@ -1542,6 +1542,204 @@
             return;
         }
 
+        // 6e. El Clásico (batalla-futbol.html — Guirnalda orgánica en reloj + nieve 3D en tarjetas + campanas/regalitos)
+        if (type === 'clasico') {
+            const header = document.getElementById('header') || document.querySelector('.timer-header');
+            if (header && header.dataset.xmasClasico !== '1') {
+                header.dataset.xmasClasico = '1';
+                const g = buildOrganicRoofGarland(2);
+                g.className = 'xmas-deco xmas-clasico-header-garland';
+                header.prepend(g);
+                const hDeco = document.createElement('div');
+                hDeco.innerHTML = `
+                    <svg class="xmas-deco xmas-clasico-header-snow" viewBox="0 0 340 30" preserveAspectRatio="none">
+                        <defs>
+                            <linearGradient id="xmasClaSnow" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#ffffff"/>
+                                <stop offset="70%" stop-color="#f1f5f9"/>
+                                <stop offset="100%" stop-color="#bfdbfe"/>
+                            </linearGradient>
+                            <linearGradient id="xmasClaIce" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+                                <stop offset="100%" stop-color="#93c5fd" stop-opacity="0.55"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M18,14 L21,28 L24,14 Z M314,14 L317,28 L320,14 Z" fill="url(#xmasClaIce)"/>
+                        <path d="M4,14 C16,4 62,2 112,6 C150,9 190,9 228,6 C278,2 324,4 336,14 C328,19 306,16 286,18 C246,20 206,16 170,17 C134,16 94,20 54,18 C34,16 12,19 4,14 Z" fill="url(#xmasClaSnow)"/>
+                    </svg>
+                    <svg class="xmas-deco xmas-rank-hat" viewBox="0 0 120 75">
+                        <path d="M24,52 C28,20 54,5 80,10 C100,14 110,30 112,48 C98,38 82,36 68,46 Z" fill="url(#xmasHatRed)"/>
+                        <circle cx="109" cy="49" r="11" fill="url(#xmasFurWhite)"/>
+                        <path d="M16,52 C16,42 34,39 58,40 C80,41 95,46 96,55 C96,63 78,66 56,65 C32,64 16,60 16,52 Z" fill="url(#xmasFurWhite)"/>
+                    </svg>
+                    <svg class="xmas-deco xmas-rank-star" viewBox="0 0 32 30"><use href="#xmas-v2-star"/></svg>
+                `;
+                while (hDeco.firstElementChild) header.appendChild(hDeco.firstElementChild);
+            }
+
+            const cardSnow = (idSuffix) => `
+                <svg class="xmas-deco xmas-clasico-card-snow" viewBox="0 0 300 32" preserveAspectRatio="none">
+                    <defs>
+                        <linearGradient id="xmasTeamSnow${idSuffix}" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#ffffff"/>
+                            <stop offset="70%" stop-color="#f1f5f9"/>
+                            <stop offset="100%" stop-color="#bfdbfe"/>
+                        </linearGradient>
+                        <linearGradient id="xmasTeamIce${idSuffix}" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+                            <stop offset="100%" stop-color="#93c5fd" stop-opacity="0.55"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M16,15 L19.5,30 L23,15 L28,24 L31,15 Z M268,15 L271.5,24 L275,15 L279,30 L283,15 Z" fill="url(#xmasTeamIce${idSuffix})"/>
+                    <path d="M4,15 C16,4 58,2 104,6 C134,8 166,8 196,6 C242,2 284,4 296,15 C288,20 268,17 248,19 C216,21 182,16 150,18 C118,16 84,21 52,19 C32,17 12,20 4,15 Z" fill="url(#xmasTeamSnow${idSuffix})"/>
+                </svg>
+            `;
+
+            const card1 = document.getElementById('card-eq1');
+            if (card1 && card1.dataset.xmasClasico !== '1') {
+                card1.dataset.xmasClasico = '1';
+                const d = document.createElement('div');
+                d.innerHTML = cardSnow('1') + `
+                    <svg class="xmas-deco xmas-rank-bottom-bow" viewBox="0 0 44 36">
+                        <path d="M12,14 C5,10 2,14 5,19 C11,19 16,18 20,16 Z M32,14 C39,10 42,14 39,19 C33,19 28,18 24,16 Z" fill="#15803d"/>
+                        <g transform="translate(8,12) rotate(-14)">
+                            <path d="M9,2 C5,2 3,6 2,12 L0,16 L18,16 L16,12 C15,6 13,2 9,2 Z" fill="url(#xmasBaubleGold)" stroke="#78350f" stroke-width="0.9"/>
+                            <circle cx="9" cy="17.5" r="2.2" fill="#d97706"/>
+                        </g>
+                        <g transform="translate(20,13) rotate(14)">
+                            <path d="M9,2 C5,2 3,6 2,12 L0,16 L18,16 L16,12 C15,6 13,2 9,2 Z" fill="url(#xmasBaubleGold)" stroke="#78350f" stroke-width="0.9"/>
+                            <circle cx="9" cy="17.5" r="2.2" fill="#d97706"/>
+                        </g>
+                        <circle cx="22" cy="14" r="3.6" fill="#dc2626" stroke="#fecaca" stroke-width="0.7"/>
+                    </svg>
+                `;
+                while (d.firstElementChild) card1.appendChild(d.firstElementChild);
+            }
+
+            const card2 = document.getElementById('card-eq2');
+            if (card2 && card2.dataset.xmasClasico !== '1') {
+                card2.dataset.xmasClasico = '1';
+                const d = document.createElement('div');
+                d.innerHTML = cardSnow('2') + `
+                    <svg class="xmas-deco xmas-rank-bottom-gifts" viewBox="0 0 42 30">
+                        <rect x="2" y="14" width="14" height="13" rx="2" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.9"/>
+                        <rect x="7.5" y="14" width="3" height="13" fill="#d97706"/>
+                        <rect x="2" y="19" width="14" height="2.8" fill="#d97706"/>
+                        <rect x="17" y="7" width="21" height="20" rx="2.4" fill="#dc2626" stroke="#7f1d1d" stroke-width="1"/>
+                        <rect x="16" y="4.5" width="23" height="5" rx="1.5" fill="#ef4444" stroke="#7f1d1d" stroke-width="0.9"/>
+                        <rect x="25.5" y="4.5" width="4.2" height="22.5" fill="#ffd700"/>
+                        <path d="M27.6,4.5 C22.5,0 18,2.5 22,4.5 Z M27.6,4.5 C32.7,0 37.2,2.5 33.2,4.5 Z" fill="#ffd700"/>
+                    </svg>
+                `;
+                while (d.firstElementChild) card2.appendChild(d.firstElementChild);
+            }
+            return;
+        }
+
+        // 6f. HUD Clásico (batalla-futbol-hud.html — Estilo 1 vs 1: reloj con gorro/campanas + coronas de pino + nieve/carámbanos)
+        if (type === 'clasico-hud') {
+            // 1. Reloj superior
+            const timerHost = document.querySelector('.hud-top-display, .center-top-wrapper');
+            if (timerHost && timerHost.dataset.xmasHudTimer !== '1') {
+                timerHost.dataset.xmasHudTimer = '1';
+                const tDiv = document.createElement('div');
+                tDiv.innerHTML = `
+                    <svg class="xmas-deco xmas-hud-timer-hat" viewBox="0 0 120 75">
+                        <path d="M24,52 C28,20 54,5 80,10 C100,14 110,30 112,48 C98,38 82,36 68,46 Z" fill="url(#xmasHatRed)"/>
+                        <circle cx="109" cy="49" r="11" fill="url(#xmasFurWhite)"/>
+                        <path d="M16,52 C16,42 34,39 58,40 C80,41 95,46 96,55 C96,63 78,66 56,65 C32,64 16,60 16,52 Z" fill="url(#xmasFurWhite)"/>
+                    </svg>
+                    <svg class="xmas-deco xmas-hud-timer-garland" viewBox="0 0 260 84">
+                        <path d="M98,44 C72,30 42,20 14,22 C28,34 22,44 6,52 C34,58 58,54 88,54 Z" fill="#166534" stroke="#082e13" stroke-width="1.2"/>
+                        <path d="M90,46 C64,46 38,52 18,66 C42,68 68,64 96,56 Z" fill="#15803d" stroke="#082e13" stroke-width="1.1"/>
+                        <path d="M162,44 C188,30 218,20 246,22 C232,34 238,44 254,52 C226,58 202,54 172,54 Z" fill="#166534" stroke="#082e13" stroke-width="1.2"/>
+                        <path d="M170,46 C196,46 222,52 242,66 C218,68 192,64 164,56 Z" fill="#15803d" stroke="#082e13" stroke-width="1.1"/>
+                        <circle cx="54" cy="42" r="4.5" fill="#dc2626"/>
+                        <circle cx="64" cy="46" r="4" fill="#ef4444"/>
+                        <circle cx="206" cy="42" r="4.5" fill="#dc2626"/>
+                        <circle cx="196" cy="46" r="4" fill="#ef4444"/>
+                        <g transform="translate(106,42) rotate(-14)">
+                            <path d="M14,4 C7,4 4,10 3,19 L0,25 L28,25 L25,19 C24,10 21,4 14,4 Z" fill="url(#xmasBaubleGold)" stroke="#78350f" stroke-width="1.1"/>
+                            <circle cx="14" cy="27" r="3.4" fill="#d97706"/>
+                        </g>
+                        <g transform="translate(126,44) rotate(14)">
+                            <path d="M14,4 C7,4 4,10 3,19 L0,25 L28,25 L25,19 C24,10 21,4 14,4 Z" fill="url(#xmasBaubleGold)" stroke="#78350f" stroke-width="1.1"/>
+                            <circle cx="14" cy="27" r="3.4" fill="#d97706"/>
+                        </g>
+                        <path d="M130,47 C120,38 110,41 112,49 C116,52 124,50 130,49 Z M130,47 C140,38 150,41 148,49 C144,52 136,50 130,49 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="0.8"/>
+                        <circle cx="130" cy="48" r="3.6" fill="#b91c1c"/>
+                    </svg>
+                `;
+                while (tDiv.firstElementChild) timerHost.appendChild(tDiv.firstElementChild);
+            }
+
+            // 2. Coronas de pino circulares alrededor de ambos avatares de equipo
+            const buildHudWreath = (side) => {
+                let needles = '';
+                for (let i = 0; i < 18; i++) {
+                    const deg = i * 20;
+                    needles += `<g transform="rotate(${deg} 110 110)">
+                        <path d="M110,8 L96,24 L106,25 L94,38 L110,36 L126,38 L114,25 L124,24 Z" fill="#0d4a23" stroke="#062511" stroke-width="0.6"/>
+                        <path d="M110,13 L100,25 L108,26 L100,36 L110,35 L120,36 L112,26 L120,25 Z" fill="#15803d"/>
+                        <path d="M110,16 L104,26 L110,33 L116,26 Z" fill="#22c55e" opacity="0.75"/>
+                    </g>`;
+                }
+                const baubles = side === 'left'
+                    ? `<circle cx="24" cy="112" r="10" fill="url(#xmasBaubleGold)" stroke="rgba(255,255,255,0.45)" stroke-width="0.8"/>
+                       <circle cx="38" cy="160" r="11" fill="url(#xmasBaubleRed)" stroke="rgba(255,255,255,0.45)" stroke-width="0.8"/>
+                       <circle cx="186" cy="154" r="10.5" fill="url(#xmasBaubleGold)" stroke="rgba(255,255,255,0.45)" stroke-width="0.8"/>`
+                    : `<circle cx="196" cy="114" r="10" fill="url(#xmasBaubleGold)" stroke="rgba(255,255,255,0.45)" stroke-width="0.8"/>
+                       <circle cx="182" cy="160" r="11" fill="url(#xmasBaubleRed)" stroke="rgba(255,255,255,0.45)" stroke-width="0.8"/>
+                       <circle cx="34" cy="154" r="10.5" fill="url(#xmasBaubleGold)" stroke="rgba(255,255,255,0.45)" stroke-width="0.8"/>`;
+                const lights = `
+                    <circle class="xmas-pine-sparkle" cx="56" cy="34" r="3.4" fill="#fff3b0" style="filter:drop-shadow(0 0 5px #ffd700)"/>
+                    <circle class="xmas-pine-sparkle d2" cx="164" cy="34" r="3.4" fill="#ffe066" style="filter:drop-shadow(0 0 5px #ffd700)"/>
+                    <circle class="xmas-pine-sparkle d3" cx="24" cy="84" r="3.2" fill="#ff4d4d" style="filter:drop-shadow(0 0 5px #ef233c)"/>
+                    <circle class="xmas-pine-sparkle" cx="196" cy="138" r="3.2" fill="#fff3b0" style="filter:drop-shadow(0 0 5px #ffd700)"/>
+                `;
+                return `<svg class="xmas-deco xmas-hud-wreath-back" viewBox="0 0 220 220">${needles}</svg>
+                        <svg class="xmas-deco xmas-hud-wreath-front" viewBox="0 0 220 220">${baubles}${lights}</svg>`;
+            };
+
+            const av1 = document.getElementById('wrap-avatar-eq1');
+            if (av1 && av1.dataset.xmasHudWreath !== '1') {
+                av1.dataset.xmasHudWreath = '1';
+                const d = document.createElement('div');
+                d.innerHTML = buildHudWreath('left');
+                while (d.firstElementChild) av1.appendChild(d.firstElementChild);
+            }
+
+            const av2 = document.getElementById('wrap-avatar-eq2');
+            if (av2 && av2.dataset.xmasHudWreath !== '1') {
+                av2.dataset.xmasHudWreath = '1';
+                const d = document.createElement('div');
+                d.innerHTML = buildHudWreath('right');
+                while (d.firstElementChild) av2.appendChild(d.firstElementChild);
+            }
+
+            // 3. Nieve 3D + carámbanos sobre la barra central Tug-of-War (en Cosmic .tug-track; en Urban sobre .hud-center-content)
+            const tugTrack = document.querySelector('.tug-track');
+            if (tugTrack && tugTrack.dataset.xmasHudSnow !== '1') {
+                tugTrack.dataset.xmasHudSnow = '1';
+                const sDiv = document.createElement('div');
+                sDiv.innerHTML = `
+                    <svg class="xmas-deco xmas-hud-bar-snow" viewBox="0 0 600 72" preserveAspectRatio="none">
+                        <defs>
+                            <linearGradient id="xmasHudIce" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#ffffff"/>
+                                <stop offset="55%" stop-color="#dbeafe"/>
+                                <stop offset="100%" stop-color="#93c5fd" stop-opacity="0.8"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M6,16 C24,5 76,3 132,8 C184,12 232,5 300,8 C368,5 416,12 468,8 C524,3 576,5 594,16 C580,22 544,17 510,20 C474,23 434,17 392,20 C354,22 324,16 300,18 C276,16 246,22 208,20 C166,17 126,23 90,20 C56,17 20,22 6,16 Z" fill="#ffffff"/>
+                        <path d="M26,54 L30,70 L34,54 L39,65 L43,54 Z M208,54 L213,69 L217,54 L222,71 L226,54 Z M374,54 L379,70 L384,54 L390,66 L394,54 Z M554,54 L559,70 L564,54 L570,65 L574,54 Z" fill="url(#xmasHudIce)"/>
+                    </svg>
+                `;
+                tugTrack.appendChild(sDiv.firstElementChild);
+            }
+            return;
+        }
+
         // 6. HUD Activadores
         if (type === 'activadores') {
             if (!document.getElementById('xmas-global-snow')) {
