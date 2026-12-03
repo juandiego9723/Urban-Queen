@@ -1568,12 +1568,74 @@
             return;
         }
 
-        // 7. Gestor de Regalos
+        // 7. Gestor de Regalos Custom (Nieve 3D + adornos variados + mini regalitos por tarjeta)
         if (type === 'gestor-regalos') {
-            if (!document.getElementById('xmas-global-snow')) {
-                const snow = createSnowfallLayer(14, window.innerHeight || 900, true);
-                snow.id = 'xmas-global-snow';
-                document.body.appendChild(snow);
+            const grid = document.getElementById('grid');
+            if (!grid) return;
+
+            const gestorSnowSVG = (idx) => {
+                const gId = idx % 2 === 0 ? 'xmasGesSnowA' : 'xmasGesSnowB';
+                const iId = idx % 2 === 0 ? 'xmasGesIceA' : 'xmasGesIceB';
+                return `
+                    <svg class="xmas-deco xmas-gestor-snow" viewBox="0 0 124 32" preserveAspectRatio="none">
+                        <defs>
+                            <linearGradient id="${gId}" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#ffffff"/>
+                                <stop offset="68%" stop-color="#f1f5f9"/>
+                                <stop offset="100%" stop-color="#bfdbfe"/>
+                            </linearGradient>
+                            <linearGradient id="${iId}" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+                                <stop offset="100%" stop-color="#93c5fd" stop-opacity="0.55"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M10,15 L12.5,29 L15,15 L18.5,22 L21,15 Z M102,15 L105,23 L108,15 L111,29 L114,15 Z" fill="url(#${iId})"/>
+                        <path d="M2,14 C8,3 28,2 48,5 C60,7 66,7 78,5 C98,2 116,3 122,14 C118,19 108,16 98,18 C82,20 70,15 62,17 C54,15 42,20 26,18 C16,16 6,19 2,14 Z" fill="url(#${gId})"/>
+                    </svg>
+                `;
+            };
+
+            const gestorSparklesSVG = `
+                <svg class="xmas-deco xmas-gestor-sparkles" viewBox="0 0 120 140" preserveAspectRatio="none">
+                    <g fill="#ffffff" opacity="0.55">
+                        <circle cx="14" cy="96" r="1.4"/>
+                        <circle cx="22" cy="126" r="1.3"/>
+                        <circle cx="106" cy="98" r="1.4"/>
+                        <path d="M14,108 L15.3,111.2 L18.5,112.5 L15.3,113.8 L14,117 L12.7,113.8 L9.5,112.5 L12.7,111.2 Z" fill="#fff3b0"/>
+                    </g>
+                </svg>
+            `;
+
+            const topOrnaments = [
+                `<svg class="xmas-deco xmas-gestor-top-orn is-hat" viewBox="0 0 120 75"><path d="M24,52 C28,20 54,5 80,10 C100,14 110,30 112,48 C98,38 82,36 68,46 Z" fill="url(#xmasHatRed)"/><circle cx="109" cy="49" r="11" fill="url(#xmasFurWhite)"/><path d="M16,52 C16,42 34,39 58,40 C80,41 95,46 96,55 C96,63 78,66 56,65 C32,64 16,60 16,52 Z" fill="url(#xmasFurWhite)"/></svg>`,
+                `<svg class="xmas-deco xmas-gestor-top-orn is-holly" viewBox="0 0 24 24"><use href="#xmas-holly-cluster"/></svg>`,
+                `<svg class="xmas-deco xmas-gestor-top-orn is-star" viewBox="0 0 32 30"><use href="#xmas-v2-star"/></svg>`,
+                `<svg class="xmas-deco xmas-gestor-top-orn is-cane" viewBox="0 0 26 38"><use href="#xmas-candy-cane"/></svg>`
+            ];
+
+            const bottomGiftSVG = `
+                <svg class="xmas-deco xmas-gestor-bottom-gift" viewBox="0 0 28 24">
+                    <rect x="4" y="6" width="19" height="16" rx="2.2" fill="#dc2626" stroke="#7f1d1d" stroke-width="0.9"/>
+                    <rect x="3" y="4" width="21" height="4.2" rx="1.2" fill="#ef4444" stroke="#7f1d1d" stroke-width="0.8"/>
+                    <rect x="11.5" y="4" width="4" height="18" fill="#ffd700"/>
+                    <path d="M13.5,4 C9.5,0 6,2 9.5,4 Z M13.5,4 C17.5,0 21,2 17.5,4 Z" fill="#ffd700"/>
+                </svg>
+            `;
+
+            const decorateGiftCards = () => {
+                grid.querySelectorAll('.card').forEach((card, idx) => {
+                    if (card.dataset.xmasGestor === '1') return;
+                    card.dataset.xmasGestor = '1';
+                    const d = document.createElement('div');
+                    d.innerHTML = gestorSnowSVG(idx) + gestorSparklesSVG + topOrnaments[idx % topOrnaments.length] + bottomGiftSVG;
+                    while (d.firstElementChild) card.appendChild(d.firstElementChild);
+                });
+            };
+
+            decorateGiftCards();
+            if (!grid.dataset.xmasGestorObs) {
+                grid.dataset.xmasGestorObs = '1';
+                new MutationObserver(decorateGiftCards).observe(grid, { childList: true });
             }
             return;
         }
