@@ -325,10 +325,122 @@ body.xmas-enabled[data-xmas-type="ranking"] .copa-container {
         inset 0 1px 1px rgba(255, 255, 255, 0.30),
         inset 0 0 14px rgba(212, 163, 56, 0.10) !important;
     overflow: visible !important;
-    margin-top: 28px;
-    margin-left: 15px;
-    margin-right: 15px;
+    margin-top: 38px;
+    margin-left: 16px;
+    margin-right: 16px;
     padding-top: 24px !important;
+}
+
+/* Guirnalda orgánica de pino detrás del borde superior de Acumulados */
+.xmas-rank-garland {
+    position: absolute;
+    top: -32px;
+    left: -24px;
+    right: -24px;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: -1;
+    pointer-events: none;
+    filter: drop-shadow(0 5px 9px rgba(0, 0, 0, 0.52));
+}
+
+.xmas-rank-garland .xmas-act-bough {
+    height: 70px;
+    min-width: 96px;
+}
+
+.xmas-rank-garland .xmas-act-bough.end-left,
+.xmas-rank-garland .xmas-act-bough.end-right {
+    flex: 0 0 74px;
+}
+
+/* Nieve 3D con carámbanos en el techo de cada tarjeta de Acumulados */
+.xmas-rank-snow {
+    position: absolute;
+    top: -10px;
+    left: -2px;
+    right: -2px;
+    width: calc(100% + 4px);
+    height: 32px;
+    z-index: 23;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.36));
+}
+
+/* Gorro de Santa y estrella dorada limpios en el encabezado/techo */
+.xmas-rank-hat {
+    position: absolute;
+    top: -28px;
+    left: 10px;
+    width: 52px;
+    height: 35px;
+    transform: rotate(-14deg);
+    z-index: 30;
+    pointer-events: none;
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.65));
+    animation: xmasHatCornerFloat 3.5s ease-in-out infinite alternate;
+}
+
+.xmas-rank-star {
+    position: absolute;
+    top: -18px;
+    right: 14px;
+    width: 28px;
+    height: 28px;
+    z-index: 30;
+    pointer-events: none;
+    filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.95)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.7));
+    animation: xmasActStarFloat 2.4s ease-in-out infinite alternate;
+}
+
+.xmas-rank-pill-hat {
+    position: absolute;
+    top: -22px;
+    left: -14px;
+    width: 44px;
+    height: 30px;
+    transform: rotate(-16deg);
+    z-index: 32;
+    pointer-events: none;
+    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.7));
+}
+
+.xmas-rank-pill-star {
+    position: absolute;
+    top: 50%;
+    right: -15px;
+    transform: translateY(-50%);
+    width: 24px;
+    height: 24px;
+    z-index: 32;
+    pointer-events: none;
+    filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.95)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.7));
+    animation: xmasV2StarPulse 2.2s ease-in-out infinite alternate;
+}
+
+/* Campanitas doradas abajo a la izquierda y regalitos abajo a la derecha */
+.xmas-rank-bottom-bow {
+    position: absolute;
+    bottom: -10px;
+    left: -8px;
+    width: 38px;
+    height: 32px;
+    z-index: 28;
+    pointer-events: none;
+    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.68));
+}
+
+.xmas-rank-bottom-gifts {
+    position: absolute;
+    bottom: -8px;
+    right: -8px;
+    width: 40px;
+    height: 28px;
+    z-index: 28;
+    pointer-events: none;
+    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.68));
 }
 
 body.xmas-enabled[data-xmas-type="ranking"] .header-box,
@@ -402,6 +514,7 @@ body.xmas-enabled[data-xmas-type="ranking"] .equipo-puntos {
 
 /* Goleadores Clásico (mantiene colores de equipo con cristal + borde dorado navideño) */
 body.xmas-enabled[data-xmas-type="goleadores"] .cgw-card {
+    position: relative;
     border: 2px solid var(--xmas-gold-border) !important;
     backdrop-filter: blur(10px) saturate(125%) !important;
     -webkit-backdrop-filter: blur(10px) saturate(125%) !important;
@@ -409,7 +522,7 @@ body.xmas-enabled[data-xmas-type="goleadores"] .cgw-card {
         0 10px 26px rgba(0, 0, 0, 0.45),
         0 0 14px rgba(255, 215, 0, 0.20),
         inset 0 1px 1px rgba(255, 255, 255, 0.35) !important;
-    margin-top: 24px;
+    margin-top: 34px;
     padding-top: 16px !important;
 }
 
@@ -715,6 +828,933 @@ body.xmas-enabled[data-xmas-type="timer-card"] .header-nombre {
     text-shadow:
         0 2px 6px rgba(0, 0, 0, 0.95),
         0 0 12px rgba(255, 215, 0, 0.45) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   7. BATALLA NORMAL V2 — NIEVE, GUIRNALDA DE PINO, CARÁMBANOS Y CAMPANAS
+   (data-xmas-type="batalla-v2") — 100% pixel-locked al alternar con 'N'
+   ═══════════════════════════════════════════════════════════════════ */
+
+body.xmas-enabled[data-xmas-type="batalla-v2"] #names-row {
+    z-index: 8;
+}
+
+/* 1. Cápsulas de nombres: conservan su estilo negro y barrita de color original + nieve arriba */
+body.xmas-enabled[data-xmas-type="batalla-v2"] .queen-name-capsule {
+    overflow: visible !important;
+}
+
+body.xmas-enabled[data-xmas-type="batalla-v2"] .leader-crown {
+    display: none !important;
+}
+
+.xmas-v2-cap-snow {
+    position: absolute;
+    top: -10px;
+    left: -1px;
+    right: -1px;
+    width: calc(100% + 2px);
+    height: 17px;
+    pointer-events: none;
+    z-index: 6;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.32));
+}
+
+.xmas-v2-cap-hat {
+    position: absolute;
+    top: -21px;
+    right: -12px;
+    width: 44px;
+    height: 30px;
+    transform: rotate(16deg);
+    pointer-events: none;
+    z-index: 12;
+    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.65));
+}
+
+.xmas-v2-cap-star {
+    position: absolute;
+    top: 50%;
+    right: -24px;
+    transform: translateY(-50%);
+    width: 28px;
+    height: 28px;
+    pointer-events: none;
+    z-index: 12;
+    filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.95)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.65));
+    animation: xmasV2StarPulse 2.2s ease-in-out infinite alternate;
+}
+
+@keyframes xmasV2StarPulse {
+    0% { transform: translateY(-50%) scale(0.94) rotate(-5deg); }
+    100% { transform: translateY(-50%) scale(1.1) rotate(6deg); }
+}
+
+/* 2. Barra segmentada: nieve + carámbanos + guirnalda pino con luces + gorro derecho + moños */
+body.xmas-enabled[data-xmas-type="batalla-v2"] #bar-outer {
+    overflow: visible !important;
+}
+
+body.xmas-enabled[data-xmas-type="batalla-v2"] .segment-pts,
+body.xmas-enabled[data-xmas-type="batalla-v2"] .leader-badge-text {
+    color: #ffffff !important;
+    text-shadow:
+        0 2px 5px rgba(0, 0, 0, 0.98),
+        1.5px 1.5px 0 rgba(0, 0, 0, 0.95),
+        -1px -1px 0 rgba(0, 0, 0, 0.78) !important;
+}
+
+.xmas-v2-bar-overlay {
+    position: absolute;
+    top: -17px;
+    left: -6px;
+    right: -6px;
+    width: calc(100% + 12px);
+    height: 86px;
+    pointer-events: none;
+    z-index: 14;
+    overflow: visible;
+    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.45));
+}
+
+.xmas-v2-bar-right-hat {
+    position: absolute;
+    top: -24px;
+    right: -18px;
+    width: 64px;
+    height: 44px;
+    transform: rotate(22deg);
+    pointer-events: none;
+    z-index: 18;
+    filter: drop-shadow(0 4px 7px rgba(0, 0, 0, 0.7));
+}
+
+.xmas-v2-seg-bow {
+    position: absolute;
+    bottom: -15px;
+    right: -14px;
+    width: 28px;
+    height: 24px;
+    pointer-events: none;
+    z-index: 16;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.75));
+}
+
+/* 3. Detallito navideño discreto junto a cada regalo activador (sin desplazar nada) */
+.xmas-v2-gift-charm {
+    position: absolute;
+    bottom: -2px;
+    right: -14px;
+    width: 20px;
+    height: 24px;
+    pointer-events: none;
+    z-index: 6;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.65));
+}
+
+/* 4. Reloj inferior: cápsula negra original + nieve arriba + ramas de pino y campanas a los lados */
+.xmas-v2-timer-frame {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+body.xmas-enabled[data-xmas-type="batalla-v2"] #timer-pill {
+    position: relative;
+    z-index: 5;
+}
+
+.xmas-v2-timer-snow {
+    position: absolute;
+    top: -9px;
+    left: 6px;
+    right: 6px;
+    width: calc(100% - 12px);
+    height: 16px;
+    pointer-events: none;
+    z-index: 8;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+}
+
+.xmas-v2-timer-side-l,
+.xmas-v2-timer-side-r {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-48%);
+    width: 82px;
+    height: 44px;
+    pointer-events: none;
+    z-index: 6;
+    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.65));
+}
+
+.xmas-v2-timer-side-l {
+    left: -62px;
+}
+
+.xmas-v2-timer-side-r {
+    right: -62px;
+    transform: translateY(-48%) scaleX(-1);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   8. BATALLA VS 1 vs 1 — EDICIÓN NAVIDAD (data-xmas-type="batalla-vs")
+   Coronas de pino en avatares + reloj con gorro, acebo y campanas +
+   barra nevada con carámbanos + VS con acebo/moño + 2X nevado
+   (100% pixel-locked al alternar con tecla 'N')
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* 1. Reloj superior: gorro Santa + corona de acebo y campanas doradas */
+body.xmas-enabled[data-xmas-type="batalla-vs"] .battle-timer-wrap {
+    position: relative;
+    overflow: visible;
+}
+
+body.xmas-enabled[data-xmas-type="batalla-vs"] .battle-timer {
+    position: relative;
+    z-index: 5;
+    text-shadow:
+        0 0 14px rgba(255, 224, 102, 0.95),
+        0 0 28px rgba(245, 158, 11, 0.7),
+        2px 3px 6px rgba(0, 0, 0, 0.92);
+}
+
+.xmas-vs-timer-hat {
+    position: absolute;
+    top: -20px;
+    left: -26px;
+    width: 68px;
+    height: 46px;
+    transform: rotate(-18deg);
+    z-index: 8;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.65));
+    animation: xmasHatCornerFloat 3.5s ease-in-out infinite alternate;
+}
+
+.xmas-vs-timer-garland {
+    position: absolute;
+    bottom: -30px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 240px;
+    height: 76px;
+    z-index: 2;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6));
+}
+
+/* 2. Avatares: corona circular de pino + esferas + gorro (izq) / bota (der) */
+body.xmas-enabled[data-xmas-type="batalla-vs"] .avatar-circle-wrap {
+    overflow: visible !important;
+}
+
+body.xmas-enabled[data-xmas-type="batalla-vs"] .avatar-img-container {
+    z-index: 4;
+}
+
+.xmas-vs-wreath-back {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 214px;
+    height: 214px;
+    z-index: -1;
+    pointer-events: none;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65));
+}
+
+.xmas-vs-wreath-front {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 214px;
+    height: 214px;
+    z-index: 12;
+    pointer-events: none;
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6));
+}
+
+.xmas-vs-avatar-hat-left {
+    position: absolute;
+    top: -22px;
+    left: -16px;
+    width: 78px;
+    height: 54px;
+    transform: rotate(-22deg);
+    z-index: 22;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.7));
+}
+
+.xmas-vs-avatar-stocking-right {
+    position: absolute;
+    top: -16px;
+    right: -12px;
+    width: 58px;
+    height: 66px;
+    transform: rotate(10deg);
+    z-index: 22;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.7));
+}
+
+/* 3. Barra central Tug-of-War: nieve superior + carámbanos colgando + destellos */
+.xmas-vs-bar-snow {
+    position: absolute;
+    top: -12px;
+    left: 10px;
+    right: 10px;
+    width: calc(100% - 20px);
+    height: 76px;
+    z-index: 14;
+    pointer-events: none;
+    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.45));
+}
+
+/* 4. Badge central VS: hojas de acebo + bayas + moño rojo que se mueven con la barra */
+body.xmas-enabled[data-xmas-type="batalla-vs"] .vs-badge-center {
+    overflow: visible !important;
+    border-color: rgba(255, 215, 0, 0.75) !important;
+}
+
+.xmas-vs-center-holly {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -44%);
+    width: 106px;
+    height: 82px;
+    z-index: -1;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 7px rgba(0, 0, 0, 0.65));
+}
+
+.xmas-vs-center-bow {
+    position: absolute;
+    bottom: -22px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 44px;
+    height: 30px;
+    z-index: 22;
+    pointer-events: none;
+    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.75));
+}
+
+/* 5. Tarjetas 2X Puntos: nieve arriba + adornitos festivos en esquinas */
+body.xmas-enabled[data-xmas-type="batalla-vs"] .bonus-2x-card {
+    overflow: visible !important;
+    border-color: #ffe885 !important;
+}
+
+.xmas-vs-2x-snow {
+    position: absolute;
+    top: -9px;
+    left: -2px;
+    right: -2px;
+    width: calc(100% + 4px);
+    height: 18px;
+    z-index: 12;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+}
+
+.xmas-vs-2x-orn-l {
+    position: absolute;
+    bottom: -9px;
+    left: -12px;
+    width: 28px;
+    height: 28px;
+    z-index: 14;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.65));
+}
+
+.xmas-vs-2x-orn-r {
+    position: absolute;
+    bottom: -10px;
+    right: -11px;
+    width: 26px;
+    height: 32px;
+    z-index: 14;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.65));
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   9. HUD ACTIVADORES URBAN QUEENS (data-xmas-type="activadores-urban")
+   Guirnalda orgánica de agujas finas + nieve 3D + sin choque corona/gorro
+   + borde dorado sutil (pixel-locked al alternar con 'N')
+   ═══════════════════════════════════════════════════════════════════ */
+
+body.xmas-enabled[data-xmas-type="activadores-urban"] #activadores-hud {
+    position: relative;
+}
+
+/* Guirnalda orgánica de ramas de pino abrazando el borde superior trasero de las tarjetas */
+.xmas-act-garland-track {
+    position: absolute;
+    top: -16px;
+    left: -34px;
+    right: -34px;
+    height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 0;
+    pointer-events: none;
+    filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.52));
+}
+
+.xmas-act-bough {
+    height: 76px;
+    width: auto;
+    flex: 1 1 0;
+    min-width: 110px;
+    margin: 0 -14px;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.xmas-act-bough.end-left {
+    flex: 0 0 88px;
+    margin-right: -24px;
+}
+
+.xmas-act-bough.end-right {
+    flex: 0 0 88px;
+    margin-left: -24px;
+    transform: scaleX(-1);
+}
+
+body.xmas-enabled[data-xmas-type="activadores-urban"] .dancer-card {
+    overflow: visible !important;
+    z-index: 3;
+    background:
+        linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.03) 42%, transparent 68%),
+        linear-gradient(180deg, rgba(28, 32, 40, 0.44) 0%, rgba(16, 18, 24, 0.56) 100%) !important;
+    backdrop-filter: blur(10px) saturate(130%) !important;
+    -webkit-backdrop-filter: blur(10px) saturate(130%) !important;
+    border-color: rgba(212, 163, 56, 0.58) !important;
+    box-shadow:
+        0 8px 22px rgba(0, 0, 0, 0.45),
+        inset 0 1px 1px rgba(255, 255, 255, 0.28),
+        inset 0 0 12px rgba(212, 163, 56, 0.10) !important;
+}
+
+/* Tarjeta dorada líder en cristal dorado translúcido con brillo pulsante y destello */
+body.xmas-enabled[data-xmas-type="activadores-urban"] .dancer-card.is-leader {
+    z-index: 8;
+    background:
+        linear-gradient(150deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 243, 176, 0.14) 40%, transparent 66%),
+        linear-gradient(180deg, rgba(196, 142, 16, 0.46) 0%, rgba(112, 74, 4, 0.54) 100%) !important;
+    backdrop-filter: blur(12px) saturate(155%) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(155%) !important;
+    border: 2.5px solid #ffd700 !important;
+    animation: xmasLeaderCrystalGlow 2s ease-in-out infinite alternate !important;
+}
+
+@keyframes xmasLeaderCrystalGlow {
+    0% {
+        border-color: #ffd700;
+        box-shadow:
+            0 0 18px rgba(255, 215, 0, 0.7),
+            0 0 36px rgba(255, 195, 0, 0.35),
+            0 10px 24px rgba(0, 0, 0, 0.5),
+            inset 0 1px 2px rgba(255, 255, 255, 0.55),
+            inset 0 0 18px rgba(255, 224, 102, 0.32);
+    }
+    100% {
+        border-color: #fff6b8;
+        box-shadow:
+            0 0 28px rgba(255, 232, 110, 0.98),
+            0 0 56px rgba(255, 200, 0, 0.62),
+            0 10px 28px rgba(0, 0, 0, 0.55),
+            inset 0 1px 3px rgba(255, 255, 255, 0.78),
+            inset 0 0 26px rgba(255, 235, 130, 0.52);
+    }
+}
+
+/* Destello diagonal de cristal que cruza la tarjeta ganadora */
+.xmas-act-leader-sheen {
+    position: absolute;
+    inset: 0;
+    border-radius: 18px;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 3;
+    display: none;
+}
+
+body.xmas-enabled[data-xmas-type="activadores-urban"] .dancer-card.is-leader .xmas-act-leader-sheen {
+    display: block;
+}
+
+.xmas-act-leader-sheen::before {
+    content: '';
+    position: absolute;
+    top: -20%;
+    left: -130%;
+    width: 75%;
+    height: 140%;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.14) 30%,
+        rgba(255, 248, 200, 0.55) 50%,
+        rgba(255, 255, 255, 0.14) 70%,
+        transparent 100%
+    );
+    transform: skewX(-24deg);
+    animation: xmasCrystalSweep 2.4s ease-in-out infinite;
+}
+
+@keyframes xmasCrystalSweep {
+    0% { left: -130%; }
+    55%, 100% { left: 160%; }
+}
+
+body.xmas-enabled[data-xmas-type="activadores-urban"] .dancer-card.is-leader .count-pill {
+    border-color: rgba(255, 232, 120, 0.75) !important;
+    box-shadow: 0 0 14px rgba(255, 215, 0, 0.55), inset 0 1px 3px rgba(0, 0, 0, 0.7) !important;
+}
+
+body.xmas-enabled[data-xmas-type="activadores-urban"] .dancer-card.is-leader .dancer-name {
+    color: #fff8cc !important;
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.85), 0 2px 4px rgba(0, 0, 0, 0.95) !important;
+}
+
+/* Evitar choque entre la corona emoji y el gorro navideño en la líder */
+body.xmas-enabled[data-xmas-type="activadores-urban"] .leader-crown-badge {
+    display: none !important;
+}
+
+.xmas-act-leader-star {
+    position: absolute;
+    top: -40px;
+    left: 10px;
+    width: 26px;
+    height: 26px;
+    z-index: 12;
+    pointer-events: none;
+    display: none;
+    filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.95)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.75));
+    animation: xmasActStarFloat 2.2s ease-in-out infinite alternate;
+}
+
+body.xmas-enabled[data-xmas-type="activadores-urban"] .dancer-card.is-leader .xmas-act-leader-star {
+    display: block;
+}
+
+@keyframes xmasActStarFloat {
+    0% { transform: translateY(0) scale(0.94) rotate(-8deg); }
+    100% { transform: translateY(-4px) scale(1.1) rotate(8deg); }
+}
+
+body.xmas-enabled[data-xmas-type="activadores-urban"] .gift-floating-box {
+    z-index: 8;
+}
+
+/* Nieve esponjosa 3D con carámbanos delicados en la parte superior de cada tarjeta */
+.xmas-act-card-snow {
+    position: absolute;
+    top: -10px;
+    left: -2px;
+    right: -2px;
+    width: calc(100% + 4px);
+    height: 36px;
+    z-index: 4;
+    pointer-events: none;
+    filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.36));
+}
+
+/* Micro copitos y destellos en el interior de la tarjeta */
+.xmas-act-card-sparkles {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    pointer-events: none;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+/* Adorno encima o en la base del regalo flotante */
+.xmas-act-gift-hat {
+    position: absolute;
+    top: -11px;
+    right: -1px;
+    width: 34px;
+    height: 24px;
+    transform: rotate(16deg);
+    z-index: 10;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.72));
+}
+
+.xmas-act-gift-hat.centered {
+    right: auto;
+    left: 50%;
+    top: -13px;
+    transform: translateX(-50%) rotate(-4deg);
+}
+
+.xmas-act-gift-base-orn {
+    position: absolute;
+    bottom: -9px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 56px;
+    height: 30px;
+    z-index: 10;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.72));
+}
+
+.xmas-act-gift-side-orn {
+    position: absolute;
+    bottom: -5px;
+    right: -11px;
+    width: 24px;
+    height: 28px;
+    z-index: 10;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.72));
+}
+
+/* Mini regalos navideños en esquina inferior derecha de cada tarjeta */
+.xmas-act-bottom-gifts {
+    position: absolute;
+    bottom: -6px;
+    right: -6px;
+    width: 34px;
+    height: 26px;
+    z-index: 9;
+    pointer-events: none;
+    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.65));
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   10. PODIO — CRISTAL TRANSLÚCIDO, GUIRNALDA ORGÁNICA Y NIEVE 3D
+   (data-xmas-type="podio") — Alternable con tecla 'N'
+   ═══════════════════════════════════════════════════════════════════ */
+
+body.xmas-enabled[data-xmas-type="podio"] {
+    padding-top: 42px !important;
+}
+
+body.xmas-enabled[data-xmas-type="podio"] .conociendo-widget {
+    position: relative;
+}
+
+/* Guirnalda orgánica de pino con esferas 100% redondas detrás del techo de la tarjeta */
+.xmas-podio-garland {
+    position: absolute;
+    top: -34px;
+    left: -32px;
+    right: -32px;
+    height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 0;
+    pointer-events: none;
+    filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.52));
+}
+
+body.xmas-enabled[data-xmas-type="podio"] .card-body {
+    z-index: 3;
+    overflow: visible !important;
+    background:
+        linear-gradient(155deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.03) 40%, transparent 66%),
+        linear-gradient(180deg, rgba(26, 30, 38, 0.48) 0%, rgba(14, 16, 22, 0.60) 100%) !important;
+    backdrop-filter: blur(12px) saturate(135%) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(135%) !important;
+    border: 2px solid rgba(212, 163, 56, 0.68) !important;
+    box-shadow:
+        0 12px 32px rgba(0, 0, 0, 0.52),
+        inset 0 1px 1px rgba(255, 255, 255, 0.30),
+        inset 0 0 14px rgba(212, 163, 56, 0.10) !important;
+}
+
+/* Cuando se alcanza la meta: cristal dorado brillante con destello animado */
+body.xmas-enabled[data-xmas-type="podio"] .card-body.goal-reached {
+    background:
+        linear-gradient(150deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 243, 176, 0.14) 40%, transparent 66%),
+        linear-gradient(180deg, rgba(186, 134, 14, 0.46) 0%, rgba(104, 68, 4, 0.56) 100%) !important;
+    backdrop-filter: blur(12px) saturate(155%) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(155%) !important;
+    border: 2.5px solid #ffd700 !important;
+    animation: xmasLeaderCrystalGlow 2s ease-in-out infinite alternate !important;
+}
+
+/* Destello diagonal al cumplir meta */
+.xmas-podio-sheen {
+    position: absolute;
+    inset: 0;
+    border-radius: 18px;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 2;
+    display: none;
+}
+
+body.xmas-enabled[data-xmas-type="podio"] .card-body.goal-reached .xmas-podio-sheen {
+    display: block;
+}
+
+.xmas-podio-sheen::before {
+    content: '';
+    position: absolute;
+    top: -20%;
+    left: -130%;
+    width: 65%;
+    height: 140%;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.12) 30%,
+        rgba(255, 248, 200, 0.52) 50%,
+        rgba(255, 255, 255, 0.12) 70%,
+        transparent 100%
+    );
+    transform: skewX(-24deg);
+    animation: xmasCrystalSweep 2.4s ease-in-out infinite;
+}
+
+/* Nieve 3D + carámbanos en el techo de la tarjeta */
+.xmas-podio-snow {
+    position: absolute;
+    top: -11px;
+    left: -2px;
+    right: -2px;
+    width: calc(100% + 4px);
+    height: 36px;
+    z-index: 4;
+    pointer-events: none;
+    filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.36));
+}
+
+/* Micro copos y destellos sutiles dentro de la tarjeta */
+.xmas-podio-sparkles {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+/* Encabezado del nombre de la Queen: cápsula cristal oscura con filo dorado + gorro + estrella */
+body.xmas-enabled[data-xmas-type="podio"] .queen-name-header {
+    position: relative;
+    z-index: 6;
+    background: linear-gradient(180deg, rgba(16, 20, 28, 0.72) 0%, rgba(10, 12, 18, 0.84) 100%) !important;
+    border: 1.8px solid rgba(229, 184, 66, 0.82) !important;
+    border-radius: 999px !important;
+    padding: 6px 32px !important;
+    box-shadow:
+        0 4px 14px rgba(0, 0, 0, 0.48),
+        0 0 14px rgba(255, 215, 0, 0.22),
+        inset 0 1px 2px rgba(255, 255, 255, 0.22) !important;
+    overflow: visible !important;
+}
+
+body.xmas-enabled[data-xmas-type="podio"] .card-body.goal-reached .queen-name-header {
+    background: linear-gradient(180deg, rgba(176, 16, 30, 0.85) 0%, rgba(98, 6, 15, 0.90) 100%) !important;
+    border-color: #ffe066 !important;
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.65), 0 4px 14px rgba(0, 0, 0, 0.55) !important;
+}
+
+body.xmas-enabled[data-xmas-type="podio"] .queen-name-header span {
+    color: #fff8e1 !important;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95), 0 0 10px rgba(255, 215, 0, 0.4) !important;
+}
+
+.xmas-podio-hat {
+    position: absolute;
+    top: -19px;
+    left: -14px;
+    width: 48px;
+    height: 32px;
+    transform: rotate(-16deg);
+    z-index: 12;
+    pointer-events: none;
+    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.7));
+}
+
+.xmas-podio-star {
+    position: absolute;
+    top: 50%;
+    right: -15px;
+    transform: translateY(-50%);
+    width: 28px;
+    height: 28px;
+    z-index: 12;
+    pointer-events: none;
+    filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.95)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.7));
+    animation: xmasV2StarPulse 2.2s ease-in-out infinite alternate;
+}
+
+/* Reloj digital nítido con halo cálido */
+body.xmas-enabled[data-xmas-type="podio"] .digital-timer {
+    position: relative;
+    z-index: 5;
+    text-shadow:
+        0 3px 12px rgba(0, 0, 0, 0.92),
+        0 0 18px rgba(255, 232, 130, 0.35) !important;
+}
+
+/* Barra de progreso navideña cristalina (mantiene arcoíris al cumplir meta) */
+body.xmas-enabled[data-xmas-type="podio"] .progress-bar-wrapper {
+    position: relative;
+    z-index: 5;
+    background: rgba(12, 16, 22, 0.58) !important;
+    border: 1.6px solid rgba(229, 184, 66, 0.62) !important;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65), 0 2px 10px rgba(0, 0, 0, 0.28) !important;
+}
+
+body.xmas-enabled[data-xmas-type="podio"] .progress-fill:not(.rainbow-active) {
+    background: linear-gradient(90deg, #b91c1c 0%, #ef4444 42%, #f59e0b 78%, #ffd700 100%) !important;
+    box-shadow: 0 0 16px rgba(255, 200, 0, 0.6) !important;
+}
+
+body.xmas-enabled[data-xmas-type="podio"] .meta-target {
+    color: #fff3b0 !important;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 0 0 8px rgba(255, 215, 0, 0.45) !important;
+}
+
+/* Regalitos y campanitas en las esquinas inferiores de la tarjeta */
+.xmas-podio-bottom-gifts {
+    position: absolute;
+    bottom: -8px;
+    right: -8px;
+    width: 44px;
+    height: 32px;
+    z-index: 9;
+    pointer-events: none;
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.68));
+}
+
+.xmas-podio-bottom-bow {
+    position: absolute;
+    bottom: -10px;
+    left: -8px;
+    width: 40px;
+    height: 34px;
+    z-index: 9;
+    pointer-events: none;
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.68));
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   11. HUD ACTIVADORES COSMIC (data-xmas-type="activadores-cosmic")
+   Guirnalda orgánica trasera + nieve 3D fina (sin tapar rostros/MVP) +
+   brillo dorado pulsante en líder + contadores cristal (pixel-locked 'N')
+   ═══════════════════════════════════════════════════════════════════ */
+
+body.xmas-enabled[data-xmas-type="activadores-cosmic"] #activadores-hud {
+    position: relative;
+}
+
+body.xmas-enabled[data-xmas-type="activadores-cosmic"] .dancer-card {
+    overflow: visible !important;
+    z-index: 3;
+}
+
+body.xmas-enabled[data-xmas-type="activadores-cosmic"] .dancer-card.is-leader {
+    z-index: 8;
+}
+
+body.xmas-enabled[data-xmas-type="activadores-cosmic"] .dancer-photo-frame {
+    border-color: rgba(212, 163, 56, 0.58) !important;
+    box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.62),
+        inset 0 1px 1px rgba(255, 255, 255, 0.22) !important;
+}
+
+body.xmas-enabled[data-xmas-type="activadores-cosmic"] .dancer-card.is-leader .dancer-photo-frame {
+    border: 2.6px solid #ffd700 !important;
+    animation: xmasLeaderCrystalGlow 2s ease-in-out infinite alternate !important;
+}
+
+/* Nieve fina 3D sobre el marco de la foto (no tapa la cara ni el mini-avatar MVP) */
+.xmas-cosmic-snow {
+    position: absolute;
+    top: -8px;
+    left: -2px;
+    right: -2px;
+    width: calc(100% + 4px);
+    height: 24px;
+    z-index: 5;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.42));
+}
+
+/* Estrella dorada flotante de la líder arriba a la izquierda (lejos del badge de racha) */
+.xmas-cosmic-leader-star {
+    position: absolute;
+    top: -30px;
+    left: 6px;
+    width: 24px;
+    height: 24px;
+    z-index: 12;
+    pointer-events: none;
+    display: none;
+    filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.95)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.75));
+    animation: xmasActStarFloat 2.2s ease-in-out infinite alternate;
+}
+
+body.xmas-enabled[data-xmas-type="activadores-cosmic"] .dancer-card.is-leader .xmas-cosmic-leader-star {
+    display: block;
+}
+
+body.xmas-enabled[data-xmas-type="activadores-cosmic"] .gift-floating-box {
+    z-index: 9;
+}
+
+/* Píldora del contador en cristal translúcido navideño */
+body.xmas-enabled[data-xmas-type="activadores-cosmic"] .count-pill {
+    background: linear-gradient(180deg, rgba(16, 20, 28, 0.72) 0%, rgba(8, 10, 16, 0.84) 100%) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    border: 1.4px solid rgba(212, 163, 56, 0.65) !important;
+    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.2) !important;
+}
+
+body.xmas-enabled[data-xmas-type="activadores-cosmic"] .dancer-card.is-leader .count-pill {
+    background:
+        linear-gradient(155deg, rgba(255, 255, 255, 0.25) 0%, transparent 55%),
+        linear-gradient(180deg, rgba(168, 118, 12, 0.72) 0%, rgba(92, 58, 4, 0.82) 100%) !important;
+    border: 1.6px solid #ffd700 !important;
+    box-shadow:
+        0 4px 14px rgba(0, 0, 0, 0.75),
+        0 0 16px rgba(255, 215, 0, 0.65),
+        inset 0 1px 2px rgba(255, 255, 255, 0.4) !important;
+}
+
+body.xmas-enabled[data-xmas-type="activadores-cosmic"] .dancer-card.is-leader .count-number {
+    color: #fff8cc !important;
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.9), 0 1px 4px rgba(0, 0, 0, 0.95) !important;
+}
+
+/* Mini regalito navideño discreto en esquina inferior derecha (sin chocar con .count-pill) */
+.xmas-cosmic-bottom-gifts {
+    position: absolute;
+    bottom: -6px;
+    right: -8px;
+    width: 26px;
+    height: 20px;
+    z-index: 9;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.7));
 }
 
 /* ═══════════════════════════════════════════════════════════════════
