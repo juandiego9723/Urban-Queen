@@ -346,25 +346,30 @@ function createPointsProcessor(io, activeSessions, resolverNombreFn, timerHandle
         }
         
         // Redirecciones automáticas por dinámicas individuales:
-        // 1. Dinámica Podio: Todo regalo recibido durante el turno va directamente a la bailarina activa de Podio
-        if (session.podio && session.podio.activo && session.podio.estado === 'activo' && session.podio.chicaActual) {
-            queenActivadora = session.podio.chicaActual;
-        } else if (session.conociendo && session.conociendo.activo && session.conociendo.estado === 'activo' && session.conociendo.chicaActual) {
-            queenActivadora = session.conociendo.chicaActual;
-        } else if (session.revivir && session.revivir.activo && session.revivir.estado === 'activo' && session.revivir.chicaActual) {
-            queenActivadora = session.revivir.chicaActual;
-        } else {
-            const hayBatallaActiva = session.estadoBatalla === 'activa';
-            const hayDinamicaPersonalizadaActiva = !!session.dinamicaActiva;
-            if (!hayBatallaActiva && !hayDinamicaPersonalizadaActiva) {
-                if (session.timerBaile && session.timerBaile.activo && session.timerBaile.chicaActual) {
-                    // SI EL TIMER DE BAILE ESTÁ ACTIVO: Forzar que CUALQUIER regalo recibido vaya a la bailarina activa
-                    // (a menos que sea un regalo exclusivo de salto configurado para otra bailarina)
-                    if (!queenSalto || queenSalto.trim().toLowerCase() === session.timerBaile.chicaActual.trim().toLowerCase()) {
-                        queenActivadora = session.timerBaile.chicaActual;
-                    } else {
-                        queenActivadora = queenSalto;
-                    }
+        // SOLO aplican si NO hay una batalla ni una dinámica personalizada activa,
+        // para garantizar que en Batallas siempre manden los regalos activadores.
+        const hayBatallaActiva = session.estadoBatalla === 'activa';
+        const hayDinamicaPersonalizadaActiva = !!session.dinamicaActiva;
+        let redirigidoPorDinamicaIndividual = false;
+
+        if (!hayBatallaActiva && !hayDinamicaPersonalizadaActiva) {
+            if (session.podio && session.podio.activo && session.podio.estado === 'activo' && session.podio.chicaActual) {
+                queenActivadora = session.podio.chicaActual;
+                redirigidoPorDinamicaIndividual = true;
+            } else if (session.conociendo && session.conociendo.activo && session.conociendo.estado === 'activo' && session.conociendo.chicaActual) {
+                queenActivadora = session.conociendo.chicaActual;
+                redirigidoPorDinamicaIndividual = true;
+            } else if (session.revivir && session.revivir.activo && session.revivir.estado === 'activo' && session.revivir.chicaActual) {
+                queenActivadora = session.revivir.chicaActual;
+                redirigidoPorDinamicaIndividual = true;
+            } else if (session.timerBaile && session.timerBaile.activo && session.timerBaile.chicaActual) {
+                // SI EL TIMER DE BAILE ESTÁ ACTIVO: Forzar que CUALQUIER regalo recibido vaya a la bailarina activa
+                // (a menos que sea un regalo exclusivo de salto configurado para otra bailarina)
+                if (!queenSalto || queenSalto.trim().toLowerCase() === session.timerBaile.chicaActual.trim().toLowerCase()) {
+                    queenActivadora = session.timerBaile.chicaActual;
+                    redirigidoPorDinamicaIndividual = true;
+                } else {
+                    queenActivadora = queenSalto;
                 }
             }
         }
@@ -394,7 +399,11 @@ function createPointsProcessor(io, activeSessions, resolverNombreFn, timerHandle
                 
                 session.queueUpdate.push({ nombre: queenActivadora, puntos: pts, saltaTurno: queenSalto, viewer, avatar, giftName, giftImg: giftImgFinal, repeat: deltaRepeat });
                 session.db.registrarRegalo(queenActivadora, giftName, pts, viewer);
-                session.lealtadUsuarios[viewer] = queenActivadora;
+                // Solo actualizar la lealtad del espectador cuando el regalo fue activador/directo,
+                // no cuando fue redirigido temporalmente por un turno de Podio/Conociendo/Revivir/Timer
+                if (!redirigidoPorDinamicaIndividual) {
+                    session.lealtadUsuarios[viewer] = queenActivadora;
+                }
                 
                 // Actualizar conteo exclusivo en Dinámica de Activadores
                 if (!session.dinamicaActivadores) {
@@ -724,8 +733,8 @@ function createPointsProcessor(io, activeSessions, resolverNombreFn, timerHandle
             }
         }
 
-        // Si la dinámica conociendo está activa y en estado activo, sumar todos los puntos recibidos a la bailarina activa
-        if (session.podio && session.podio.activo && session.podio.estado === 'activo') {
+        // Si la dinámica podio/conociendo está activa y en estado activo (y no hay batalla/dinámica grupal), sumar todos los puntos recibidos a la bailarina activa
+        if (session.estadoBatalla !== 'activa' && !session.dinamicaActiva && session.podio && session.podio.activo && session.podio.estado === 'activo') {
             const chicaActualPodio = session.podio.chicaActual;
             let nuevosPuntosPodio = 0;
             temp.forEach(item => { if (item.puntos > 0) nuevosPuntosPodio += item.puntos; });
@@ -744,7 +753,7 @@ function createPointsProcessor(io, activeSessions, resolverNombreFn, timerHandle
                 });
             }
         }
-        if (session.conociendo && session.conociendo.activo && session.conociendo.estado === 'activo') {
+        if (session.estadoBatalla !== 'activa' && !session.dinamicaActiva && session.conociendo && session.conociendo.activo && session.conociendo.estado === 'activo') {
             const chicaActual = session.conociendo.chicaActual;
             let nuevosPuntos = 0;
             temp.forEach(item => {

@@ -86,6 +86,37 @@ function setupCustomDynamics(app, io, requireSession, activeSessions) {
         if (participantes.length < 2) return res.status(400).send('Se necesitan al menos 2 participantes activos');
         const reglas = config.reglas || {};
         clearInterval(s.timerDinamica);
+        // Desactivar dinámicas en conflicto (Podio, Conociendo, Revivir, Timer, Batalla)
+        if (s.podio && (s.podio.activo || s.podio.estado === 'activo')) {
+            s.podio.activo = false;
+            s.podio.estado = 'inactivo';
+            if (s.intervaloPodio) { clearInterval(s.intervaloPodio); s.intervaloPodio = null; }
+            io.to(user).emit('podioCancelado');
+        }
+        if (s.conociendo && (s.conociendo.activo || s.conociendo.estado === 'activo')) {
+            s.conociendo.activo = false;
+            s.conociendo.estado = 'inactivo';
+            if (s.intervaloConociendo) { clearInterval(s.intervaloConociendo); s.intervaloConociendo = null; }
+            io.to(user).emit('conociendoCancelado');
+        }
+        if (s.revivir && (s.revivir.activo || s.revivir.estado === 'activo')) {
+            s.revivir.activo = false;
+            s.revivir.estado = 'inactivo';
+            if (s.introTimeoutRevivir) { clearTimeout(s.introTimeoutRevivir); s.introTimeoutRevivir = null; }
+            if (s.intervaloRevivir) { clearInterval(s.intervaloRevivir); s.intervaloRevivir = null; }
+            io.to(user).emit('revivirCancelado');
+        }
+        if (s.timerBaile && s.timerBaile.activo) {
+            s.timerBaile.activo = false;
+            s.timerBaile.estado = 'inactivo';
+            if (s.intervaloTimerBaile) { clearInterval(s.intervaloTimerBaile); s.intervaloTimerBaile = null; }
+            io.to(user).emit('timerCancelado');
+        }
+        if (s.estadoBatalla === 'activa') {
+            if (s.timerBatalla) { clearInterval(s.timerBatalla); s.timerBatalla = null; }
+            s.estadoBatalla = 'inactiva';
+            io.to(user).emit('batallaCancelada');
+        }
         s.dinamicaActiva = { ...config, participantes };
         s.tiempoDinamica = (parseInt(reglas.duracion) || 3) * 60;
         s.puntosDinamica = {};

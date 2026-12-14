@@ -64,10 +64,63 @@ function getSessionHieloConfig(s, req = null) {
     return s.hieloConfig;
 }
 
+function limpiarDinamicasEnConflictoConBatalla(s, io, user) {
+    if (!s) return;
+    if (s.podio && (s.podio.activo || s.podio.estado === 'activo')) {
+        s.podio.activo = false;
+        s.podio.estado = 'inactivo';
+        if (s.intervaloPodio) {
+            clearInterval(s.intervaloPodio);
+            s.intervaloPodio = null;
+        }
+        if (io && user) io.to(user).emit('podioCancelado');
+    }
+    if (s.conociendo && (s.conociendo.activo || s.conociendo.estado === 'activo')) {
+        s.conociendo.activo = false;
+        s.conociendo.estado = 'inactivo';
+        if (s.intervaloConociendo) {
+            clearInterval(s.intervaloConociendo);
+            s.intervaloConociendo = null;
+        }
+        if (io && user) io.to(user).emit('conociendoCancelado');
+    }
+    if (s.revivir && (s.revivir.activo || s.revivir.estado === 'activo')) {
+        s.revivir.activo = false;
+        s.revivir.estado = 'inactivo';
+        if (s.introTimeoutRevivir) {
+            clearTimeout(s.introTimeoutRevivir);
+            s.introTimeoutRevivir = null;
+        }
+        if (s.intervaloRevivir) {
+            clearInterval(s.intervaloRevivir);
+            s.intervaloRevivir = null;
+        }
+        if (io && user) io.to(user).emit('revivirCancelado');
+    }
+    if (s.timerBaile && s.timerBaile.activo) {
+        s.timerBaile.activo = false;
+        s.timerBaile.estado = 'inactivo';
+        if (s.intervaloTimerBaile) {
+            clearInterval(s.intervaloTimerBaile);
+            s.intervaloTimerBaile = null;
+        }
+        if (io && user) io.to(user).emit('timerCancelado');
+    }
+    if (s.dinamicaActiva) {
+        if (s.timerDinamica) {
+            clearInterval(s.timerDinamica);
+            s.timerDinamica = null;
+        }
+        s.dinamicaActiva = null;
+        if (io && user) io.to(user).emit('dinamicaCancelada');
+    }
+}
+
 function setupBatallaDynamics(app, io, requireSession) {
     app.all('/batalla/start', requireSession, (req, res) => {
         const s = req.userSession;
         const user = req.username;
+        limpiarDinamicasEnConflictoConBatalla(s, io, user);
         const isCosmic = checkIsCosmic(req, s);
         s.tiempoBatalla = (parseInt(req.query.m) || 3) * 60;
         s.participantesActuales = req.query.p ? req.query.p.split(',') : [...s.QUEENS];

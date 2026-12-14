@@ -260,6 +260,42 @@ function setupSystemRoutes(app, io, requireSession, activeSessions) {
         const vista = (req.query.vista || (req.body && req.body.vista) || '').trim();
         if (!vista) return res.status(400).send('Falta especificar la vista');
         s.vistaActiva = vista;
+
+        // Al cambiar de vista fuera de dinámicas individuales (Podio/Conociendo/Revivir),
+        // desactivarlas automáticamente para que no queden redirigiendo regalos a una sola bailarina
+        const vistaLower = vista.toLowerCase();
+        if (!vistaLower.includes('podio') && s.podio && (s.podio.activo || s.podio.estado === 'activo')) {
+            s.podio.activo = false;
+            s.podio.estado = 'inactivo';
+            if (s.intervaloPodio) {
+                clearInterval(s.intervaloPodio);
+                s.intervaloPodio = null;
+            }
+            io.to(req.username).emit('podioCancelado');
+        }
+        if (!vistaLower.includes('conociendo') && s.conociendo && (s.conociendo.activo || s.conociendo.estado === 'activo')) {
+            s.conociendo.activo = false;
+            s.conociendo.estado = 'inactivo';
+            if (s.intervaloConociendo) {
+                clearInterval(s.intervaloConociendo);
+                s.intervaloConociendo = null;
+            }
+            io.to(req.username).emit('conociendoCancelado');
+        }
+        if (!vistaLower.includes('revivir') && !vistaLower.includes('torneo') && s.revivir && (s.revivir.activo || s.revivir.estado === 'activo')) {
+            s.revivir.activo = false;
+            s.revivir.estado = 'inactivo';
+            if (s.introTimeoutRevivir) {
+                clearTimeout(s.introTimeoutRevivir);
+                s.introTimeoutRevivir = null;
+            }
+            if (s.intervaloRevivir) {
+                clearInterval(s.intervaloRevivir);
+                s.intervaloRevivir = null;
+            }
+            io.to(req.username).emit('revivirCancelado');
+        }
+
         io.to(req.username).emit('cambioVista', vista);
         res.json({ status: 'OK', vistaActiva: vista });
     });
