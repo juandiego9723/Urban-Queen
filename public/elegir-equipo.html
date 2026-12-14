@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
+    <!-- Inyección de multi-cuenta (?user=) -->
+    <script>
+        (function () {
+            const urlParams = new URLSearchParams(window.location.search);
+            const user = urlParams.get('user');
+            if (user) {
+                const originalFetch = window.fetch;
+                window.fetch = function (url, options) {
+                    if (typeof url === 'string' && !url.includes('user=')) {
+                        const sep = url.includes('?') ? '&' : '?';
+                        url = url + sep + 'user=' + encodeURIComponent(user);
+                    }
+                    return originalFetch(url, options);
+                };
+                const originalIo = window.io;
+                if (originalIo) {
+                    window.io = function (opts) {
+                        opts = opts || {};
+                        opts.query = opts.query || {};
+                        opts.query.user = user;
+                        return originalIo(opts);
+                    };
+                } else {
+                    let _io = undefined;
+                    Object.defineProperty(window, 'io', {
+                        get: function () { return _io; },
+                        set: function (val) {
+                            _io = function (opts) {
+                                opts = opts || {};
+                                opts.query = opts.query || {};
+                                opts.query.user = user;
+                                return val(opts);
+                            };
+                        },
+                        configurable: true
+                    });
+                }
+            }
+        })();
+    </script>
+
+    <title>Elegir Equipo / Camiseta — TikDance</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=TikTok+Sans:ital,wght@0,400..900;1,400..900&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'TikTok Sans', 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            user-select: none;
+        }
+
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            background: transparent;
+            overflow: hidden;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 16px 14px 26px 14px;
+            gap: 12px;
+        }
+
+        /* ── BARRA SUPERIOR (TÍTULO + INSTRUCCIÓN + TIMER) ── */
+        #hud-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            max-width: 96vw;
+            z-index: 20;
+            transition: opacity 0.3s ease;
+        }
+
+        .header-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 16px;
+            border-radius: 999px;
+            background: rgba(16, 16, 24, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1.5px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 0 6px 22px rgba(0, 0, 0, 0.55);
+            color: #fff;
+        }
+
+        .title-pill {
+            background: linear-gradient(135deg, rgba(255, 42, 95, 0.92) 0%, rgba(124, 58, 237, 0.92) 100%);
+            border-color: rgba(255, 255, 255, 0.35);
+            font-weight: 900;
+            font-size: 15px;
+            letter-spacing: 0.7px;
+            text-transform: uppercase;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+        }
+
+        .instruction-pill {
+            font-size: 13px;
+            font-weight: 700;
+            color: #f1f5f9;
+        }
+
+        .timer-pill {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            border-color: rgba(0, 229, 255, 0.6);
+            color: #00e5ff;
+            font-size: 16px;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+            box-shadow: 0 0 18px rgba(0, 229, 255, 0.35);
+        }
+
+        .timer-pill.urgent {
+            border-color: #ff2a5f;
+            color: #ff4d79;
+            animation: urgentPulse 0.7s infinite alternate;
+        }
+
+        .status-pill {
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+        }
+
+        .status-pill.paused {
+            background: rgba(245, 158, 11, 0.9);
+            color: #111;
+            border-color: #fde68a;
+        }
+
+        .status-pill.finished {
+            background: linear-gradient(135deg, #f59e0b 0%, #eab308 100%);
+            color: #111;
+            border-color: #fef08a;
+            box-shadow: 0 0 20px rgba(250, 204, 21, 0.65);
+        }
+
+        @keyframes urgentPulse {
+            from { transform: scale(1); box-shadow: 0 0 12px rgba(255, 42, 95, 0.45); }
+            to   { transform: scale(1.07); box-shadow: 0 0 26px rgba(255, 42, 95, 0.9); }
+        }
+
+        /* ── GRILLA / FILA PRINCIPAL DE BAILARINAS ── */
+        #equipos-grid {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 14px;
+            max-width: 98vw;
+            z-index: 10;
+        }
+
+        /* ── TARJETA INDIVIDUAL DE BAILARINA ── */
+        .dancer-card {
+            --queen-color: #ff2a5f;
+            position: relative;
+            width: 266px;
+            background: linear-gradient(180deg, rgba(24, 24, 34, 0.92) 0%, rgba(14, 14, 22, 0.95) 100%);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 2px solid rgba(255, 255, 255, 0.14);
+            border-radius: 22px;
+            padding: 12px 10px 10px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72), inset 0 1px 1px rgba(255, 255, 255, 0.12);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        /* Modo compacto automático cuando hay muchas bailarinas (> 4) */
+        #equipos-grid.compact .dancer-card {
+            width: 226px;
+            padding: 10px 8px 8px 8px;
+            gap: 8px;
+        }
+
+        #equipos-grid.ultra-compact .dancer-card {
+            width: 202px;
+            padding: 8px 7px 7px 7px;
+            gap: 7px;
+        }
+
+        .dancer-card.has-winner {
+            border-color: rgba(255, 215, 0, 0.85);
+            box-shadow: 0 0 28px rgba(255, 215, 0, 0.38), 0 12px 32px rgba(0, 0, 0, 0.8);
+        }
+
+        /* ── CABECERA DE BAILARINA (NÚMERO + FOTO + NOMBRE) ── */
+        .dancer-header {
+            position: relative;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 2px 4px;
+        }
+
+        .avatar-wrap {
+            position: relative;
+            width: 66px;
+            height: 66px;
+            flex-shrink: 0;
+        }
+
+        #equipos-grid.compact .avatar-wrap {
+            width: 56px;
+            height: 56px;
+        }
+
+        #equipos-grid.ultra-compact .avatar-wrap {
+            width: 50px;
+            height: 50px;
+        }
+
+        .dancer-avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--queen-color);
+            box-shadow: 0 0 16px rgba(0, 0, 0, 0.6);
+            background: rgba(255, 255, 255, 0.08);
+            display: block;
+        }
+
+        .dancer-avatar-fallback {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 3px solid var(--queen-color);
+            background: radial-gradient(circle at 30% 30%, var(--queen-color), #1a1a2e);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+        }
+
+        /* Insignia gigante de número para comentar en el chat */
+        .number-badge {
+            position: absolute;
+            top: -8px;
+            left: -8px;
+            min-width: 32px;
+            height: 32px;
+            padding: 0 7px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #ff2a5f 0%, #ff7b00 100%);
+            border: 2.5px solid #fff;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(255, 42, 95, 0.75);
+            z-index: 6;
+            line-height: 1;
+        }
+
+        .dancer-meta {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .dancer-name {
+            font-size: 17px;
+            font-weight: 900;
+            color: #fff;
+            letter-spacing: 0.4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+        }
+
+        #equipos-grid.compact .dancer-name { font-size: 15px; }
+        #equipos-grid.ultra-compact .dancer-name { font-size: 14px; }
+
+        .dancer-subrow {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .comment-hint {
+            font-size: 11px;
+            font-weight: 800;
+            color: #fde047;
+            background: rgba(250, 204, 21, 0.14);
+            border: 1px solid rgba(250, 204, 21, 0.35);
+            padding: 2px 7px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .voters-chip {
+            font-size: 10px;
+            font-weight: 800;
+            color: #93c5fd;
+            background: rgba(59, 130, 246, 0.18);
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            padding: 2px 6px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        /* Cinta de ganadora al cerrar ronda */
+        .winner-ribbon {
+            width: 100%;
+            text-align: center;
+            padding: 4px 8px;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #b45309 0%, #facc15 50%, #b45309 100%);
+            color: #111;
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            box-shadow: 0 0 14px rgba(250, 204, 21, 0.55);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .tie-ribbon {
+            width: 100%;
+            text-align: center;
+            padding: 3px 8px;
+            border-radius: 10px;
+            background: rgba(56, 189, 248, 0.2);
+            border: 1px solid rgba(56, 189, 248, 0.55);
+            color: #bae6fd;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+        }
+
+        /* ── FILA DE 3 OPCIONES DE PAÍS / CAMISETA ── */
+        .options-row {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+
+        .country-opt {
+            position: relative;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1.5px solid rgba(255, 255, 255, 0.13);
+            border-radius: 14px;
+            padding: 6px 4px 6px 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.3s ease,
+                        background 0.3s ease,
+                        box-shadow 0.3s ease,
+                        opacity 0.3s ease;
+        }
+
+        .country-opt.is-dimmed {
+            opacity: 0.68;
+        }
+
+        .country-opt.is-leading {
+            opacity: 1;
+            border-color: #ffd700;
+            background: linear-gradient(180deg, rgba(255, 215, 0, 0.24) 0%, rgba(161, 98, 7, 0.26) 100%);
+            box-shadow: 0 0 18px rgba(255, 215, 0, 0.45), inset 0 0 10px rgba(255, 215, 0, 0.2);
+            transform: translateY(-3px) scale(1.03);
+            z-index: 3;
+        }
+
+        .country-opt.is-winner {
+            animation: winnerGlow 1.1s infinite alternate ease-in-out;
+        }
+
+        @keyframes winnerGlow {
+            from { box-shadow: 0 0 16px rgba(255, 215, 0, 0.55); transform: translateY(-3px) scale(1.04); }
+            to   { box-shadow: 0 0 30px rgba(255, 215, 0, 0.95); transform: translateY(-5px) scale(1.07); }
+        }
+
+        .country-opt.vote-pop {
+            animation: votePop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes votePop {
+            0%   { transform: scale(1); }
+            45%  { transform: scale(1.13); }
+            100% { transform: scale(1.03); }
+        }
+
+        .opt-crown {
+            position: absolute;
+            top: -11px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 15px;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.85));
+            display: none;
+            z-index: 5;
+        }
+
+        .country-opt.is-leading .opt-crown {
+            display: block;
+        }
+
+        .country-img-box {
+            position: relative;
+            width: 58px;
+            height: 58px;
+            border-radius: 11px;
+            overflow: visible;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #equipos-grid.compact .country-img-box {
+            width: 50px;
+            height: 50px;
+        }
+
+        #equipos-grid.ultra-compact .country-img-box {
+            width: 44px;
+            height: 44px;
+        }
+
+        .country-img {
+            width: 100%;
+            height: 100%;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1.5px solid rgba(255, 255, 255, 0.22);
+            background: rgba(0, 0, 0, 0.35);
+            display: block;
+        }
+
+        .country-img-fallback {
+            width: 100%;
+            height: 100%;
+            border-radius: 10px;
+            border: 1.5px dashed rgba(255, 255, 255, 0.28);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 900;
+            color: #e2e8f0;
+            text-transform: uppercase;
+        }
+
+        /* Insignia del regalo que activa esta opción */
+        .gift-mini-badge {
+            position: absolute;
+            bottom: -6px;
+            right: -6px;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: rgba(15, 15, 24, 0.95);
+            border: 1.8px solid rgba(255, 255, 255, 0.65);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.8);
+            z-index: 4;
+        }
+
+        #equipos-grid.ultra-compact .gift-mini-badge {
+            width: 24px;
+            height: 24px;
+        }
+
+        .gift-mini-badge img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .country-name {
+            width: 100%;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 800;
+            color: #f8fafc;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 2px;
+            padding: 0 2px;
+        }
+
+        #equipos-grid.ultra-compact .country-name {
+            font-size: 10px;
+        }
+
+        .country-score {
+            font-size: 12px;
+            font-weight: 900;
+            color: #38bdf8;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.1;
+        }
+
+        .country-opt.is-leading .country-score {
+            color: #fde047;
+            text-shadow: 0 0 10px rgba(250, 204, 21, 0.7);
+        }
+
+        .opt-bar-track {
+            width: 100%;
+            height: 5px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12);
+            overflow: hidden;
+        }
+
+        .opt-bar-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #06b6d4, #3b82f6);
+            transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .country-opt.is-leading .opt-bar-fill {
+            background: linear-gradient(90deg, #f59e0b, #fde047);
+        }
+
+        /* ── PARTÍCULA FLOTANTE AL RECIBIR VOTO (+💎) ── */
+        .float-vote-toast {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #f59e0b, #fde047);
+            color: #111;
+            font-size: 11px;
+            font-weight: 900;
+            padding: 2px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+            pointer-events: none;
+            z-index: 30;
+            animation: floatUpFade 1.5s ease-out forwards;
+        }
+
+        @keyframes floatUpFade {
+            0%   { opacity: 0; transform: translate(-50%, 6px) scale(0.8); }
+            18%  { opacity: 1; transform: translate(-50%, -8px) scale(1.08); }
+            80%  { opacity: 1; transform: translate(-50%, -26px) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -40px) scale(0.92); }
+        }
+
+        /* Ocultar suavemente si la dinámica está desactivada */
+        body.dinamica-inactiva #hud-header,
+        body.dinamica-inactiva #equipos-grid {
+            opacity: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="hud-header"></div>
+    <div id="equipos-grid"></div>
+
+    <script src="/js/iframe-bridge.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        (function () {
+            const urlParams = new URLSearchParams(window.location.search);
+            const userParam = urlParams.get('user') || '';
+
+            const socket = window.__iframeBridgeSocket || io({
+                query: userParam ? { user: userParam } : {}
+            });
+
+            const headerEl = document.getElementById('hud-header');
+            const gridEl = document.getElementById('equipos-grid');
+
+            let currentState = null;
+
+            function escapeHtml(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function formatNumber(n) {
+                const num = parseInt(n, 10) || 0;
+                if (num >= 1000000) return (num / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+                if (num >= 10000) return (num / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+                return num.toLocaleString('es-ES');
+            }
+
+            function formatTimer(sec) {
+                const s = Math.max(0, parseInt(sec, 10) || 0);
+                const mins = Math.floor(s / 60);
+                const rem = s % 60;
+                return String(mins).padStart(2, '0') + ':' + String(rem).padStart(2, '0');
+            }
+
+            function makeSafeId(name) {
+                return String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '_');
+            }
+
+            function renderHeader(st) {
+                if (!st) return;
+                const pills = [];
+
+                if (st.titulo) {
+                    pills.push(`<div class="header-pill title-pill">👕 ${escapeHtml(st.titulo)}</div>`);
+                }
+
+                if (st.mostrarInstruccion && st.subtitulo) {
+                    pills.push(`<div class="header-pill instruction-pill">💬 ${escapeHtml(st.subtitulo)}</div>`);
+                }
+
+                if (st.usandoTimer && (st.tiempoRestante > 0 || st.estado === 'finalizado')) {
+                    const urgent = st.estado === 'activo' && st.tiempoRestante > 0 && st.tiempoRestante <= 10;
+                    pills.push(`<div id="ee-timer-pill" class="header-pill timer-pill ${urgent ? 'urgent' : ''}">⏱ ${formatTimer(st.tiempoRestante)}</div>`);
+                }
+
+                if (st.estado === 'pausado') {
+                    pills.push(`<div class="header-pill status-pill paused">⏸ VOTACIÓN EN PAUSA</div>`);
+                } else if (st.estado === 'finalizado') {
+                    pills.push(`<div class="header-pill status-pill finished">🏆 VOTACIÓN FINALIZADA</div>`);
+                }
+
+                headerEl.innerHTML = pills.join('');
+            }
+
+            function renderGrid(st) {
+                if (!st) return;
+
+                if (st.activo === false) {
+                    document.body.classList.add('dinamica-inactiva');
+                } else {
+                    document.body.classList.remove('dinamica-inactiva');
+                }
+
+                const activas = (st.participantes || []).filter(p => p.activa !== false);
+                const regalos = st.regalos || [];
+
+                gridEl.classList.remove('compact', 'ultra-compact');
+                if (activas.length >= 6) {
+                    gridEl.classList.add('ultra-compact');
+                } else if (activas.length >= 4) {
+                    gridEl.classList.add('compact');
+                }
+
+                if (activas.length === 0) {
+                    gridEl.innerHTML = '';
+                    return;
+                }
+
+                const isFinished = st.estado === 'finalizado';
+
+                gridEl.innerHTML = activas.map(p => {
+                    const safeKey = makeSafeId(p.nombre);
+                    const initial = (p.displayName || p.nombre || '?').trim().charAt(0).toUpperCase();
+                    const avatarHtml = p.avatar_img
+                        ? `<img class="dancer-avatar" src="${escapeHtml(p.avatar_img)}" alt="${escapeHtml(p.displayName)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="dancer-avatar-fallback" style="display:none">${escapeHtml(initial)}</div>`
+                        : `<div class="dancer-avatar-fallback">${escapeHtml(initial)}</div>`;
+
+                    let statusRibbon = '';
+                    if (isFinished && p.liderSlot >= 0 && p.opciones[p.liderSlot]) {
+                        statusRibbon = `<div class="winner-ribbon">🏆 GANÓ: ${escapeHtml(p.opciones[p.liderSlot].pais)}</div>`;
+                    } else if (p.empate && p.totalPuntos > 0) {
+                        statusRibbon = `<div class="tie-ribbon">⚖️ EMPATE EN CURSO</div>`;
+                    }
+
+                    const opcionesHtml = (p.opciones || []).map((op, idx) => {
+                        const regalo = regalos[idx] || {};
+                        const isLeader = p.liderSlot === idx && op.puntos > 0;
+                        const isDimmed = p.liderSlot >= 0 && !isLeader;
+                        const isWinner = isFinished && isLeader;
+                        const initials = (op.pais || 'P' + (idx + 1)).trim().slice(0, 3).toUpperCase();
+
+                        const countryImgHtml = op.img
+                            ? `<img class="country-img" src="${escapeHtml(op.img)}" alt="${escapeHtml(op.pais)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="country-img-fallback" style="display:none">${escapeHtml(initials)}</div>`
+                            : `<div class="country-img-fallback">${escapeHtml(initials)}</div>`;
+
+                        const giftBadgeHtml = regalo.img
+                            ? `<div class="gift-mini-badge" title="${escapeHtml(regalo.nombre || '')}"><img src="${escapeHtml(regalo.img)}" alt="${escapeHtml(regalo.nombre || '')}" onerror="this.parentElement.style.display='none'"></div>`
+                            : '';
+
+                        return `
+                            <div class="country-opt ${isLeader ? 'is-leading' : ''} ${isDimmed ? 'is-dimmed' : ''} ${isWinner ? 'is-winner' : ''}"
+                                 data-opt-key="${safeKey}_${idx}">
+                                <div class="opt-crown">👑</div>
+                                <div class="country-img-box">
+                                    ${countryImgHtml}
+                                    ${giftBadgeHtml}
+                                </div>
+                                <div class="country-name" title="${escapeHtml(op.pais)}">${escapeHtml(op.pais)}</div>
+                                <div class="country-score">${formatNumber(op.puntos)} 💎</div>
+                                <div class="opt-bar-track">
+                                    <div class="opt-bar-fill" style="width:${Math.min(100, Math.max(0, op.porcentaje || 0))}%"></div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    const votersChip = p.votantes > 0
+                        ? `<span class="voters-chip" data-voters-key="${safeKey}">👥 ${p.votantes}</span>`
+                        : `<span class="voters-chip" data-voters-key="${safeKey}" style="display:none">👥 0</span>`;
+
+                    return `
+                        <div class="dancer-card ${isFinished && p.liderSlot >= 0 ? 'has-winner' : ''}"
+                             style="--queen-color:${escapeHtml(p.color || '#ff2a5f')}"
+                             data-dancer-key="${safeKey}">
+                            <div class="dancer-header">
+                                <div class="avatar-wrap">
+                                    <div class="number-badge">#${p.numero}</div>
+                                    ${avatarHtml}
+                                </div>
+                                <div class="dancer-meta">
+                                    <div class="dancer-name">${escapeHtml(p.displayName || p.nombre)}</div>
+                                    <div class="dancer-subrow">
+                                        <span class="comment-hint">Comenta ${p.numero}</span>
+                                        ${votersChip}
+                                    </div>
+                                </div>
+                            </div>
+                            ${statusRibbon}
+                            <div class="options-row">
+                                ${opcionesHtml}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            function animarVoto(voto) {
+                if (!voto || !voto.bailarina) return;
+                const safeKey = makeSafeId(voto.bailarina);
+                const optEl = gridEl.querySelector(`[data-opt-key="${safeKey}_${voto.slot}"]`);
+                if (!optEl) return;
+
+                optEl.classList.remove('vote-pop');
+                void optEl.offsetWidth;
+                optEl.classList.add('vote-pop');
+
+                const toast = document.createElement('div');
+                toast.className = 'float-vote-toast';
+                toast.textContent = `+${formatNumber(voto.puntos)} 💎`;
+                optEl.appendChild(toast);
+                setTimeout(() => {
+                    if (toast.parentNode) toast.parentNode.removeChild(toast);
+                }, 1550);
+            }
+
+            function renderAll(st) {
+                currentState = st;
+                renderHeader(st);
+                renderGrid(st);
+            }
+
+            async function cargarEstadoInicial() {
+                try {
+                    const res = await fetch('/api/elegir-equipo/estado');
+                    if (res.ok) {
+                        const data = await res.json();
+                        renderAll(data);
+                    }
+                } catch (e) {
+                    console.warn('[ElegirEquipo] Error cargando estado inicial:', e);
+                }
+            }
+
+            socket.on('elegirEquipoEstado', (data) => {
+                renderAll(data);
+            });
+
+            socket.on('elegirEquipoVoto', (voto) => {
+                // Esperar un frame a que elegirEquipoEstado actualice el DOM y luego animar
+                requestAnimationFrame(() => animarVoto(voto));
+            });
+
+            socket.on('elegirEquipoSeleccion', (sel) => {
+                if (!sel || !sel.bailarina) return;
+                const safeKey = makeSafeId(sel.bailarina);
+                const chip = gridEl.querySelector(`[data-voters-key="${safeKey}"]`);
+                if (chip) {
+                    chip.style.display = 'inline-block';
+                    chip.textContent = `👥 ${sel.votantes || 1}`;
+                }
+            });
+
+            socket.on('elegirEquipoTick', (tick) => {
+                if (!currentState) return;
+                currentState.tiempoRestante = tick.tiempoRestante;
+                currentState.usandoTimer = true;
+                const pill = document.getElementById('ee-timer-pill');
+                if (pill) {
+                    pill.textContent = `⏱ ${formatTimer(tick.tiempoRestante)}`;
+                    pill.classList.toggle('urgent', tick.tiempoRestante > 0 && tick.tiempoRestante <= 10);
+                } else {
+                    renderHeader(currentState);
+                }
+            });
+
+            socket.on('elegirEquipoFin', (data) => {
+                if (data && data.estado) {
+                    renderAll(data.estado);
+                }
+            });
+
+            socket.on('queensActualizadas', () => {
+                cargarEstadoInicial();
+            });
+
+            socket.on('connect', () => {
+                cargarEstadoInicial();
+            });
+
+            cargarEstadoInicial();
+        })();
+    </script>
+</body>
+</html>

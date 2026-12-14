@@ -52,7 +52,7 @@ if (RouteConfig && RouteConfig.fetchWebcastSignatureFromProvider) {
     };
 }
 
-function createTikTokService(app, io, requireSession, activeSessions, procesarRegaloTikTokFn) {
+function createTikTokService(app, io, requireSession, activeSessions, procesarRegaloTikTokFn, procesarChatTikTokFn) {
 
     function conectarTikTok(username, usuarioTikTok, req) {
         const session = activeSessions[username];
@@ -292,6 +292,17 @@ function createTikTokService(app, io, requireSession, activeSessions, procesarRe
         connection.on('chat', (data) => {
             const av = resolverAvatarUsuario(data);
             io.to(username).emit('tiktokLiveEvent', { tipo: 'chat', usuario: data.uniqueId, comentario: data.comment, avatar: av });
+            if (typeof procesarChatTikTokFn === 'function') {
+                try {
+                    procesarChatTikTokFn(username, {
+                        viewer: data.uniqueId || data.user?.uniqueId || '',
+                        comment: data.comment || '',
+                        avatar: av
+                    });
+                } catch (e) {
+                    console.error('Error procesando chat de TikTok:', e);
+                }
+            }
         });
 
         connection.on('like', (data) => {
@@ -381,6 +392,18 @@ function createTikTokService(app, io, requireSession, activeSessions, procesarRe
             procesarRegaloTikTokFn(req.username, fakeData);
         }
         res.send({ status: 'OK', simulatedData: fakeData });
+    });
+
+    app.get('/tiktok/test-chat', requireSession, (req, res) => {
+        const viewer = (req.query.viewer || req.query.uniqueId || 'TesterUnique').trim();
+        const comment = String(req.query.comment || req.query.texto || '1').trim();
+        const avatar = req.query.avatar || '';
+        io.to(req.username).emit('tiktokLiveEvent', { tipo: 'chat', usuario: viewer, comentario: comment, avatar });
+        let handled = false;
+        if (typeof procesarChatTikTokFn === 'function') {
+            handled = !!procesarChatTikTokFn(req.username, { viewer, comment, avatar });
+        }
+        res.json({ status: 'OK', viewer, comment, handled });
     });
 
     app.get('/api/tiktok/estado', requireSession, (req, res) => {

@@ -429,6 +429,10 @@ function cleanupUserSession(session, io = null, username = null) {
         clearInterval(session.timerDinamica);
         session.timerDinamica = null;
     }
+    if (session.intervaloElegirEquipo) {
+        clearInterval(session.intervaloElegirEquipo);
+        session.intervaloElegirEquipo = null;
+    }
     if (session.batchInterval) {
         clearInterval(session.batchInterval);
         session.batchInterval = null;

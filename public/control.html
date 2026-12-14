@@ -1116,6 +1116,7 @@
                 <div class="menu-item tab" onclick="cambiarTab('dinamicas',this)">Dinámicas</div>
                 <div class="menu-item tab" onclick="cambiarTab('ruleta',this)">Ruleta</div>
                 <div class="menu-item tab" onclick="cambiarTab('activadores',this)">HUD Activadores</div>
+                <div class="menu-item tab" onclick="cambiarTab('elegir-equipo',this)">👕 Elegir Equipo</div>
                 <div class="menu-item tab" onclick="cambiarTab('gestor',this)">Gestor Custom</div>
 
                 <div class="label">Configuración General</div>
@@ -1141,6 +1142,7 @@
                 <a class="topbar-link" href="/batalla-vs" target="_blank">⚔️ Batalla VS</a>
                 <a class="topbar-link" href="/batalla-activadores" target="_blank">⚔️ Batalla Normal V2</a>
                 <a class="topbar-link" href="/dinamica-activadores" target="_blank">🏆 HUD Activadores</a>
+                <a class="topbar-link" href="/elegir-equipo" target="_blank">👕 Elegir Equipo</a>
                 <a class="topbar-link" href="/batalla-futbol" target="_blank">⚽ Clásico</a>
                 <a class="topbar-link" href="/batalla-futbol-hud" target="_blank">⚽ HUD Clásico</a>
                 <a class="topbar-link" href="/revivir" target="_blank">❤️ Revivir</a>
@@ -2433,6 +2435,10 @@
                                     id="btn-view-activadores"
                                     style="transition: all 0.3s ease; text-align: left; padding: 12px 16px;">🏆 HUD
                                     Activadores</button>
+                                <button class="btn btn-primary" onclick="cambiarVistaUniversal('/elegir-equipo')"
+                                    id="btn-view-elegir-equipo"
+                                    style="transition: all 0.3s ease; text-align: left; padding: 12px 16px;">👕 Elegir
+                                    Equipo / Camiseta</button>
                                 <button class="btn btn-primary" onclick="cambiarVistaUniversal('/revivir')"
                                     id="btn-view-revivir"
                                     style="transition: all 0.3s ease; text-align: left; padding: 12px 16px;">❤️ Dinámica
@@ -3088,6 +3094,30 @@
                         </p>
 
                         <div class="col" style="gap:14px;">
+                            <!-- Gestión de Listas de Ruletas -->
+                            <div class="row"
+                                style="flex-wrap: wrap; align-items: center; gap: 10px; background: var(--surface2); padding: 12px; border-radius: 10px; border: 1px solid var(--border);">
+                                <div class="col" style="flex: 1; min-width: 200px;">
+                                    <label
+                                        style="font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px;">Ruleta
+                                        Seleccionada</label>
+                                    <select id="ruletaListasSelect" class="input"
+                                        style="width: 100%; height: 38px; margin-top: 4px;"
+                                        onchange="cambiarRuletaSeleccionada()"></select>
+                                </div>
+                                <div class="row" style="gap: 8px; margin-top: 18px; flex-wrap: wrap;">
+                                    <button id="btnActivarRuleta" class="btn btn-primary"
+                                        onclick="activarRuletaActual()">Activar para Stream</button>
+                                    <button class="btn btn-success" onclick="crearNuevaRuleta()">+ Nueva Ruleta</button>
+                                    <button class="btn btn-ghost" onclick="duplicarRuletaActual()"
+                                        title="Duplicar esta ruleta">📋 Duplicar</button>
+                                    <button class="btn btn-ghost" onclick="renombrarRuletaActual()"
+                                        title="Cambiar nombre de esta ruleta">✏️</button>
+                                    <button id="btnEliminarRuleta" class="btn btn-danger"
+                                        onclick="eliminarRuletaActual()">🗑 Eliminar</button>
+                                </div>
+                            </div>
+
                             <!-- Controles Rápidos en Vivo -->
                             <div
                                 style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;">
@@ -3287,6 +3317,8 @@
                         </div>
                     </div>
                 </div>
+                <!-- ══ ELEGIR EQUIPO / CAMISETA ══ -->
+                <div id="tab-elegir-equipo" class="tab-content"></div>
                 <div id="tab-dinamicas" class="tab-content">
                     <div class="card">
                         <div class="card-title">
@@ -4673,12 +4705,15 @@
                 document.getElementById('tab-' + nombre).classList.add('active');
                 if (el) el.classList.add('active');
                 if (nombre === 'activadores') { cargarEstadoActivadores(); }
+                if (nombre === 'elegir-equipo' && typeof cargarElegirEquipoConfig === 'function') { cargarElegirEquipoConfig(); }
                 if (nombre === 'analytics') {
                     cargarStreamersAnalytics().then(() => cargarAnaliticas());
                 } else if (nombre === 'marca') {
                     cargarMarca();
                 } else if (nombre === 'agencia') {
                     cargarAgencia();
+                } else if (nombre === 'ruleta' && _ruletaListas.length === 0) {
+                    cargarRuletaConfig();
                 }
             }
 
@@ -5083,6 +5118,9 @@
             let _ruletaModoActual = 'retos';
             let _ruletaLiveConectado = false;
             let _ruletaRegaloPts = 0;
+            let _ruletaListas = [];
+            let _ruletaActivaId = null;
+            let _ruletaSeleccionadaId = null;
 
             function esListaQueensRuleta(lista) {
                 return Array.isArray(lista) && lista.length > 0 && lista.every(o => o && String(o.id || '').startsWith('queen-'));
@@ -5092,35 +5130,98 @@
                 return (Array.isArray(lista) ? lista : []).map(o => ({ ...o }));
             }
 
-            async function cargarRuletaConfig() {
-                try {
-                    const res = await fetch('/api/ruleta/config');
-                    if (!res.ok) return;
-                    const cfg = await res.json();
-                    const elAct = document.getElementById('ruletaActivo');
-                    const elTit = document.getElementById('ruletaTitulo');
-                    const elMax = document.getElementById('ruletaMaxRep');
-                    const elDur = document.getElementById('ruletaDuracionSeg');
-                    const elRes = document.getElementById('ruletaResultadoSeg');
-                    const elSon = document.getElementById('ruletaSonidoActivo');
-                    if (elAct) elAct.checked = cfg.activo !== false;
-                    if (elTit) elTit.value = cfg.titulo || '¡RULETA DE RETOS!';
-                    if (elMax) elMax.value = cfg.maxRepeticiones || 5;
-                    if (elDur) elDur.value = cfg.duracionGiroSeg || 5;
-                    if (elRes) elRes.value = cfg.tiempoResultadoSeg || 4;
-                    if (elSon) elSon.checked = cfg.sonidoActivo !== false;
-                    _ruletaRegaloPts = parseInt(cfg.regaloPts) || 0;
-                    setRuletaRegaloUI(cfg.regalo || '');
-                    _ruletaOpciones = Array.isArray(cfg.opciones) && cfg.opciones.length >= 2 ? clonarOpcionesRuleta(cfg.opciones) : clonarOpcionesRuleta(RULETA_RETOS_DEFAULT);
-                    _ruletaModoActual = cfg.modoActual === 'queens' || esListaQueensRuleta(_ruletaOpciones) ? 'queens' : 'retos';
-                    if (Array.isArray(cfg.presetsRetos) && cfg.presetsRetos.length >= 2) {
-                        _ruletaRetosGuardados = clonarOpcionesRuleta(cfg.presetsRetos);
-                    } else if (_ruletaModoActual === 'retos') {
-                        _ruletaRetosGuardados = clonarOpcionesRuleta(_ruletaOpciones);
+            function escaparHtmlRuleta(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            function actualizarBotonesListaRuleta() {
+                const btnActivar = document.getElementById('btnActivarRuleta');
+                if (btnActivar) {
+                    if (_ruletaSeleccionadaId && _ruletaSeleccionadaId === _ruletaActivaId) {
+                        btnActivar.textContent = '✓ Activa';
+                        btnActivar.className = 'btn btn-success';
+                        btnActivar.disabled = true;
                     } else {
-                        _ruletaRetosGuardados = clonarOpcionesRuleta(RULETA_RETOS_DEFAULT);
+                        btnActivar.textContent = 'Activar para Stream';
+                        btnActivar.className = 'btn btn-primary';
+                        btnActivar.disabled = false;
                     }
-                    renderOpcionesRuleta();
+                }
+                const btnEliminar = document.getElementById('btnEliminarRuleta');
+                if (btnEliminar) {
+                    btnEliminar.disabled = (_ruletaListas.length <= 1);
+                }
+            }
+
+            function renderSelectorRuletas() {
+                const select = document.getElementById('ruletaListasSelect');
+                if (!select) return;
+                if (!_ruletaListas.some(r => r.id === _ruletaSeleccionadaId)) {
+                    _ruletaSeleccionadaId = _ruletaActivaId || (_ruletaListas[0] && _ruletaListas[0].id) || null;
+                }
+                select.innerHTML = _ruletaListas.map(r => {
+                    const activeText = r.id === _ruletaActivaId ? ' 🟢 [ACTIVA LIVE]' : '';
+                    return `<option value="${escaparHtmlRuleta(r.id)}" ${r.id === _ruletaSeleccionadaId ? 'selected' : ''}>${escaparHtmlRuleta(r.nombre)}${activeText}</option>`;
+                }).join('');
+                actualizarBotonesListaRuleta();
+            }
+
+            function aplicarConfigRuletaAlFormulario(cfg) {
+                if (!cfg) return;
+                const elAct = document.getElementById('ruletaActivo');
+                const elTit = document.getElementById('ruletaTitulo');
+                const elMax = document.getElementById('ruletaMaxRep');
+                const elDur = document.getElementById('ruletaDuracionSeg');
+                const elRes = document.getElementById('ruletaResultadoSeg');
+                const elSon = document.getElementById('ruletaSonidoActivo');
+                if (elAct) elAct.checked = cfg.activo !== false;
+                if (elTit) elTit.value = cfg.titulo || '¡RULETA DE RETOS!';
+                if (elMax) elMax.value = cfg.maxRepeticiones || 5;
+                if (elDur) elDur.value = cfg.duracionGiroSeg || 5;
+                if (elRes) elRes.value = cfg.tiempoResultadoSeg || 4;
+                if (elSon) elSon.checked = cfg.sonidoActivo !== false;
+                _ruletaRegaloPts = parseInt(cfg.regaloPts) || 0;
+                setRuletaRegaloUI(cfg.regalo || '');
+                _ruletaOpciones = Array.isArray(cfg.opciones) && cfg.opciones.length >= 2 ? clonarOpcionesRuleta(cfg.opciones) : clonarOpcionesRuleta(RULETA_RETOS_DEFAULT);
+                _ruletaModoActual = cfg.modoActual === 'queens' || esListaQueensRuleta(_ruletaOpciones) ? 'queens' : 'retos';
+                if (Array.isArray(cfg.presetsRetos) && cfg.presetsRetos.length >= 2) {
+                    _ruletaRetosGuardados = clonarOpcionesRuleta(cfg.presetsRetos);
+                } else if (_ruletaModoActual === 'retos') {
+                    _ruletaRetosGuardados = clonarOpcionesRuleta(_ruletaOpciones);
+                } else {
+                    _ruletaRetosGuardados = clonarOpcionesRuleta(RULETA_RETOS_DEFAULT);
+                }
+                renderOpcionesRuleta();
+            }
+
+            async function cargarRuletaConfig(preferId = null) {
+                try {
+                    const res = await fetch('/api/ruleta/listas');
+                    if (res.ok) {
+                        const data = await res.json();
+                        _ruletaListas = Array.isArray(data.listas) ? data.listas : [];
+                        _ruletaActivaId = data.activaId || (_ruletaListas[0] && _ruletaListas[0].id) || null;
+                    } else {
+                        // Fallback si el servidor Node aún no ha sido reiniciado con /api/ruleta/listas
+                        const cfgRes = await fetch('/api/ruleta/config');
+                        if (!cfgRes.ok) return;
+                        const cfg = await cfgRes.json();
+                        const fallbackItem = { ...cfg, id: cfg.id || 'ruleta-1', nombre: cfg.nombre || 'Ruleta Principal', activa: true };
+                        _ruletaListas = [fallbackItem];
+                        _ruletaActivaId = fallbackItem.id;
+                    }
+                    if (preferId && _ruletaListas.some(r => r.id === preferId)) {
+                        _ruletaSeleccionadaId = preferId;
+                    } else if (!_ruletaSeleccionadaId || !_ruletaListas.some(r => r.id === _ruletaSeleccionadaId)) {
+                        _ruletaSeleccionadaId = _ruletaActivaId;
+                    }
+                    renderSelectorRuletas();
+                    const actual = _ruletaListas.find(r => r.id === _ruletaSeleccionadaId) || _ruletaListas[0];
+                    if (actual) aplicarConfigRuletaAlFormulario(actual);
 
                     const stRes = await fetch('/api/ruleta/estado');
                     if (stRes.ok) {
@@ -5128,6 +5229,181 @@
                     }
                 } catch (e) {
                     console.error('Error al cargar config de ruleta:', e);
+                }
+            }
+
+            function cambiarRuletaSeleccionada() {
+                const select = document.getElementById('ruletaListasSelect');
+                if (!select) return;
+                _ruletaSeleccionadaId = select.value;
+                actualizarBotonesListaRuleta();
+                const sel = _ruletaListas.find(r => r.id === _ruletaSeleccionadaId);
+                if (sel) aplicarConfigRuletaAlFormulario(sel);
+            }
+
+            function crearNuevaRuleta() {
+                Swal.fire({
+                    title: 'Nueva Ruleta',
+                    text: 'Introduce el nombre de la nueva ruleta:',
+                    input: 'text',
+                    inputPlaceholder: 'Ej. Ruleta VIP, Castigos, Navidad...',
+                    showCancelButton: true,
+                    confirmButtonColor: '#ff4785',
+                    cancelButtonColor: '#3d4f6e',
+                    confirmButtonText: 'Crear',
+                    cancelButtonText: 'Cancelar',
+                    background: 'var(--surface)',
+                    color: 'var(--text)',
+                    inputValidator: (value) => {
+                        if (!value || !value.trim()) {
+                            return '¡Debes escribir un nombre para la ruleta!';
+                        }
+                    }
+                }).then(async (result) => {
+                    if (!result.isConfirmed) return;
+                    const nombre = result.value.trim();
+                    try {
+                        const res = await fetch('/api/ruleta/listas/crear', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ nombre })
+                        });
+                        if (!res.ok) throw new Error(await res.text());
+                        const data = await res.json();
+                        _ruletaListas = data.listas || [];
+                        _ruletaActivaId = data.activaId;
+                        _ruletaSeleccionadaId = (data.creada && data.creada.id) || _ruletaActivaId;
+                        renderSelectorRuletas();
+                        const sel = _ruletaListas.find(r => r.id === _ruletaSeleccionadaId);
+                        if (sel) aplicarConfigRuletaAlFormulario(sel);
+                        if (typeof showToast === 'function') showToast(`✅ Ruleta "${nombre}" creada`, 'success');
+                    } catch (e) {
+                        uiAlert('Error', 'Hubo un error al crear la ruleta.', 'error');
+                    }
+                });
+            }
+
+            async function duplicarRuletaActual() {
+                const sel = _ruletaListas.find(r => r.id === _ruletaSeleccionadaId);
+                const nombreBase = sel ? `${sel.nombre} (copia)` : 'Nueva Ruleta';
+                const result = await Swal.fire({
+                    title: 'Duplicar Ruleta',
+                    text: 'Nombre para la copia de esta ruleta:',
+                    input: 'text',
+                    inputValue: nombreBase,
+                    showCancelButton: true,
+                    confirmButtonColor: '#ff4785',
+                    cancelButtonColor: '#3d4f6e',
+                    confirmButtonText: 'Duplicar',
+                    cancelButtonText: 'Cancelar',
+                    background: 'var(--surface)',
+                    color: 'var(--text)',
+                    inputValidator: (value) => {
+                        if (!value || !value.trim()) return '¡Debes escribir un nombre!';
+                    }
+                });
+                if (!result.isConfirmed) return;
+                try {
+                    await guardarRuletaConfig(true);
+                    const res = await fetch('/api/ruleta/listas/duplicar', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ id: _ruletaSeleccionadaId, nombre: result.value.trim() })
+                    });
+                    if (!res.ok) throw new Error(await res.text());
+                    const data = await res.json();
+                    _ruletaListas = data.listas || [];
+                    _ruletaActivaId = data.activaId;
+                    _ruletaSeleccionadaId = (data.creada && data.creada.id) || _ruletaActivaId;
+                    renderSelectorRuletas();
+                    const creada = _ruletaListas.find(r => r.id === _ruletaSeleccionadaId);
+                    if (creada) aplicarConfigRuletaAlFormulario(creada);
+                    if (typeof showToast === 'function') showToast(`📋 Ruleta duplicada`, 'success');
+                } catch (e) {
+                    uiAlert('Error', 'Hubo un error al duplicar la ruleta.', 'error');
+                }
+            }
+
+            function renombrarRuletaActual() {
+                const sel = _ruletaListas.find(r => r.id === _ruletaSeleccionadaId);
+                if (!sel) return;
+                Swal.fire({
+                    title: 'Renombrar Ruleta',
+                    input: 'text',
+                    inputValue: sel.nombre,
+                    showCancelButton: true,
+                    confirmButtonColor: '#ff4785',
+                    cancelButtonColor: '#3d4f6e',
+                    confirmButtonText: 'Guardar',
+                    cancelButtonText: 'Cancelar',
+                    background: 'var(--surface)',
+                    color: 'var(--text)',
+                    inputValidator: (value) => {
+                        if (!value || !value.trim()) return '¡Debes escribir un nombre!';
+                    }
+                }).then(async (result) => {
+                    if (!result.isConfirmed) return;
+                    try {
+                        const res = await fetch('/api/ruleta/listas/renombrar', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ id: _ruletaSeleccionadaId, nombre: result.value.trim() })
+                        });
+                        if (!res.ok) throw new Error(await res.text());
+                        const data = await res.json();
+                        _ruletaListas = data.listas || [];
+                        _ruletaActivaId = data.activaId;
+                        renderSelectorRuletas();
+                        if (typeof showToast === 'function') showToast('✅ Nombre actualizado', 'success');
+                    } catch (e) {
+                        uiAlert('Error', 'Error al renombrar la ruleta.', 'error');
+                    }
+                });
+            }
+
+            function eliminarRuletaActual() {
+                if (_ruletaListas.length <= 1) {
+                    uiAlert('Acción Denegada', 'No puedes eliminar la única ruleta existente.', 'warning');
+                    return;
+                }
+                const sel = _ruletaListas.find(r => r.id === _ruletaSeleccionadaId);
+                const nombre = sel ? sel.nombre : '';
+                uiConfirm(`¿Estás seguro de eliminar la ruleta "${nombre}"? Se perderán todas sus casillas y configuración.`, async () => {
+                    try {
+                        const res = await fetch(`/api/ruleta/listas/eliminar?id=${encodeURIComponent(_ruletaSeleccionadaId)}`, {
+                            method: 'POST'
+                        });
+                        if (!res.ok) throw new Error(await res.text());
+                        const data = await res.json();
+                        _ruletaListas = data.listas || [];
+                        _ruletaActivaId = data.activaId;
+                        _ruletaSeleccionadaId = _ruletaActivaId;
+                        renderSelectorRuletas();
+                        const actual = _ruletaListas.find(r => r.id === _ruletaSeleccionadaId) || _ruletaListas[0];
+                        if (actual) aplicarConfigRuletaAlFormulario(actual);
+                        if (typeof showToast === 'function') showToast(`🗑 Ruleta "${nombre}" eliminada`, 'info');
+                    } catch (e) {
+                        uiAlert('Error', 'Error al eliminar la ruleta.', 'error');
+                    }
+                });
+            }
+
+            async function activarRuletaActual() {
+                if (!_ruletaSeleccionadaId) return;
+                try {
+                    // Guardar cambios pendientes de esta ruleta antes de activarla
+                    await guardarRuletaConfig(true);
+                    const res = await fetch(`/api/ruleta/listas/activar?id=${encodeURIComponent(_ruletaSeleccionadaId)}`, {
+                        method: 'POST'
+                    });
+                    if (!res.ok) throw new Error(await res.text());
+                    const data = await res.json();
+                    _ruletaListas = data.listas || [];
+                    _ruletaActivaId = data.activaId;
+                    renderSelectorRuletas();
+                    if (typeof showToast === 'function') showToast('🟢 Ruleta activada para el stream', 'success');
+                } catch (e) {
+                    uiAlert('Error', 'Error al activar la ruleta.', 'error');
                 }
             }
 
@@ -5226,13 +5502,13 @@
                 renderOpcionesRuleta();
             }
 
-            async function guardarRuletaConfig() {
+            async function guardarRuletaConfig(silencioso = false) {
                 const opcionesValidas = _ruletaOpciones
                     .map(o => ({ ...o, texto: String(o.texto || '').trim() }))
                     .filter(o => o.texto.length > 0);
                 if (opcionesValidas.length < 2) {
-                    alert('Agrega al menos 2 casillas con texto.');
-                    return;
+                    if (!silencioso) alert('Agrega al menos 2 casillas con texto.');
+                    return false;
                 }
                 if (_ruletaModoActual === 'retos') {
                     _ruletaRetosGuardados = clonarOpcionesRuleta(opcionesValidas);
@@ -5241,6 +5517,7 @@
                     .map(o => ({ ...o, texto: String(o.texto || '').trim() }))
                     .filter(o => o.texto.length > 0);
                 const config = {
+                    id: _ruletaSeleccionadaId || _ruletaActivaId,
                     activo: document.getElementById('ruletaActivo').checked,
                     titulo: document.getElementById('ruletaTitulo').value.trim() || '¡RULETA DE RETOS!',
                     regalo: document.getElementById('ruletaRegalo-val').value.trim(),
@@ -5260,10 +5537,20 @@
                         body: JSON.stringify(config)
                     });
                     if (!res.ok) throw new Error(await res.text());
-                    if (typeof showToast === 'function') showToast('✅ Configuración de ruleta guardada', 'success');
-                    else alert('✅ Configuración de ruleta guardada');
+                    const data = await res.json();
+                    if (Array.isArray(data.listas)) {
+                        _ruletaListas = data.listas;
+                        _ruletaActivaId = data.activaId;
+                        renderSelectorRuletas();
+                    }
+                    if (!silencioso) {
+                        if (typeof showToast === 'function') showToast('✅ Configuración de ruleta guardada', 'success');
+                        else alert('✅ Configuración de ruleta guardada');
+                    }
+                    return true;
                 } catch (e) {
-                    alert('Error al guardar la configuración de la ruleta.');
+                    if (!silencioso) alert('Error al guardar la configuración de la ruleta.');
+                    return false;
                 }
             }
 
@@ -5313,11 +5600,17 @@
                 if (dd && disp && !dd.contains(e.target) && !disp.contains(e.target)) dd.style.display = 'none';
             });
 
-            function girarRuletaManual(forzarIdx = null) {
-                const url = (typeof forzarIdx === 'number')
-                    ? `/ruleta/girar?index=${forzarIdx}`
-                    : '/ruleta/girar';
-                hacerFetch(url);
+            async function girarRuletaManual(forzarIdx = null) {
+                const ok = await guardarRuletaConfig(true);
+                if (!ok) {
+                    alert('Agrega al menos 2 casillas con texto antes de girar.');
+                    return;
+                }
+                const params = new URLSearchParams();
+                if (_ruletaSeleccionadaId) params.set('id', _ruletaSeleccionadaId);
+                if (typeof forzarIdx === 'number') params.set('index', String(forzarIdx));
+                const qs = params.toString();
+                hacerFetch('/ruleta/girar' + (qs ? '?' + qs : ''));
             }
 
             function limpiarColaRuleta() {
@@ -5338,9 +5631,10 @@
                 const ult = document.getElementById('ruletaUltimoResultado');
                 if (txt) {
                     if (st.actual) {
+                        const rNom = st.actual.ruletaNombre ? ` [${st.actual.ruletaNombre}]` : '';
                         const v = st.actual.viewer ? ` (@${st.actual.viewer})` : '';
                         const cola = st.pendientes > 0 ? ` · +${st.pendientes} en cola` : '';
-                        txt.textContent = `Girando ahora${v}${cola}`;
+                        txt.textContent = `Girando ahora${rNom}${v}${cola}`;
                     } else if (st.pendientes > 0) {
                         txt.textContent = `⏳ ${st.pendientes} giro(s) en cola`;
                     } else {
@@ -8228,6 +8522,7 @@
                 socket.on('activadoresEstado', (data) => renderPanelActivadores(data));
             }
         </script>
+        <script src="/js/elegir-equipo-control.js"></script>
 
 </body>
 

@@ -1185,6 +1185,8 @@
         socket.on('ruletaConfigActualizada', (cfg) => {
             if (cfg && Array.isArray(cfg.opciones) && cfg.opciones.length >= 2) {
                 opcionesActuales = cfg.opciones;
+                titleEl.textContent = cfg.titulo || '¡RULETA DE RETOS!';
+                sonidoHabilitado = cfg.sonidoActivo !== false;
                 dibujarRuleta(opcionesActuales, rotacionActualRad, -1);
             }
         });

@@ -1,6 +1,6 @@
 const clasicoGoleadoresService = require('./clasicoGoleadoresService');
 
-function createPointsProcessor(io, activeSessions, resolverNombreFn, timerHandlers, conociendoHandlers, revivirHandlers, penaltiHandlers, ruletaHandlers) {
+function createPointsProcessor(io, activeSessions, resolverNombreFn, timerHandlers, conociendoHandlers, revivirHandlers, penaltiHandlers, ruletaHandlers, elegirEquipoHandlers) {
 
     function buscarEnMapa(mapaObj, nombreRegalo, diamondUnit = 1, giftId = null) {
         if (!mapaObj || !nombreRegalo) return null;
@@ -297,6 +297,25 @@ function createPointsProcessor(io, activeSessions, resolverNombreFn, timerHandle
         }
 
         const coins = diamondUnit * deltaRepeat;
+
+        // Dinámica Elegir Equipo / Camiseta: suma diamantes al país del regalo para la bailarina que el viewer comentó (#)
+        if (elegirEquipoHandlers && typeof elegirEquipoHandlers.onGift === 'function') {
+            try {
+                const giftImgForEquipo = resolverImagenRegalo(giftImgSrc, giftName, '');
+                elegirEquipoHandlers.onGift(username, {
+                    giftName,
+                    giftId: data.giftId,
+                    viewer,
+                    avatar,
+                    repeat: deltaRepeat,
+                    giftImg: giftImgForEquipo,
+                    diamondUnit,
+                    coins
+                });
+            } catch (e) {
+                console.error('Error en dinámica Elegir Equipo:', e);
+            }
+        }
         
         if (!session.goalConfig) {
             session.goalConfig = { title: '¡NUEVA QUEEN!', target: 10000, current: 0 };

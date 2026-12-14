@@ -38,6 +38,7 @@ const setupCustomDynamics      = require('./src/dynamics/customDynamics');
 const setupPenaltiDynamics     = require('./src/dynamics/penalti');
 const setupRuletaDynamics      = require('./src/dynamics/ruleta');
 const setupActivadoresDynamics = require('./src/dynamics/activadores');
+const setupElegirEquipoDynamics = require('./src/dynamics/elegirEquipo');
 
 const setupQueensRoutes        = require('./src/routes/queensRoutes');
 const setupAgencyRoutes        = require('./src/routes/agencyRoutes');
@@ -117,9 +118,10 @@ const podioHandlers      = setupPodioDynamics(app, io, requireSession, activeSes
 const revivirHandlers    = setupRevivirDynamics(app, io, requireSession, activeSessions);
 const penaltiHandlers     = setupPenaltiDynamics(app, io, requireSession, activeSessions);
 const ruletaHandlers      = setupRuletaDynamics(app, io, requireSession, activeSessions);
+const elegirEquipoHandlers = setupElegirEquipoDynamics(app, io, requireSession, activeSessions);
 
 const { procesarRegaloTikTok, procesarPuntosEnLote } = createPointsProcessor(
-    io, activeSessions, resolverNombre, timerHandlers, conociendoHandlers, revivirHandlers, penaltiHandlers, ruletaHandlers
+    io, activeSessions, resolverNombre, timerHandlers, conociendoHandlers, revivirHandlers, penaltiHandlers, ruletaHandlers, elegirEquipoHandlers
 );
 setProcesarPuntosFn(procesarPuntosEnLote);
 
@@ -137,7 +139,7 @@ function getUserSessionWithBatch(username) {
 }
 
 // ── Servicio TikTok ─────────────────────────────────────────────
-createTikTokService(app, io, requireSession, activeSessions, procesarRegaloTikTok);
+createTikTokService(app, io, requireSession, activeSessions, procesarRegaloTikTok, elegirEquipoHandlers.onChat);
 
 // ── Resto de dinámicas ──────────────────────────────────────────
 setupBatallaDynamics(app, io, requireSession);
@@ -340,6 +342,7 @@ app.get('/goleadores-clasico', (req, res, next) => {
 });
 app.get('/penalti',       (req, res) => res.sendFile(pub('penalti.html')));
 app.get('/ruleta',        (req, res) => res.sendFile(pub('ruleta.html')));
+app.get('/elegir-equipo', (req, res) => res.sendFile(pub('elegir-equipo.html')));
 app.get('/batalla-pk',    (req, res) => res.sendFile(pub('batalla-pk.html')));
 app.get('/batalla-vs',    (req, res) => res.sendFile(pub('batalla-vs.html')));
 app.get('/batalla-activadores', (req, res) => res.sendFile(pub('batalla-activadores.html')));
@@ -647,6 +650,12 @@ io.on('connection', (socket) => {
         }
         socket.emit('metaConfigActualizada', session.goalConfig);
         socket.emit('configHieloActualizada', setupBatallaDynamics.getSessionHieloConfig(session));
+
+        if (elegirEquipoHandlers && typeof elegirEquipoHandlers.getEstadoPayload === 'function') {
+            try {
+                socket.emit('elegirEquipoEstado', elegirEquipoHandlers.getEstadoPayload(session));
+            } catch (e) {}
+        }
 
         if (session.db && typeof session.db.init === 'function') {
             session.db.init()

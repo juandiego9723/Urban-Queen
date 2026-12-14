@@ -22,6 +22,7 @@ const CONFIG_DEFAULT = {
     duracionGiroSeg: 5,
     tiempoResultadoSeg: 4,
     sonidoActivo: true,
+    modoActual: 'retos',
     opciones: OPCIONES_DEFAULT
 };
 
@@ -52,6 +53,34 @@ function normalizarOpciones(rawOpciones) {
     return limpias.slice(0, 24);
 }
 
+function normalizarRuleta(raw, fallbackId = 'ruleta-1', fallbackNombre = 'Ruleta Principal') {
+    const parsed = (raw && typeof raw === 'object') ? raw : {};
+    const id = String(parsed.id || fallbackId).trim() || fallbackId;
+    const nombre = String(parsed.nombre || fallbackNombre).trim().slice(0, 60) || fallbackNombre;
+    const opcionesActuales = normalizarOpciones(parsed.opciones);
+    const modoActual = parsed.modoActual === 'queens' ? 'queens' : 'retos';
+    const presetsRetos = parsed.presetsRetos
+        ? normalizarOpciones(parsed.presetsRetos)
+        : (modoActual !== 'queens' ? opcionesActuales.map(o => ({ ...o })) : OPCIONES_DEFAULT.map(o => ({ ...o })));
+
+    return {
+        ...CONFIG_DEFAULT,
+        id,
+        nombre,
+        activo: parsed.activo !== false,
+        titulo: String(parsed.titulo || CONFIG_DEFAULT.titulo).trim().slice(0, 80) || CONFIG_DEFAULT.titulo,
+        regalo: String(parsed.regalo || '').trim(),
+        regaloPts: Math.max(0, parseInt(parsed.regaloPts) || 0),
+        maxRepeticiones: Math.min(20, Math.max(1, parseInt(parsed.maxRepeticiones) || CONFIG_DEFAULT.maxRepeticiones)),
+        duracionGiroSeg: Math.min(15, Math.max(2, parseFloat(parsed.duracionGiroSeg) || CONFIG_DEFAULT.duracionGiroSeg)),
+        tiempoResultadoSeg: Math.min(15, Math.max(2, parseFloat(parsed.tiempoResultadoSeg) || CONFIG_DEFAULT.tiempoResultadoSeg)),
+        sonidoActivo: parsed.sonidoActivo !== false,
+        modoActual,
+        opciones: opcionesActuales,
+        presetsRetos
+    };
+}
+
 function elegirIndicePonderado(opciones) {
     if (!Array.isArray(opciones) || opciones.length === 0) return 0;
     const totalPeso = opciones.reduce((acc, o) => acc + Math.max(1, parseInt(o.peso) || 1), 0);
@@ -65,32 +94,73 @@ function elegirIndicePonderado(opciones) {
 }
 
 function setupRuletaDynamics(app, io, requireSession, activeSessions) {
-    function leerConfig(session) {
+    function leerStore(session) {
         try {
-            const raw = session && session.db ? session.db.getConfigVal('ruleta_config') : null;
-            const parsed = raw ? JSON.parse(raw) : {};
-            const opcionesActuales = normalizarOpciones(parsed.opciones);
-            const presetsRetos = parsed.presetsRetos
-                ? normalizarOpciones(parsed.presetsRetos)
-                : (parsed.modoActual !== 'queens' ? opcionesActuales : OPCIONES_DEFAULT.map(o => ({ ...o })));
-            return {
-                ...CONFIG_DEFAULT,
-                ...parsed,
-                activo: parsed.activo !== false,
-                titulo: String(parsed.titulo || CONFIG_DEFAULT.titulo).trim() || CONFIG_DEFAULT.titulo,
-                regalo: String(parsed.regalo || '').trim(),
-                regaloPts: Math.max(0, parseInt(parsed.regaloPts) || 0),
-                maxRepeticiones: Math.min(20, Math.max(1, parseInt(parsed.maxRepeticiones) || CONFIG_DEFAULT.maxRepeticiones)),
-                duracionGiroSeg: Math.min(15, Math.max(2, parseFloat(parsed.duracionGiroSeg) || CONFIG_DEFAULT.duracionGiroSeg)),
-                tiempoResultadoSeg: Math.min(15, Math.max(2, parseFloat(parsed.tiempoResultadoSeg) || CONFIG_DEFAULT.tiempoResultadoSeg)),
-                sonidoActivo: parsed.sonidoActivo !== false,
-                modoActual: parsed.modoActual === 'queens' ? 'queens' : 'retos',
-                opciones: opcionesActuales,
-                presetsRetos
-            };
+            const rawListas = session && session.db ? session.db.getConfigVal('ruleta_listas') : null;
+            if (rawListas) {
+                const parsed = JSON.parse(rawListas);
+                if (parsed && Array.isArray(parsed.listas) && parsed.listas.length > 0) {
+                    const vistos = new Set();
+                    const listas = parsed.listas
+                        .map((item, idx) => {
+                            const r = normalizarRuleta(item, `ruleta-${idx + 1}`, idx === 0 ? 'Ruleta Principal' : `Ruleta ${idx + 1}`);
+                            if (vistos.has(r.id)) r.id = `ruleta-${Date.now()}-${idx + 1}`;
+                            vistos.add(r.id);
+                            return r;
+                        })
+                        .slice(0, 50);
+                    const activaId = listas.some(r => r.id === parsed.activaId) ? parsed.activaId : listas[0].id;
+                    return { activaId, listas };
+                }
+            }
         } catch (e) {
-            return { ...CONFIG_DEFAULT, opciones: OPCIONES_DEFAULT.map(o => ({ ...o })) };
+            console.error('Error leyendo ruleta_listas, intentando recuperar ruleta_config:', e.message);
         }
+
+        // Migración transparente desde ruleta_config (formato anterior de una sola ruleta)
+        // Nunca borra la ruleta existente: la conserva intacta como "Ruleta Principal"
+        try {
+            const rawLegacy = session && session.db ? session.db.getConfigVal('ruleta_config') : null;
+            const parsedLegacy = rawLegacy ? JSON.parse(rawLegacy) : {};
+            const principal = normalizarRuleta(parsedLegacy, 'ruleta-1', 'Ruleta Principal');
+            return { activaId: principal.id, listas: [principal] };
+        } catch (e) {
+            const principal = normalizarRuleta({}, 'ruleta-1', 'Ruleta Principal');
+            return { activaId: principal.id, listas: [principal] };
+        }
+    }
+
+    async function guardarStore(session, store) {
+        if (!session || !session.db) return;
+        const listas = (Array.isArray(store.listas) && store.listas.length > 0)
+            ? store.listas.map((r, idx) => normalizarRuleta(r, `ruleta-${idx + 1}`, `Ruleta ${idx + 1}`))
+            : [normalizarRuleta({}, 'ruleta-1', 'Ruleta Principal')];
+        const activaId = listas.some(r => r.id === store.activaId) ? store.activaId : listas[0].id;
+        const limpio = { activaId, listas };
+        const activa = listas.find(r => r.id === activaId) || listas[0];
+        await session.db.setConfigVal('ruleta_listas', JSON.stringify(limpio));
+        // Mantener sincronizada la clave legacy con la ruleta activa
+        await session.db.setConfigVal('ruleta_config', JSON.stringify(activa));
+        return limpio;
+    }
+
+    function serializarStoreRespuesta(store) {
+        return {
+            activaId: store.activaId,
+            listas: store.listas.map(r => ({
+                ...r,
+                activa: r.id === store.activaId
+            }))
+        };
+    }
+
+    function leerConfig(session, ruletaId = null) {
+        const store = leerStore(session);
+        if (ruletaId) {
+            const encontrada = store.listas.find(r => String(r.id) === String(ruletaId));
+            if (encontrada) return encontrada;
+        }
+        return store.listas.find(r => r.id === store.activaId) || store.listas[0];
     }
 
     function estadoSesion(session) {
@@ -138,8 +208,8 @@ function setupRuletaDynamics(app, io, requireSession, activeSessions) {
             return;
         }
 
-        const config = leerConfig(session);
         const item = st.cola.shift();
+        const config = leerConfig(session, item.ruletaId || null);
         const opciones = config.opciones;
         const ganadorIndex = (typeof item.forzarIndex === 'number' && item.forzarIndex >= 0 && item.forzarIndex < opciones.length)
             ? item.forzarIndex
@@ -155,6 +225,8 @@ function setupRuletaDynamics(app, io, requireSession, activeSessions) {
 
         st.actual = {
             id: item.id,
+            ruletaId: config.id,
+            ruletaNombre: config.nombre,
             viewer: item.viewer || '',
             avatar: item.avatar || '',
             giftName: item.giftName || config.regalo || '',
@@ -184,6 +256,8 @@ function setupRuletaDynamics(app, io, requireSession, activeSessions) {
             if (!st.actual || st.actual.id !== item.id) return;
             const resObj = {
                 id: item.id,
+                ruletaId: config.id,
+                ruletaNombre: config.nombre,
                 viewer: st.actual.viewer,
                 avatar: st.actual.avatar,
                 ganadorIndex,
@@ -210,7 +284,7 @@ function setupRuletaDynamics(app, io, requireSession, activeSessions) {
     function encolar(username, datos, cantidad) {
         const session = activeSessions[username];
         if (!session) return 0;
-        const config = leerConfig(session);
+        const config = leerConfig(session, datos.ruletaId || null);
         const st = estadoSesion(session);
         const tope = Math.max(1, parseInt(config.maxRepeticiones) || 1);
         const n = Math.min(Math.max(1, parseInt(cantidad) || 1), tope);
@@ -219,6 +293,7 @@ function setupRuletaDynamics(app, io, requireSession, activeSessions) {
             st.seq++;
             st.cola.push({
                 id: `ruleta-${Date.now()}-${st.seq}`,
+                ruletaId: config.id,
                 viewer: datos.viewer || '',
                 avatar: datos.avatar || '',
                 giftName: datos.giftName || '',
@@ -249,24 +324,147 @@ function setupRuletaDynamics(app, io, requireSession, activeSessions) {
         if (!session) return;
         const config = leerConfig(session);
         if (!config.activo || !coincideRegalo(config, giftName, giftId)) return;
-        encolar(username, { viewer, avatar, giftName, giftImg, puntos: diamondUnit }, repeat);
+        encolar(username, { ruletaId: config.id, viewer, avatar, giftName, giftImg, puntos: diamondUnit }, repeat);
     }
 
-    // ── Rutas API ──
-    app.get('/api/ruleta/config', requireSession, (req, res) => {
-        res.json(leerConfig(req.userSession));
+    // ── Rutas API de Listas de Ruletas (Multi-Ruleta) ──
+    app.get('/api/ruleta/listas', requireSession, (req, res) => {
+        const store = leerStore(req.userSession);
+        res.json(serializarStoreRespuesta(store));
     });
 
-    app.post('/api/ruleta/config', requireSession, (req, res) => {
+    app.post('/api/ruleta/listas/crear', requireSession, async (req, res) => {
         const s = req.userSession;
         const body = req.body || {};
-        const prev = leerConfig(s);
+        const nombre = String(body.nombre || req.query.nombre || '').trim().slice(0, 60);
+        if (!nombre) return res.status(400).send('Falta el nombre de la ruleta');
+        const store = leerStore(s);
+        if (store.listas.length >= 50) return res.status(400).send('Límite máximo de 50 ruletas alcanzado');
+
+        const nuevoId = `ruleta-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+        const nueva = normalizarRuleta({
+            id: nuevoId,
+            nombre,
+            titulo: String(body.titulo || `¡${nombre.toUpperCase()}!`).trim(),
+            opciones: OPCIONES_DEFAULT.map(o => ({ ...o })),
+            presetsRetos: OPCIONES_DEFAULT.map(o => ({ ...o }))
+        }, nuevoId, nombre);
+
+        store.listas.push(nueva);
+        const guardado = await guardarStore(s, store);
+        res.json({
+            status: 'OK',
+            creada: { ...nueva, activa: nueva.id === guardado.activaId },
+            ...serializarStoreRespuesta(guardado)
+        });
+    });
+
+    app.post('/api/ruleta/listas/duplicar', requireSession, async (req, res) => {
+        const s = req.userSession;
+        const body = req.body || {};
+        const origenId = String(body.id || req.query.id || '').trim();
+        const store = leerStore(s);
+        if (store.listas.length >= 50) return res.status(400).send('Límite máximo de 50 ruletas alcanzado');
+        const origen = store.listas.find(r => r.id === origenId) || leerConfig(s);
+        if (!origen) return res.status(404).send('Ruleta origen no encontrada');
+
+        const nombre = String(body.nombre || `${origen.nombre} (copia)`).trim().slice(0, 60) || `${origen.nombre} (copia)`;
+        const nuevoId = `ruleta-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+        const copia = normalizarRuleta({
+            ...origen,
+            id: nuevoId,
+            nombre,
+            opciones: origen.opciones.map(o => ({ ...o })),
+            presetsRetos: (origen.presetsRetos || origen.opciones).map(o => ({ ...o }))
+        }, nuevoId, nombre);
+
+        store.listas.push(copia);
+        const guardado = await guardarStore(s, store);
+        res.json({
+            status: 'OK',
+            creada: { ...copia, activa: copia.id === guardado.activaId },
+            ...serializarStoreRespuesta(guardado)
+        });
+    });
+
+    app.post('/api/ruleta/listas/renombrar', requireSession, async (req, res) => {
+        const s = req.userSession;
+        const body = req.body || {};
+        const id = String(body.id || req.query.id || '').trim();
+        const nombre = String(body.nombre || req.query.nombre || '').trim().slice(0, 60);
+        if (!id || !nombre) return res.status(400).send('Faltan datos para renombrar');
+        const store = leerStore(s);
+        const target = store.listas.find(r => r.id === id);
+        if (!target) return res.status(404).send('Ruleta no encontrada');
+
+        target.nombre = nombre;
+        const guardado = await guardarStore(s, store);
+        res.json({ status: 'OK', ...serializarStoreRespuesta(guardado) });
+    });
+
+    app.post('/api/ruleta/listas/activar', requireSession, async (req, res) => {
+        const s = req.userSession;
+        const body = req.body || {};
+        const id = String(body.id || req.query.id || '').trim();
+        const store = leerStore(s);
+        const target = store.listas.find(r => r.id === id);
+        if (!target) return res.status(404).send('Ruleta no encontrada');
+
+        store.activaId = target.id;
+        const guardado = await guardarStore(s, store);
+        const activa = guardado.listas.find(r => r.id === guardado.activaId) || guardado.listas[0];
+        io.to(req.username).emit('ruletaConfigActualizada', activa);
+        res.json({ status: 'OK', config: activa, ...serializarStoreRespuesta(guardado) });
+    });
+
+    app.post('/api/ruleta/listas/eliminar', requireSession, async (req, res) => {
+        const s = req.userSession;
+        const body = req.body || {};
+        const id = String(body.id || req.query.id || '').trim();
+        const store = leerStore(s);
+        if (store.listas.length <= 1) {
+            return res.status(400).send('No puedes eliminar la única ruleta existente');
+        }
+        const idx = store.listas.findIndex(r => r.id === id);
+        if (idx === -1) return res.status(404).send('Ruleta no encontrada');
+
+        const eraActiva = store.activaId === id;
+        store.listas.splice(idx, 1);
+        if (eraActiva) {
+            store.activaId = store.listas[0].id;
+        }
+        const guardado = await guardarStore(s, store);
+        if (eraActiva) {
+            const nuevaActiva = guardado.listas.find(r => r.id === guardado.activaId) || guardado.listas[0];
+            io.to(req.username).emit('ruletaConfigActualizada', nuevaActiva);
+        }
+        res.json({ status: 'OK', ...serializarStoreRespuesta(guardado) });
+    });
+
+    // ── Rutas API de Configuración y Control ──
+    app.get('/api/ruleta/config', requireSession, (req, res) => {
+        const id = req.query.id ? String(req.query.id).trim() : null;
+        res.json(leerConfig(req.userSession, id));
+    });
+
+    app.post('/api/ruleta/config', requireSession, async (req, res) => {
+        const s = req.userSession;
+        const body = req.body || {};
+        const store = leerStore(s);
+        const targetId = String(body.id || req.query.id || store.activaId).trim();
+        const idx = store.listas.findIndex(r => r.id === targetId);
+        const prev = idx >= 0 ? store.listas[idx] : (store.listas.find(r => r.id === store.activaId) || store.listas[0]);
+
         const modoActual = body.modoActual === 'queens' ? 'queens' : (body.modoActual === 'retos' ? 'retos' : prev.modoActual);
         const opciones = normalizarOpciones(body.opciones !== undefined ? body.opciones : prev.opciones);
         const presetsRetos = body.presetsRetos !== undefined
             ? normalizarOpciones(body.presetsRetos)
-            : (modoActual === 'retos' ? opciones : prev.presetsRetos);
-        const config = {
+            : (modoActual === 'retos' ? opciones.map(o => ({ ...o })) : prev.presetsRetos);
+
+        const config = normalizarRuleta({
+            ...prev,
+            id: prev.id,
+            nombre: body.nombre !== undefined ? String(body.nombre).trim() || prev.nombre : prev.nombre,
             activo: body.activo !== false,
             titulo: String(body.titulo !== undefined ? body.titulo : prev.titulo).trim() || CONFIG_DEFAULT.titulo,
             regalo: String(body.regalo !== undefined ? body.regalo : prev.regalo).trim(),
@@ -278,10 +476,19 @@ function setupRuletaDynamics(app, io, requireSession, activeSessions) {
             modoActual,
             opciones,
             presetsRetos
-        };
-        s.db.setConfigVal('ruleta_config', JSON.stringify(config));
-        io.to(req.username).emit('ruletaConfigActualizada', config);
-        res.json({ status: 'OK', config });
+        }, prev.id, prev.nombre);
+
+        if (idx >= 0) {
+            store.listas[idx] = config;
+        } else {
+            store.listas[0] = config;
+        }
+
+        const guardado = await guardarStore(s, store);
+        if (config.id === guardado.activaId) {
+            io.to(req.username).emit('ruletaConfigActualizada', config);
+        }
+        res.json({ status: 'OK', config, ...serializarStoreRespuesta(guardado) });
     });
 
     app.get('/api/ruleta/estado', requireSession, (req, res) => {
@@ -297,6 +504,7 @@ function setupRuletaDynamics(app, io, requireSession, activeSessions) {
     app.all('/ruleta/girar', requireSession, (req, res) => {
         const body = req.body || {};
         const viewer = String(req.query.viewer || body.viewer || '').trim();
+        const ruletaId = String(req.query.id || body.id || '').trim() || null;
         const cantidad = parseInt(req.query.n || body.n) || 1;
         const rawIndex = req.query.index !== undefined ? req.query.index : body.index;
         const forzarIndex = (rawIndex !== undefined && rawIndex !== '' && !isNaN(parseInt(rawIndex)))
@@ -304,6 +512,7 @@ function setupRuletaDynamics(app, io, requireSession, activeSessions) {
             : null;
 
         const n = encolar(req.username, {
+            ruletaId,
             viewer: viewer || '',
             avatar: '',
             forzarIndex
@@ -316,7 +525,7 @@ function setupRuletaDynamics(app, io, requireSession, activeSessions) {
         res.json({ status: 'OK' });
     });
 
-    return { onGift, leerConfig };
+    return { onGift, leerConfig, leerStore };
 }
 
 module.exports = setupRuletaDynamics;

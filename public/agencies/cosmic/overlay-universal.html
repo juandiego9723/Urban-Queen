@@ -140,6 +140,13 @@
         socket.on('activadoresReset', function(d) { forwardToIframe('activadoresReset', d); });
         socket.on('victoriasActualizadas', function(d) { forwardToIframe('victoriasActualizadas', d); });
 
+        // ── Dinámica Elegir Equipo / Camiseta ──
+        socket.on('elegirEquipoEstado', function(d) { forwardToIframe('elegirEquipoEstado', d); });
+        socket.on('elegirEquipoVoto', function(d) { forwardToIframe('elegirEquipoVoto', d); });
+        socket.on('elegirEquipoSeleccion', function(d) { forwardToIframe('elegirEquipoSeleccion', d); });
+        socket.on('elegirEquipoTick', function(d) { forwardToIframe('elegirEquipoTick', d); });
+        socket.on('elegirEquipoFin', function(d) { forwardToIframe('elegirEquipoFin', d); });
+
         socket.on('actualizarCopa', function(d) { forwardToIframe('actualizarCopa', d); });
         socket.on('futbolConfigActualizada', function(d) { forwardToIframe('futbolConfigActualizada', d); });
         socket.on('goleadoresClasicoActualizados', function(d) { forwardToIframe('goleadoresClasicoActualizados', d); });
