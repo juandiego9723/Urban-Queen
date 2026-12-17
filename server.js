@@ -20,7 +20,8 @@ const MasterDB = require('./masterDb');
 
 
 const {
-    sessions, activeSessions,
+    INSTANCE_ID, sessions, activeSessions,
+    normalizeUsername, signSessionToken, verifySessionToken, revokeSessionToken,
     getUserId, getSocketUser, getUserSession,
     setProcesarPuntosFn, requireSession, resolverNombre, cleanupUserSession
 } = require('./src/config/sessionStore');
@@ -70,7 +71,7 @@ app.use((req, res, next) => {
 // Middleware de Agencias (Multi-Tenancy)
 app.use(agencyMiddleware);
 
-// Middleware de sesiones simple basado en cookies en memoria
+// Middleware de sesiones con tokens HMAC-SHA256 stateless (resiliente ante reinicios/reemplazos de instancia)
 app.use((req, res, next) => {
     const list = {};
     const cookieHeader = req.headers.cookie;
@@ -78,28 +79,41 @@ app.use((req, res, next) => {
         cookieHeader.split(';').forEach(cookie => {
             const parts = cookie.split('=');
             if (parts[0]) {
-                list[parts[0].trim()] = decodeURIComponent(parts[1] || '').trim();
+                try {
+                    list[parts[0].trim()] = decodeURIComponent(parts.slice(1).join('=') || '').trim();
+                } catch (e) {
+                    list[parts[0].trim()] = (parts.slice(1).join('=') || '').trim();
+                }
             }
         });
     }
     req.cookies = list;
     
     const sessionToken = req.cookies['session_token'];
-    if (sessionToken && sessions[sessionToken]) {
-        req.session = sessions[sessionToken];
+    const verifiedSession = verifySessionToken(sessionToken);
+    if (verifiedSession) {
+        req.session = verifiedSession;
     } else {
         req.session = {};
     }
     
     res.setSession = (username, data = {}) => {
-        const token = crypto.randomBytes(32).toString('hex');
-        sessions[token] = { user: username, ...data };
-        res.cookie('session_token', token, { httpOnly: true, path: '/' });
+        const cleanUser = normalizeUsername(username);
+        if (!cleanUser) return;
+        const sessionData = { user: cleanUser, ...data };
+        const token = signSessionToken(sessionData) || crypto.randomBytes(32).toString('hex');
+        sessions[token] = sessionData;
+        res.cookie('session_token', token, {
+            httpOnly: true,
+            path: '/',
+            sameSite: 'lax',
+            maxAge: 30 * 24 * 60 * 60 * 1000
+        });
     };
     
     res.clearSession = () => {
-        if (sessionToken) delete sessions[sessionToken];
-        res.clearCookie('session_token');
+        if (sessionToken) revokeSessionToken(sessionToken);
+        res.clearCookie('session_token', { path: '/' });
     };
     
     next();
@@ -127,12 +141,14 @@ setProcesarPuntosFn(procesarPuntosEnLote);
 
 const _getUserSessionOriginal = getUserSession;
 function getUserSessionWithBatch(username) {
-    let session = activeSessions[username];
+    const cleanUser = normalizeUsername(username);
+    if (!cleanUser) return null;
+    let session = activeSessions[cleanUser];
     if (!session) {
-        session = _getUserSessionOriginal(username, io, (u) => procesarPuntosEnLote(u));
+        session = _getUserSessionOriginal(cleanUser, io, (u) => procesarPuntosEnLote(u));
     } else if (!session.batchInterval && typeof procesarPuntosEnLote === 'function') {
         session.batchInterval = setInterval(() => {
-            procesarPuntosEnLote(username);
+            procesarPuntosEnLote(cleanUser);
         }, 300);
     }
     return session;
@@ -182,11 +198,12 @@ app.post('/login', async (req, res) => {
         }
     }
     
-    res.setSession(user.username, { name: user.name, agencySlug: userAgencySlug, role: user.role });
-    if (activeSessions[user.username]) {
-        activeSessions[user.username].agencySlug = userAgencySlug;
+    const cleanLoginUser = normalizeUsername(user.username) || user.username;
+    res.setSession(cleanLoginUser, { name: user.name, agencySlug: userAgencySlug, role: user.role });
+    if (activeSessions[cleanLoginUser]) {
+        activeSessions[cleanLoginUser].agencySlug = userAgencySlug;
     }
-    res.json({ status: 'OK', agencySlug: userAgencySlug, username: user.username });
+    res.json({ status: 'OK', agencySlug: userAgencySlug, username: cleanLoginUser });
 });
 
 app.get('/register', (req, res) => res.sendFile(pub('register.html')));
@@ -206,11 +223,12 @@ app.post('/register', async (req, res) => {
 function handleLogout(req, res) {
     let agencySlug = 'urbanqueens';
     const sessionToken = req.cookies['session_token'];
-    if (sessionToken && sessions[sessionToken]) {
-        if (sessions[sessionToken].agencySlug) {
-            agencySlug = sessions[sessionToken].agencySlug;
+    const currentSession = verifySessionToken(sessionToken);
+    if (currentSession) {
+        if (currentSession.agencySlug) {
+            agencySlug = currentSession.agencySlug;
         }
-        const username = sessions[sessionToken].user;
+        const username = normalizeUsername(currentSession.user);
         if (username && activeSessions[username]) {
             cleanupUserSession(activeSessions[username], io, username);
             delete activeSessions[username];
@@ -467,17 +485,25 @@ app.get('/:agencySlug/:page', (req, res, next) => {
 // ── Socket.IO ───────────────────────────────────────────────────
 function getSocketUserLocal(socket) {
     if (socket.handshake.query && socket.handshake.query.user) {
-        return socket.handshake.query.user;
+        const u = normalizeUsername(socket.handshake.query.user);
+        if (u) return u;
     }
     const cookieHeader = socket.handshake.headers.cookie;
     if (cookieHeader) {
         const list = {};
         cookieHeader.split(';').forEach(cookie => {
             const parts = cookie.split('=');
-            if (parts[0]) list[parts[0].trim()] = decodeURIComponent(parts[1] || '').trim();
+            if (parts[0]) {
+                try {
+                    list[parts[0].trim()] = decodeURIComponent(parts.slice(1).join('=') || '').trim();
+                } catch (e) {
+                    list[parts[0].trim()] = (parts.slice(1).join('=') || '').trim();
+                }
+            }
         });
         const sessionToken = list['session_token'];
-        if (sessionToken && sessions[sessionToken]) return sessions[sessionToken].user;
+        const verified = verifySessionToken(sessionToken);
+        if (verified && verified.user) return verified.user;
     }
 
     // Fallback 1: Extraer usuario/agencia desde la cabecera referer
@@ -485,24 +511,24 @@ function getSocketUserLocal(socket) {
     if (referer) {
         try {
             const urlObj = new URL(referer);
-            const userFromQuery = urlObj.searchParams.get('user');
+            const userFromQuery = normalizeUsername(urlObj.searchParams.get('user'));
             if (userFromQuery) {
                 return userFromQuery;
             }
             const pathParts = urlObj.pathname.split('/').filter(Boolean);
             if (pathParts.length > 0) {
-                const firstPart = pathParts[0];
-                if (activeSessions[firstPart]) {
+                const firstPart = normalizeUsername(pathParts[0]);
+                if (firstPart && activeSessions[firstPart]) {
                     return firstPart;
                 }
                 // Si firstPart es el slug de una agencia (ej. 'cosmic'), asociar a un usuario activo de esa agencia
                 const matchingUser = Object.keys(activeSessions).find(u => {
                     const s = activeSessions[u];
-                    return (s && s.agencySlug && s.agencySlug.toLowerCase() === firstPart.toLowerCase()) ||
-                           (u.toLowerCase().includes(firstPart.toLowerCase()));
+                    return (s && s.agencySlug && s.agencySlug.toLowerCase() === firstPart) ||
+                           (u.toLowerCase().includes(firstPart));
                 });
                 if (matchingUser) return matchingUser;
-                if (firstPart.toLowerCase() === 'cosmic' && activeSessions['cosmic_admin']) {
+                if (firstPart === 'cosmic' && activeSessions['cosmic_admin']) {
                     return 'cosmic_admin';
                 }
             }
@@ -782,8 +808,8 @@ server.on('error', (err) => {
     }
 });
 
-process.on('SIGINT',  () => { cleanupAllSessions(activeSessions); process.exit(0); });
-process.on('SIGTERM', () => { cleanupAllSessions(activeSessions); process.exit(0); });
+process.on('SIGINT',  () => { cleanupAllSessions(activeSessions); try { io.disconnectSockets(true); } catch (e) {} process.exit(0); });
+process.on('SIGTERM', () => { cleanupAllSessions(activeSessions); try { io.disconnectSockets(true); } catch (e) {} process.exit(0); });
 
 // ── Arranque ────────────────────────────────────────────────────
 (async () => {
@@ -791,7 +817,7 @@ process.on('SIGTERM', () => { cleanupAllSessions(activeSessions); process.exit(0
         await MasterDB.initMasterDB();
         rankingResetService.iniciarScheduler(io, activeSessions);
         const PORT = process.env.PORT || 3000;
-        server.listen(PORT, '0.0.0.0', () => console.log(`🚀 TikDance Server activo en puerto ${PORT}`));
+        server.listen(PORT, '0.0.0.0', () => console.log(`🚀 TikDance Server activo en puerto ${PORT} (Instancia: ${INSTANCE_ID})`));
     } catch (err) {
         console.error('❌ Error iniciando el servidor:', err);
         process.exit(1);

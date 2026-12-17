@@ -890,6 +890,23 @@ class DBInstance {
         return this.cacheConfig[clave] || null;
     }
 
+    async getConfigValFresh(clave) {
+        const uId = await this.ensureUserId();
+        if (!uId) return null;
+        try {
+            const res = await query(
+                'SELECT valor FROM config WHERE user_id = $1 AND clave = $2 LIMIT 1',
+                [uId, clave]
+            );
+            const val = res.rows.length > 0 ? res.rows[0].valor : null;
+            if (val !== null) this.cacheConfig[clave] = val;
+            return val;
+        } catch (e) {
+            console.error('Error en getConfigValFresh:', e.message);
+            return null;
+        }
+    }
+
     async setConfigVal(clave, valor) {
         this.cacheConfig[clave] = String(valor);
         const uId = await this.ensureUserId();

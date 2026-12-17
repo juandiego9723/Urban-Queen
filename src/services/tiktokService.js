@@ -3,6 +3,11 @@ try {
 } catch (e) {}
 
 const { verificarResetParaSesion } = require('./rankingResetService');
+const { INSTANCE_ID } = require('../config/sessionStore');
+
+const TIKTOK_OWNER_CONFIG_KEY = 'tiktok_owner_instance';
+const TIKTOK_OWNER_CHECK_MS = 4000;
+const TIKTOK_OWNER_REFRESH_MS = 30000;
 
 let WebcastPushConnection;
 let RouteConfig;
@@ -54,6 +59,92 @@ if (RouteConfig && RouteConfig.fetchWebcastSignatureFromProvider) {
 
 function createTikTokService(app, io, requireSession, activeSessions, procesarRegaloTikTokFn, procesarChatTikTokFn) {
 
+    function detenerWatchdogPropietario(session) {
+        if (session && session.tiktokOwnerInterval) {
+            clearInterval(session.tiktokOwnerInterval);
+            session.tiktokOwnerInterval = null;
+        }
+    }
+
+    async function reclamarPropiedadTikTok(session, usuarioTikTok) {
+        if (!session || !session.db || typeof session.db.setConfigVal !== 'function') return;
+        session._tiktokLockLost = false;
+        session._tiktokLockLastWrite = Date.now();
+        const payload = JSON.stringify({
+            instanceId: INSTANCE_ID,
+            tiktokUser: usuarioTikTok || '',
+            updatedAt: session._tiktokLockLastWrite
+        });
+        try {
+            await session.db.setConfigVal(TIKTOK_OWNER_CONFIG_KEY, payload);
+        } catch (e) {
+            console.error('[TikTok Lock] Error reclamando propiedad en BD:', e.message);
+        }
+    }
+
+    function iniciarWatchdogPropietario(username, session, connection, usuarioTikTok) {
+        detenerWatchdogPropietario(session);
+        if (!session || !session.db || typeof session.db.getConfigValFresh !== 'function') return;
+
+        let checking = false;
+        session.tiktokOwnerInterval = setInterval(async () => {
+            if (checking) return;
+            if (!session.tiktokConnection || session.tiktokConnection !== connection) {
+                detenerWatchdogPropietario(session);
+                return;
+            }
+            checking = true;
+            try {
+                const raw = await session.db.getConfigValFresh(TIKTOK_OWNER_CONFIG_KEY);
+                if (raw) {
+                    let parsed = null;
+                    try { parsed = JSON.parse(raw); } catch (e) {}
+                    if (parsed && parsed.instanceId && parsed.instanceId !== INSTANCE_ID) {
+                        console.warn(
+                            `🔄 [TikTok Lock] Instancia remota (${parsed.instanceId}) tomó control de @${usuarioTikTok} para '${username}'. ` +
+                            `Liberando conexión local (${INSTANCE_ID}) y redirigiendo overlays OBS...`
+                        );
+                        session._tiktokLockLost = true;
+                        detenerWatchdogPropietario(session);
+
+                        try {
+                            if (typeof connection.removeAllListeners === 'function') {
+                                connection.removeAllListeners();
+                            }
+                            connection.disconnect();
+                        } catch (e) {}
+
+                        if (session.tiktokConnection === connection) {
+                            session.tiktokConnection = null;
+                        }
+                        session.tiktokEstado = 'desconectado';
+                        session.tiktokUsuario = '';
+                        session.queueUpdate = [];
+
+                        // Desconectar los WebSockets de esta cuenta en la instancia vieja para que
+                        // OBS y el panel reconecten inmediatamente a la instancia nueva activa.
+                        try {
+                            if (io && typeof io.in === 'function') {
+                                io.in(username).disconnectSockets(true);
+                            }
+                        } catch (e) {}
+                        return;
+                    }
+                }
+
+                // Refrescar timestamp de propiedad periódicamente sin saturar escrituras
+                const now = Date.now();
+                if (!session._tiktokLockLastWrite || (now - session._tiktokLockLastWrite) >= TIKTOK_OWNER_REFRESH_MS) {
+                    await reclamarPropiedadTikTok(session, usuarioTikTok);
+                }
+            } catch (e) {
+                // Error transitorio de BD: no cortar un live saludable
+            } finally {
+                checking = false;
+            }
+        }, TIKTOK_OWNER_CHECK_MS);
+    }
+
     function conectarTikTok(username, usuarioTikTok, req) {
         const session = activeSessions[username];
         if (!session) return;
@@ -64,6 +155,7 @@ function createTikTokService(app, io, requireSession, activeSessions, procesarRe
             return;
         }
 
+        detenerWatchdogPropietario(session);
         if (session.tiktokConnection) {
             try {
                 if (typeof session.tiktokConnection.removeAllListeners === 'function') {
@@ -74,10 +166,14 @@ function createTikTokService(app, io, requireSession, activeSessions, procesarRe
             session.tiktokConnection = null;
         }
 
+        session._tiktokLockLost = false;
         session.tiktokEstado = 'conectando';
         session.tiktokUsuario = usuarioTikTok;
         session.tiktokMensajeError = '';
         io.to(username).emit('tiktokEstado', { estado: 'conectando', usuario: usuarioTikTok });
+
+        // Reclamar propiedad en BD desde el intento de conexión para liberar cualquier instancia vieja drenando
+        reclamarPropiedadTikTok(session, usuarioTikTok);
 
         const referer = (req && req.headers && req.headers.referer) ? req.headers.referer.toLowerCase() : '';
         const reqAgency = (req && (req.agencySlug || (req.agency && req.agency.slug) || (req.session && req.session.agencySlug))) || '';
@@ -113,9 +209,20 @@ function createTikTokService(app, io, requireSession, activeSessions, procesarRe
         session.tiktokConnection = connection;
 
         connection.connect().then(async state => {
+            if (session.tiktokConnection !== connection || session._tiktokLockLost) {
+                try {
+                    if (typeof connection.removeAllListeners === 'function') connection.removeAllListeners();
+                    connection.disconnect();
+                } catch (e) {}
+                return;
+            }
             session.tiktokEstado = 'conectado';
             session.tiktokMensajeError = '';
             io.to(username).emit('tiktokEstado', { estado: 'conectado', usuario: usuarioTikTok });
+
+            // Confirmar propiedad en BD e iniciar watchdog anti-split-brain
+            await reclamarPropiedadTikTok(session, usuarioTikTok);
+            iniciarWatchdogPropietario(username, session, connection, usuarioTikTok);
 
             // Reiniciar contador de la meta a 0 para el nuevo live (conservando título y objetivo)
             if (!session.goalConfig) {
@@ -228,6 +335,9 @@ function createTikTokService(app, io, requireSession, activeSessions, procesarRe
         }
 
         connection.on('gift', (data) => {
+            // Ignorar eventos si esta conexión fue reemplazada o cedió la propiedad a otra instancia
+            if (session._tiktokLockLost || session.tiktokConnection !== connection) return;
+
             // Garantizar que data.profilePictureUrl sea SIEMPRE un string URL válido
             data.profilePictureUrl = resolverAvatarUsuario(data);
 
@@ -290,6 +400,7 @@ function createTikTokService(app, io, requireSession, activeSessions, procesarRe
         });
 
         connection.on('chat', (data) => {
+            if (session._tiktokLockLost || session.tiktokConnection !== connection) return;
             const av = resolverAvatarUsuario(data);
             io.to(username).emit('tiktokLiveEvent', { tipo: 'chat', usuario: data.uniqueId, comentario: data.comment, avatar: av });
             if (typeof procesarChatTikTokFn === 'function') {
@@ -326,6 +437,8 @@ function createTikTokService(app, io, requireSession, activeSessions, procesarRe
         });
 
         connection.on('disconnected', () => {
+            if (session.tiktokConnection !== connection) return;
+            detenerWatchdogPropietario(session);
             session.tiktokEstado = 'desconectado';
             session.tiktokUsuario = '';
             io.to(username).emit('tiktokEstado', { estado: 'desconectado', usuario: '' });
@@ -333,6 +446,8 @@ function createTikTokService(app, io, requireSession, activeSessions, procesarRe
         });
 
         connection.on('streamEnd', () => {
+            if (session.tiktokConnection !== connection) return;
+            detenerWatchdogPropietario(session);
             session.tiktokEstado = 'desconectado';
             session.tiktokUsuario = '';
             io.to(username).emit('tiktokEstado', { estado: 'desconectado', usuario: '' });
@@ -349,6 +464,7 @@ function createTikTokService(app, io, requireSession, activeSessions, procesarRe
 
     app.all('/tiktok/desconectar', requireSession, (req, res) => {
         const s = req.userSession;
+        detenerWatchdogPropietario(s);
         if (s.tiktokConnection) {
             try {
                 if (typeof s.tiktokConnection.removeAllListeners === 'function') {

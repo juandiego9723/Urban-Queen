@@ -6550,7 +6550,7 @@
             function mandarPuntos(chica, op) {
                 let n = document.getElementById('pts' + chica).value;
                 if (!n || n <= 0) return;
-                hacerFetch('/update?nombre=' + chica + '&puntos=' + (op === 'resta' ? '-' + n : n));
+                hacerFetch('/update?nombre=' + encodeURIComponent(chica) + '&puntos=' + encodeURIComponent(op === 'resta' ? '-' + n : n));
                 document.getElementById('pts' + chica).value = '';
             }
 
@@ -6741,7 +6741,7 @@
             function iniciarBatalla() {
                 const m = document.getElementById('tiempoBatalla').value;
                 const p = document.getElementById('participantesBatalla').value;
-                hacerFetch('/batalla/start?tipo=normal&agency=cosmic&m=' + m + '&p=' + p);
+                hacerFetch('/batalla/start?tipo=normal&agency=cosmic&m=' + encodeURIComponent(m) + '&p=' + encodeURIComponent(p));
             }
 
             function iniciarBatallaActivadores() {
@@ -6760,7 +6760,7 @@
                 QUEENS.forEach(q => {
                     const col = QUEEN_COLORS[q] || '#fff';
                     const tc = isLightColor(col) ? '#111' : '#fff';
-                    c.innerHTML += `<button class="btn btn-sm" style="background:${col};color:${tc}" onclick="hacerFetch('/timer/skip?c=${q}')">⏭ ${q}</button>`;
+                    c.innerHTML += `<button class="btn btn-sm" style="background:${col};color:${tc}" onclick="hacerFetch('/timer/skip?c=${encodeURIComponent(q)}')">⏭ ${q}</button>`;
                 });
             }
             function iniciarTimer() {
@@ -7819,7 +7819,8 @@
             function eliminarGrupo(id) { hacerFetch('/api/grupos/eliminar?id=' + id); setTimeout(cargarGrupos, 300); }
 
             function toggleMiembro(gid, queen, agregar) {
-                hacerFetch(agregar ? `/api/grupos/agregar-miembro?id=${gid}&queen=${queen}` : `/api/grupos/remover-miembro?id=${gid}&queen=${queen}`);
+                const qEnc = encodeURIComponent(queen);
+                hacerFetch(agregar ? `/api/grupos/agregar-miembro?id=${encodeURIComponent(gid)}&queen=${qEnc}` : `/api/grupos/remover-miembro?id=${encodeURIComponent(gid)}&queen=${qEnc}`);
                 setTimeout(cargarGrupos, 300);
             }
 
@@ -8166,7 +8167,7 @@
         </div>
         ${supervivencia ? `<div class="label" style="margin-bottom:8px">Eliminar participante:</div>
         <div class="row" style="flex-wrap:wrap;gap:6px">
-            ${data.participantes.map(p => `<button class="btn btn-danger btn-sm" onclick="hacerFetch('/dinamica/eliminar?q=${p}')">${p}</button>`).join('')}
+            ${data.participantes.map(p => `<button class="btn btn-danger btn-sm" onclick="hacerFetch('/dinamica/eliminar?q=${encodeURIComponent(p)}')">${p}</button>`).join('')}
         </div>` : ''}`;
             }
 
@@ -8525,7 +8526,7 @@
                         return alert('No hay miembros configurados en los equipos.');
                     }
                     const m = document.getElementById('tiempoBatalla') ? document.getElementById('tiempoBatalla').value : 3;
-                    hacerFetch(`/batalla/start?tipo=futbol&m=${m}&p=${miembros.join(',')}`);
+                    hacerFetch(`/batalla/start?tipo=futbol&m=${encodeURIComponent(m)}&p=${encodeURIComponent(miembros.join(','))}`);
                 } catch (e) {
                     alert('Error al iniciar el Clásico.');
                 }

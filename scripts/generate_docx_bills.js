@@ -28,7 +28,7 @@ const borderThin = {
     right: { style: BorderStyle.SINGLE, size: 1, color: "D3D3D3" }
 };
 
-function createHeaderBox(title, subtitle, clientName, docNumber) {
+function createHeaderBox(title, subtitle, clientName, docNumber, period, issueDate) {
     return [
         new Paragraph({
             alignment: AlignmentType.CENTER,
@@ -72,13 +72,13 @@ function createHeaderBox(title, subtitle, clientName, docNumber) {
                                 new Paragraph({
                                     children: [
                                         new TextRun({ text: "CONCEPTO: ", bold: true, size: 20 }),
-                                        new TextRun({ text: "Desarrollo de Software, Overlays de Transmisión, Rankings y Gamificación TikTok Live", size: 20 })
+                                        new TextRun({ text: "Desarrollo de Software, Overlays de Transmisión, Dinámicas Interactivas y Cloud TikTok Live", size: 20 })
                                     ]
                                 }),
                                 new Paragraph({
                                     children: [
                                         new TextRun({ text: "PERÍODO: ", bold: true, size: 20 }),
-                                        new TextRun({ text: "01/10/2026 – 09/11/2026", size: 20 })
+                                        new TextRun({ text: period, size: 20 })
                                     ]
                                 })
                             ]
@@ -98,7 +98,7 @@ function createHeaderBox(title, subtitle, clientName, docNumber) {
                                     alignment: AlignmentType.RIGHT,
                                     children: [
                                         new TextRun({ text: "FECHA DE EMISIÓN: ", bold: true, size: 20 }),
-                                        new TextRun({ text: "09 de Noviembre de 2026", size: 20 })
+                                        new TextRun({ text: issueDate, size: 20 })
                                     ]
                                 }),
                                 new Paragraph({
@@ -280,6 +280,9 @@ function createFooterSignature() {
     ];
 }
 
+const PERIOD = "10/11/2026 – 15/12/2026";
+const ISSUE_DATE = "15 de Diciembre de 2026";
+
 // -------------------------------------------------------------
 // 1. GENERAR DOCUMENTO COSMIC
 // -------------------------------------------------------------
@@ -294,9 +297,11 @@ async function buildCosmicDoc() {
             children: [
                 ...createHeaderBox(
                     "CUENTA DE COBRO DE SERVICIOS",
-                    "Desarrollo de Software, Overlays de Transmisión, Diseños Temáticos y Gamificación TikTok Live",
+                    "Desarrollo de Software, Overlays Navideños, Nuevas Dinámicas Interactivas y Optimización Cloud TikTok Live",
                     "AGENCIA COSMIC (slug: cosmic)",
-                    "CC-2026-COSMIC-01"
+                    "CC-2026-COSMIC-02",
+                    PERIOD,
+                    ISSUE_DATE
                 ),
 
                 createSectionTitle("1. RESUMEN DEL SERVICIO"),
@@ -304,7 +309,7 @@ async function buildCosmicDoc() {
                     spacing: { before: 60, after: 120 },
                     children: [
                         new TextRun({
-                            text: "Por medio del presente documento se relacionan los servicios profesionales de ingeniería de software, arquitectura de sistemas, diseño de interfaces y desarrollo de overlays interactivos desarrollados e implementados exclusivamente para la AGENCIA COSMIC entre el 01 de Octubre de 2026 y el 09 de Noviembre de 2026. Los módulos fueron integrados con la API de TikTok Live, base de datos en la nube Supabase PostgreSQL, motor de personalización de títulos y colores en tiempo real, paquete temático de Halloween de Octubre, overlays dedicados de HUD Batalla, HUD Clásico, Goal Meter (Meta de Puntos) y Top Likes (Top Tappers) optimizados para OBS Studio y TikTok LIVE Studio.",
+                            text: "Por medio del presente documento se relacionan los servicios profesionales de ingeniería de software, arquitectura cloud, diseño de interfaces y desarrollo de dinámicas interactivas implementados para la AGENCIA COSMIC entre el 10 de Noviembre de 2026 y el 15 de Diciembre de 2026. Los entregables incluyen el paquete temático navideño de diciembre para todos los overlays, las nuevas dinámicas Elegir Equipo/Camiseta y Multi-Ruleta, la tabla mensual de Máximos Goleadores de Modo Clásico, el rediseño del HUD de Activadores Cosmic, el efecto Confronto Gelado (Hielo) en Batalla VS, la migración de imágenes a Google Cloud Storage (GCS) con compresión WebP y mejoras críticas de sincronización, seguridad RLS y estabilidad en Supabase.",
                             size: 20
                         })
                     ]
@@ -312,29 +317,23 @@ async function buildCosmicDoc() {
 
                 createSectionTitle("2. DETALLE DE ENTREGABLES Y MÓDULOS DESARROLLADOS"),
 
-                createBulletItem("Nuevo Overlay HUD Batalla para Cosmic (/cosmic/batalla y /cosmic/batalla-clasico): ", "Desarrollo del overlay exclusivo de batalla en vivo para Cosmic. Muestra el duelo entre bailarinas con barra segmentada de progreso de diamantes en tiempo real, efectos de animación para la líder, nuevo diseño de contador de victorias con insignias WIN, y compatibilidad total como fuente de navegador en OBS Studio."),
+                createBulletItem("Paquete Completo de Diseño Temático Navideño (Edición Especial Diciembre): ", "Desarrollo e integración del motor compartido de tema navideño (christmas-theme.js / christmas-theme.css) con activación automática, alternancia en vivo mediante la tecla 'N', soporte de parámetros URL ('?theme=clasico' / '?navidad=0') y sincronización entre overlay contenedor e iframes vía postMessage. Aplicado a los overlays de Cosmic: Top 5 Tap Tap, Acumulados, Ruleta (cristal transparente), Gestor de Regalos Custom (cristal verde pino), Batalla VS 1v1, Batalla V2, Batalla Activadores, Dinámica Activadores, Podio, Ranking Podio, Ranking Conociendo, Rankings principales, Revivir, Copa, Goleadores Clásico y El Clásico / HUD Clásico."),
 
-                createBulletItem("Nuevo Overlay HUD Clásico de Respaldo (/cosmic/ranking-clasico y /cosmic/batalla-clasico): ", "Desarrollo de versión clásica y minimalista para Cosmic. Diseñada especialmente para transmisiones estándar libres de animaciones pesadas o elementos de temporada, garantizando fluidez absoluta y bajo consumo de CPU/GPU en OBS Studio, con soporte de conmutación en caliente mediante el atajo de teclado 'H' y el parámetro '?theme=clasico'."),
+                createBulletItem("Nueva Dinámica Elegir Equipo / Camiseta (/elegir-equipo y /cosmic/control): ", "Desarrollo integral de backend (src/dynamics/elegirEquipo.js), overlay (/elegir-equipo) y módulo administrativo (elegir-equipo-control.js) que permite a la audiencia elegir equipo o camiseta en vivo mediante comentarios del chat y regalos de TikTok Live. Incluye slots de regalos configurables, carga de imágenes personalizadas en Google Cloud Storage, integración con el Overlay Universal y sincronización en tiempo real por WebSockets."),
 
-                createBulletItem("Nuevo Overlay Goal Meter - Meta de Puntos (/overlay-goal y /cosmic/overlay-goal-clasico): ", "Desarrollo del overlay interactivo de metas en vivo con medidor semicircular tipo tacómetro (0% a 100%), acumulación progresiva de diamantes procedentes de regalos de TikTok Live y título editable ('Meta del Día'). Incluye módulo de control en el panel administrativo (/cosmic/control) con botones de ajuste rápido (+100, +500, +1000, +5000), persistencia en Supabase y reinicio inteligente al conectar un nuevo Live."),
+                createBulletItem("Nueva Dinámica Ruleta con Sistema Multi-Ruleta (/ruleta y /cosmic/control): ", "Desarrollo completo de la dinámica de Ruleta interactiva (src/dynamics/ruleta.js, /ruleta) con activación automática por regalo de TikTok Live, cola de giros, retos y opciones personalizables persistidos en base de datos, y gestor de múltiples listas de ruletas (crear, duplicar, renombrar, activar y eliminar con migración automática) desde /cosmic/control."),
 
-                createBulletItem("Nuevo Overlay Top Likes - Top Tappers (/cosmic/overlay-top-likes): ", "Desarrollo del overlay dedicado para Cosmic con identidad visual en tonos rosado cósmico y blanco. Despliega en tiempo real la tabla de clasificación de los 5 usuarios que más toques en pantalla (likes / tap-tap) han dado durante la transmisión, tarjeta destacada para el MVP con foto de perfil y sincronización instantánea por WebSockets."),
+                createBulletItem("Tabla y Overlay Mensual de Máximos Goleadores para Modo Clásico (/goleadores-clasico — Exclusivo Cosmic): ", "Implementación del sistema de ranking mensual de goleadores en Modo Clásico (src/services/clasicoGoleadoresService.js, goleadores-clasico.html y goleadores-widget.js), integrado en el HUD de El Clásico, Overlay de Acumulados, Overlay Universal y panel /cosmic/control, con persistencia en Supabase PostgreSQL y actualización en vivo."),
 
-                createBulletItem("Personalización Completa de Títulos y Colores de los Rankings: ", "Módulo en el panel de control (/cosmic/control) que permite renombrar y cambiar el color HEX de los títulos de cada ranking: Semanal, Mensual, Diario y Torneo Revivir/Salvación. Incluye paleta de color interactiva (color picker), persistencia en base de datos Supabase (tabla config: ranking_titulos), sincronización instantánea por WebSocket (rankingTitulosActualizados) y renderizado reactivo con sombras neón adaptativas."),
+                createBulletItem("Rediseño del HUD Dinámica Activadores Cosmic (/dinamica-activadores): ", "Nuevo diseño visual dedicado para Cosmic con tarjetas fotográficas reactivas (estado blanco y negro en espera, despertar a color al recibir regalo activador y marco dorado con corona para la líder), medalla MVP del mayor donador de la ronda y cierre de ronda con suma automática de victorias."),
 
-                createBulletItem("Paquete de Diseño Temático Halloween (Edición Especial Octubre): ", "Diseño completo de temporada implementado durante octubre. Incluye: 1) Rediseño de Ranking Halloween Neón con marco de doble línea violeta y naranja neón, accesorio superior de calabaza animada con parpadeo luminoso (pumpkin-roof), gotas de slime goteante superior e inferior (drip-top/bottom) y telaraña neón. 2) Rediseño de Batalla Halloween Neón con resplandor pulsante naranja en la barra central, telarañas de esquina e indicadores de victorias con calabazas (🎃). 3) Overlays complementarios adaptados (Goal Meter con fuego neón y Top Likes con tarjeta MVP temática)."),
+                createBulletItem("Efecto Confronto Gelado (Hielo) en Batalla VS y Mejoras en Batalla PK (/batalla-vs y /batalla-pk): ", "Animación de congelamiento con video transparente WebM VP9 (hielo_congelando_suave.webm) asignado a Cosmic, con bucle inteligente de la fase congelada sin reiniciar la entrada y ruptura al remontar. Incluye panel de configuración en vivo en /cosmic/control (escala, opacidad, posición X/Y, zona pantalla dividida/avatar, texto opcional, botones de prueba y persistencia en BD) más optimización visual de Batalla PK (Icy Clash) para formato vertical 1080x1980."),
 
-                createBulletItem("Módulo Batalla 1 vs 1 (/batalla-vs): ", "Desarrollo completo de overlay para duelos cara a cara con avatares circulares y regalos activadores en 3D. Incorpora modo Bono 2X de 45 segundos aislado a la batalla, celebración de victoria con corona 3D dorada, confeti y desaturación/escala de grises en la perdedora. Integración con selector 1 vs 1 en panel de control."),
+                createBulletItem("Regalos Activadores en El Clásico y Mejoras Visuales en Penalti y Top Likes (/batalla-futbol, /penalti, /cosmic/overlay-top-likes): ", "Incorporación de regalos activadores visibles en las esquinas de El Clásico y HUD Clásico con control de visibilidad en /cosmic/control, junto con rediseño visual y mejoras de legibilidad en los overlays de Penalti y Top Likes (Top 5 Tap Tap)."),
 
-                createBulletItem("Dinámica de Regalos Activadores (/cosmic/dinamica-activadores): ", "Overlay horizontal con barras segmentadas para lectura óptima en móviles, resaltado en oro del líder con destello divisor en tiempo real y cola de impacto independiente."),
+                createBulletItem("Migración de Imágenes a Google Cloud Storage (GCS) con Compresión WebP y Reducción de Egress: ", "Creación del servicio storageService.js para alojar imágenes en GCS, compresión automática a WebP desde el navegador (image-utils.js) en panel de control y gestor de regalos, script de migración masiva Base64 a GCS (migrateBase64ToGCS.js) y optimización de cachés parciales en db.js para reducir el tráfico de egress de Supabase."),
 
-                createBulletItem("Módulo Batalla Normal V2 (/batalla-normal-v2): ", "Diseño con píldoras segmentadas independientes, tipografía oficial TikTok Sans, cápsula de cronómetro MM:SS con alerta pulsante roja en los últimos 10 segundos y despliegue progresivo de MVPs."),
-
-                createBulletItem("Dinámica de Podio (/cosmic/podio y /cosmic/ranking-podio): ", "Módulo backend dedicado (src/dynamics/podio.js) con ciclo de vida completo. HUD estilo grafito mate con barra de progreso arcoíris, ranking con coronas vectoriales (1º, 2º y 3º lugar) y fila dorada para la bailarina activa. Persistencia en base de datos Supabase (podio_ranking)."),
-
-                createBulletItem("Dinámica Conociendo Cosmic (/cosmic/conociendo y /cosmic/ranking-conociendo): ", "Modo presentación fija sin pantallas de corte al expirar el tiempo (00:00). Mensajes reactivos neón '¡LOGRADO!' o 'GRACIAS', animación de confeti de victoria, sincronización de metas individuales decrecientes por bailarina y botón para marcar estado OUT."),
-
-                createBulletItem("Panel de Control y Sincronización WebSockets (/cosmic/control): ", "Implementación del botón '⚡ Asignar todos a bailarina activa' para procesar en un clic regalos acumulados sin mapear, limpieza automática de estados en conflicto (limpiarEstadosEnConflictoConPodio) y puente de sockets (eventQueue / iframe-bridge) con cero pérdida de eventos."),
+                createBulletItem("Sincronización Automática de Rankings, Seguridad RLS en Supabase y Estabilidad de Dinámicas: ", "Sincronización automática cada 15 segundos y al conectar de rankings diario, semanal y mensual desde historial_regalos (con índice compuesto y soporte de ajustes manuales), habilitación automática de Row Level Security (RLS) en tablas del esquema public en Supabase, y corrección de transiciones entre batallas y podio para evitar conflictos y proteger la lealtad de activadores."),
 
                 createSectionTitle("3. LIQUIDACIÓN DE HONORARIOS"),
                 createSummaryTable(
@@ -345,18 +344,15 @@ async function buildCosmicDoc() {
                         { text: "Valor", width: 20, align: AlignmentType.RIGHT }
                     ],
                     [
-                        ["01", "Nuevo Overlay HUD Batalla Cosmic (/cosmic/batalla y /cosmic/batalla-clasico)", "Completado", "[ $ Indicar Valor ]"],
-                        ["02", "Nuevo Overlay HUD Clásico de Respaldo (/cosmic/ranking-clasico)", "Completado", "[ $ Indicar Valor ]"],
-                        ["03", "Nuevo Overlay Goal Meter - Meta de Puntos (/overlay-goal)", "Completado", "[ $ Indicar Valor ]"],
-                        ["04", "Nuevo Overlay Top Likes - Top Tappers (/cosmic/overlay-top-likes)", "Completado", "[ $ Indicar Valor ]"],
-                        ["05", "Personalización de Títulos y Colores de Rankings (Semanal, Mensual, Diario, Revivir)", "Completado", "[ $ Indicar Valor ]"],
-                        ["06", "Paquete de Diseño Temático Halloween (Ranking Neón, Batalla y Overlays)", "Completado", "[ $ Indicar Valor ]"],
-                        ["07", "Módulo Batalla 1 vs 1 (/batalla-vs, Bono 2X, Corona 3D y Victoria)", "Completado", "[ $ Indicar Valor ]"],
-                        ["08", "Dinámica de Regalos Activadores (HUD Horizontal + Leaderboard Dorado)", "Completado", "[ $ Indicar Valor ]"],
-                        ["09", "Módulo Batalla Normal V2 (Overlay, TikTok Sans, Alerta 10s)", "Completado", "[ $ Indicar Valor ]"],
-                        ["10", "Dinámica de Podio (HUD + Ranking + Backend + Supabase)", "Completado", "[ $ Indicar Valor ]"],
-                        ["11", "Dinámica Conociendo Cosmic (Modo presentación, Confeti, Metas)", "Completado", "[ $ Indicar Valor ]"],
-                        ["12", "Panel de Control, Asignación Masiva y Sincronización WebSockets", "Completado", "[ $ Indicar Valor ]"],
+                        ["01", "Paquete Completo de Diseño Temático Navideño (Todos los Overlays + Tecla N)", "Completado", "[ $ Indicar Valor ]"],
+                        ["02", "Nueva Dinámica Elegir Equipo / Camiseta por Comentarios y Regalos (/elegir-equipo)", "Completado", "[ $ Indicar Valor ]"],
+                        ["03", "Nueva Dinámica Ruleta + Sistema Multi-Ruleta con Persistencia (/ruleta)", "Completado", "[ $ Indicar Valor ]"],
+                        ["04", "Tabla y Overlay Mensual de Máximos Goleadores Modo Clásico (/goleadores-clasico)", "Completado", "[ $ Indicar Valor ]"],
+                        ["05", "Rediseño HUD Dinámica Activadores Cosmic (Tarjetas B/N a Color, Corona y MVP)", "Completado", "[ $ Indicar Valor ]"],
+                        ["06", "Efecto Confronto Gelado (Hielo) en Batalla VS + Panel en Vivo + Mejoras Batalla PK", "Completado", "[ $ Indicar Valor ]"],
+                        ["07", "Regalos Activadores en El Clásico + Mejoras Visuales en Penalti y Top Likes", "Completado", "[ $ Indicar Valor ]"],
+                        ["08", "Migración de Imágenes a Google Cloud Storage (GCS), Compresión WebP y Egress", "Completado", "[ $ Indicar Valor ]"],
+                        ["09", "Sincronización Automática de Rankings, Seguridad RLS Supabase y Estabilidad", "Completado", "[ $ Indicar Valor ]"],
                         ["--", "TOTAL A COBRAR (AGENCIA COSMIC):", "TOTAL", "[ $ TOTAL ]"]
                     ]
                 ),
@@ -367,7 +363,7 @@ async function buildCosmicDoc() {
     });
 
     const buffer = await Packer.toBuffer(doc);
-    const outputPath = path.join(__dirname, '..', 'Cuenta_de_Cobro_Cosmic_Agency.docx');
+    const outputPath = path.join(__dirname, '..', 'Cuenta_de_Cobro_Cosmic_Agency_Dic2026.docx');
     fs.writeFileSync(outputPath, buffer);
     console.log(`✓ Archivo creado: ${outputPath}`);
 }
@@ -386,9 +382,11 @@ async function buildUrbanDoc() {
             children: [
                 ...createHeaderBox(
                     "CUENTA DE COBRO DE SERVICIOS",
-                    "Desarrollo de Software, Gestor de Listas, Diseños Temáticos, Rankings y Cloud",
+                    "Desarrollo de Software, Overlays Navideños, Nuevas Dinámicas Interactivas y Optimización Cloud TikTok Live",
                     "URBAN QUEENS AGENCY (slug: urbanqueens)",
-                    "CC-2026-URBAN-01"
+                    "CC-2026-URBAN-02",
+                    PERIOD,
+                    ISSUE_DATE
                 ),
 
                 createSectionTitle("1. RESUMEN DEL SERVICIO"),
@@ -396,7 +394,7 @@ async function buildUrbanDoc() {
                     spacing: { before: 60, after: 120 },
                     children: [
                         new TextRun({
-                            text: "Por medio del presente documento se relacionan los servicios profesionales de ingeniería de software, arquitectura de bases de datos, diseño de interfaces y desarrollo de overlays interactivos desarrollados e implementados exclusivamente para URBAN QUEENS AGENCY entre el 01 de Octubre de 2026 y el 09 de Noviembre de 2026. Los módulos fueron integrados con la API de TikTok Live, base de datos en la nube Supabase PostgreSQL, motor de personalización de títulos y colores en tiempo real, paquete temático de Halloween de Octubre, overlays dedicados de HUD Batalla, HUD Clásico, Goal Meter (Meta de Puntos), Top Likes (Top Tappers), gestor de listas con Drag & Drop y Google Cloud Run para transmisiones fluidas en OBS Studio.",
+                            text: "Por medio del presente documento se relacionan los servicios profesionales de ingeniería de software, arquitectura cloud, diseño de interfaces y desarrollo de dinámicas interactivas implementados para URBAN QUEENS AGENCY entre el 10 de Noviembre de 2026 y el 15 de Diciembre de 2026. Los entregables comprenden el paquete temático navideño de diciembre para todos los overlays, las nuevas dinámicas Elegir Equipo/Camiseta y Multi-Ruleta, el efecto Confronto Gelado (Hielo Cristal exclusivo Urban) en Batalla VS, regalos activadores en El Clásico, mejoras visuales en Penalti, Top Likes y Batalla PK, la migración de imágenes a Google Cloud Storage (GCS) con compresión WebP y mejoras de sincronización automática de rankings, seguridad RLS y estabilidad en Supabase.",
                             size: 20
                         })
                     ]
@@ -404,29 +402,21 @@ async function buildUrbanDoc() {
 
                 createSectionTitle("2. DETALLE DE ENTREGABLES Y MÓDULOS DESARROLLADOS"),
 
-                createBulletItem("Nuevo Overlay HUD Batalla para Urban Queens (/batalla y /batalla-clasico): ", "Desarrollo del overlay de batalla en vivo para Urban Queens. Visualización en directo del duelo entre Queens, barra segmentada de progreso de diamantes, efectos luminosos para la líder, rediseño del contador de victorias con insignias WIN y sincronización completa como fuente de navegador en OBS Studio."),
+                createBulletItem("Paquete Completo de Diseño Temático Navideño (Edición Especial Diciembre): ", "Desarrollo e integración del motor compartido de tema navideño (christmas-theme.js / christmas-theme.css) con activación automática, alternancia instantánea en vivo con la tecla 'N', parámetros URL ('?theme=clasico' / '?navidad=0') y sincronización entre overlay contenedor e iframes vía postMessage. Aplicado a todos los overlays de Urban Queens: Top 5 Tap Tap, Acumulados, Ruleta (cristal transparente), Gestor de Regalos Custom (cristal verde pino), Batalla VS 1v1, Batalla V2, Batalla Activadores, Dinámica Activadores, Podio, Ranking Podio, Ranking Conociendo, Rankings principales, Revivir, Copa y El Clásico / HUD Clásico."),
 
-                createBulletItem("Nuevo Overlay HUD Clásico de Respaldo (/ranking-clasico y /batalla-clasico): ", "Desarrollo de versión clásica y minimalista para Urban Queens. Permite emitir con un diseño limpio, ligero y sin elementos pesados de temporada, garantizando estabilidad óptima y mínimo consumo de CPU/GPU en OBS Studio, con soporte de alternancia instantánea mediante tecla 'H' o parámetro '?theme=clasico'."),
+                createBulletItem("Nueva Dinámica Elegir Equipo / Camiseta (/elegir-equipo y /control.html): ", "Desarrollo integral de backend (src/dynamics/elegirEquipo.js), overlay (/elegir-equipo) y panel administrativo (elegir-equipo-control.js) para que la audiencia vote y elija equipo o camiseta en vivo mediante comentarios del chat y regalos de TikTok Live. Incluye slots de regalos configurables, carga de imágenes personalizadas en Google Cloud Storage, integración con el Overlay Universal y sincronización instantánea por WebSockets."),
 
-                createBulletItem("Nuevo Overlay Goal Meter - Meta de Puntos (/overlay-goal y /overlay-goal-clasico): ", "Desarrollo del overlay interactivo de metas en vivo con medidor semicircular tipo tacómetro (0% a 100%), barra de progreso reactiva a los regalos de TikTok Live y título editable ('Meta del Día'). Integrado con tarjeta de gestión en panel de control (/control.html) con botones de suma rápida (+100, +500, +1000, +5000), guardado persistente en Supabase y reinicio inteligente al conectar nueva transmisión."),
+                createBulletItem("Nueva Dinámica Ruleta con Sistema Multi-Ruleta (/ruleta y /control.html): ", "Desarrollo completo de la dinámica de Ruleta interactiva (src/dynamics/ruleta.js, /ruleta) con activación automática por regalo de TikTok Live, cola de giros, retos y opciones personalizables con persistencia en base de datos, y gestor de múltiples listas de ruletas (crear, duplicar, renombrar, activar y eliminar con migración transparente) desde /control.html."),
 
-                createBulletItem("Nuevo Overlay Top Likes - Top Tappers (/overlay-top-likes): ", "Desarrollo del overlay dedicado para Urban Queens con identidad de marca en morado/violeta y detalles dorados. Visualización en vivo del Top 5 de usuarios con mayor número de likes (toques de pantalla / tap-tap), tarjeta MVP destacada con foto de perfil y sincronización en tiempo real vía WebSockets."),
+                createBulletItem("Efecto Confronto Gelado (Hielo Cristal Exclusivo Urban) en Batalla VS y Mejoras en Batalla PK (/batalla-vs y /batalla-pk): ", "Generación del asset animado WebM VP9 con canal alfa exclusivo para Urban Queens (hielo_cristal_transparente.webm vía generate_hielo_video.js) con crecimiento progresivo desde los bordes hacia el centro, bucle inteligente de la fase congelada y ruptura al remontar. Incluye panel de configuración en vivo en /control.html (escala, opacidad, posición X/Y, zona pantalla dividida/avatar, texto opcional, pruebas en vivo y persistencia en BD) más optimización visual de Batalla PK (Icy Clash) para formato vertical 1080x1980."),
 
-                createBulletItem("Personalización Completa de Títulos y Colores de los Rankings: ", "Implementación en el panel de control (/control.html) del gestor dinámico de nombres y colores para los rankings. Permite cambiar títulos y colores HEX personalizados para el Ranking Semanal, Mensual, Diario y Torneo Revivir. Sincronizado en tiempo real vía Socket.IO (evento rankingTitulosActualizados), persistido en base de datos Supabase y renderizado en vivo en los overlays con sombras y efectos neón reactivos."),
+                createBulletItem("Regalos Activadores en El Clásico y HUD Clásico (/batalla-futbol y /batalla-futbol-hud): ", "Implementación de visualización de regalos activadores en las esquinas de los overlays de El Clásico y HUD Clásico, junto con switch de visibilidad y control en tiempo real desde /control.html."),
 
-                createBulletItem("Paquete de Diseño Temático Halloween (Edición Especial Octubre): ", "Desarrollo y aplicación de la temática interactiva de Halloween durante octubre. Comprende: 1) Rediseño de Ranking Halloween Neón con marco exterior naranja brillante y doble reborde púrpura neón, accesorio de calabaza animada flicker en cabecera (pumpkin-roof), gotas goteantes de slime naranja (drip-top y drip-bottom) y telaraña neón glow. 2) Rediseño de Batalla Halloween con resplandor neón naranja, borde luminoso en la barra central y conteo de victorias con calabazas (🎃). 3) Overlays Goal Meter con fuego neón y Top Likes con tarjeta MVP temáticos."),
+                createBulletItem("Mejoras de Diseño e Interfaz en Penalti, Top Likes y Activadores (/penalti, /overlay-top-likes, /batalla-activadores): ", "Rediseño visual y optimización de contraste y animaciones en los overlays de Penalti y Top 5 Tap Tap (Top Likes), además de mejoras en Batalla Activadores y Batalla Normal V2."),
 
-                createBulletItem("Gestor de Regalos Custom con Múltiples Listas y Drag & Drop: ", "Arquitectura de base de datos relacional (regalos_listas y lista_id en regalos_custom) en PostgreSQL/Supabase. Creación y gestión de múltiples listas temáticas en panel de control (control.html), activación de lista para stream con un solo clic, sistema Drag & Drop para reordenar regalos arrastrándolos y sincronización en tiempo real con OBS (/gestor-regalos) vía WebSockets."),
+                createBulletItem("Migración de Imágenes a Google Cloud Storage (GCS) con Compresión WebP y Reducción de Egress: ", "Implementación del servicio storageService.js para alojar imágenes en GCS, compresión automática a formato WebP en el navegador (image-utils.js) para panel de control y gestor de regalos, script de migración masiva Base64 a GCS (migrateBase64ToGCS.js) y optimización de cachés en db.js y rankingResetService.js para reducir el consumo de egress de base de datos."),
 
-                createBulletItem("Dinámica de HUD Activadores (/dinamica-activadores): ", "Overlay horizontal con seguimiento exclusivo en tiempo real de los regalos activadores de cada Queen, conteo de impactos instantáneos y animaciones reactivas al recibir donaciones."),
-
-                createBulletItem("Módulo Batalla 1 vs 1 (/batalla-vs): ", "Overlay cara a cara con avatares circulares, activadores 3D, multiplicador Bono 2X de 45 segundos aislado de la base de datos fija y celebración cinematográfica con corona 3D dorada, confeti y desaturación en la perdedora."),
-
-                createBulletItem("Dinámicas de Fútbol y Penaltis Interactivos (/batalla-futbol, /batalla-pk): ", "Marcador interactivo de equipos configurables (Barça vs Real Madrid, PSG con franja Hechter) y dinamización de tiro penal con física 2D y resolución de gol o atajada según donaciones."),
-
-                createBulletItem("Dinámica de Podio & Conociendo Grafito Mate: ", "Overlays adaptados de 480px / 440px en negro grafito mate con coronas vectoriales (1º-3º), fila dorada para el líder y puntuación desacoplada del ranking general."),
-
-                createBulletItem("Optimizaciones Críticas de Rendimiento (Cloud Run & Supabase): ", "Solución integral a caídas por 'Rate Exceeded' mediante WebSockets directos y throttling (2.5s). Deduplicación de combos 10x10 por msgId para evitar duplicación de puntos en ráfagas. Botón '⚡ Asignar todos a bailarina activa' en panel de control."),
+                createBulletItem("Sincronización Automática de Rankings, Seguridad RLS en Supabase y Estabilidad de Dinámicas: ", "Sincronización automática cada 15 segundos y al iniciar sesión de los rankings diario, semanal y mensual desde historial_regalos (con índice compuesto y registro de ajustes manuales), habilitación automática de Row Level Security (RLS) en tablas del esquema public en Supabase, y protección de transiciones entre batallas y podio para desactivar dinámicas individuales en conflicto y blindar la lealtad de activadores."),
 
                 createSectionTitle("3. LIQUIDACIÓN DE HONORARIOS"),
                 createSummaryTable(
@@ -437,18 +427,14 @@ async function buildUrbanDoc() {
                         { text: "Valor", width: 20, align: AlignmentType.RIGHT }
                     ],
                     [
-                        ["01", "Nuevo Overlay HUD Batalla Urban Queens (/batalla y /batalla-clasico)", "Completado", "[ $ Indicar Valor ]"],
-                        ["02", "Nuevo Overlay HUD Clásico de Respaldo (/ranking-clasico)", "Completado", "[ $ Indicar Valor ]"],
-                        ["03", "Nuevo Overlay Goal Meter - Meta de Puntos (/overlay-goal)", "Completado", "[ $ Indicar Valor ]"],
-                        ["04", "Nuevo Overlay Top Likes - Top Tappers (/overlay-top-likes)", "Completado", "[ $ Indicar Valor ]"],
-                        ["05", "Personalización de Títulos y Colores de Rankings (Semanal, Mensual, Diario, Revivir)", "Completado", "[ $ Indicar Valor ]"],
-                        ["06", "Paquete de Diseño Temático Halloween (Ranking Neón, Batalla y Overlays)", "Completado", "[ $ Indicar Valor ]"],
-                        ["07", "Gestor de Regalos Custom (Múltiples Listas, Drag & Drop, Sync OBS)", "Completado", "[ $ Indicar Valor ]"],
-                        ["08", "Dinámica de HUD Activadores (Overlay Horizontal + Tracking en Vivo)", "Completado", "[ $ Indicar Valor ]"],
-                        ["09", "Módulo Batalla 1 vs 1 (/batalla-vs, Bono 2X, Corona 3D y Victoria)", "Completado", "[ $ Indicar Valor ]"],
-                        ["10", "Dinámicas de Fútbol & Penaltis Interactivos (HUDs + Física 2D)", "Completado", "[ $ Indicar Valor ]"],
-                        ["11", "Dinámica de Podio y Conociendo Grafito Mate (HUD + Coronas)", "Completado", "[ $ Indicar Valor ]"],
-                        ["12", "Optimizaciones de Servidor Cloud Run, WebSockets y Deduplicación 10x10", "Completado", "[ $ Indicar Valor ]"],
+                        ["01", "Paquete Completo de Diseño Temático Navideño (Todos los Overlays + Tecla N)", "Completado", "[ $ Indicar Valor ]"],
+                        ["02", "Nueva Dinámica Elegir Equipo / Camiseta por Comentarios y Regalos (/elegir-equipo)", "Completado", "[ $ Indicar Valor ]"],
+                        ["03", "Nueva Dinámica Ruleta + Sistema Multi-Ruleta con Persistencia (/ruleta)", "Completado", "[ $ Indicar Valor ]"],
+                        ["04", "Efecto Confronto Gelado (Hielo Cristal Exclusivo Urban) + Panel en Vivo + Batalla PK", "Completado", "[ $ Indicar Valor ]"],
+                        ["05", "Regalos Activadores en El Clásico y HUD Clásico con Switch de Visibilidad", "Completado", "[ $ Indicar Valor ]"],
+                        ["06", "Mejoras Visuales y de Interfaz en Penalti, Top Likes y Activadores", "Completado", "[ $ Indicar Valor ]"],
+                        ["07", "Migración de Imágenes a Google Cloud Storage (GCS), Compresión WebP y Egress", "Completado", "[ $ Indicar Valor ]"],
+                        ["08", "Sincronización Automática de Rankings, Seguridad RLS Supabase y Estabilidad", "Completado", "[ $ Indicar Valor ]"],
                         ["--", "TOTAL A COBRAR (URBAN QUEENS):", "TOTAL", "[ $ TOTAL ]"]
                     ]
                 ),
@@ -459,7 +445,7 @@ async function buildUrbanDoc() {
     });
 
     const buffer = await Packer.toBuffer(doc);
-    const outputPath = path.join(__dirname, '..', 'Cuenta_de_Cobro_Urban_Queens.docx');
+    const outputPath = path.join(__dirname, '..', 'Cuenta_de_Cobro_Urban_Queens_Dic2026.docx');
     fs.writeFileSync(outputPath, buffer);
     console.log(`✓ Archivo creado: ${outputPath}`);
 }
@@ -468,7 +454,7 @@ async function main() {
     try {
         await buildCosmicDoc();
         await buildUrbanDoc();
-        console.log('🎉 Documentos Word regenerados exitosamente con HUD Clásico, HUD Batalla, Goal Meter y Top Likes desglosados para cada agencia.');
+        console.log('🎉 Documentos Word generados exitosamente para el período 10/11/2026 – 15/12/2026.');
     } catch (e) {
         console.error('Error generando documentos Word:', e);
     }

@@ -2,10 +2,99 @@ const path = require('path');
 const crypto = require('crypto');
 const { DBInstance } = require('../../db');
 
-const sessions = {}; // token -> { user, name }
-const activeSessions = {}; // username -> session
-const sessionInitPromises = {}; // username -> Promise
+const sessions = {}; // token -> { user, name } (respaldo en memoria para compatibilidad)
+const revokedTokens = new Set(); // tokens cerrados explícitamente vía /logout en esta instancia
+const activeSessions = {}; // username (normalizado lowercase) -> session
+const sessionInitPromises = {}; // username (normalizado lowercase) -> Promise
 let _procesarPuntosFn = null;
+
+// Identificador único de esta instancia/contenedor (para coordinación distribuida en Cloud Run)
+const INSTANCE_ID = `${process.env.K_REVISION || 'local'}-${process.pid}-${crypto.randomBytes(6).toString('hex')}`;
+
+const SESSION_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000; // 30 días
+
+function getSessionSigningKey() {
+    const rawSecret =
+        process.env.SESSION_SECRET ||
+        process.env.DATABASE_URL ||
+        process.env.SIGN_API_KEY ||
+        'tikdance-local-dev-secret-v1';
+    return crypto.createHash('sha256').update(`tikdance-session-v1:${rawSecret}`).digest();
+}
+
+function normalizeUsername(raw) {
+    if (typeof raw !== 'string') return null;
+    const clean = raw.trim().toLowerCase();
+    return clean.length > 0 ? clean : null;
+}
+
+function signSessionToken(payload) {
+    const cleanUser = normalizeUsername(payload && payload.user);
+    if (!cleanUser) return null;
+    const bodyObj = {
+        user: cleanUser,
+        name: (payload && payload.name) || cleanUser,
+        agencySlug: (payload && payload.agencySlug) || 'urbanqueens',
+        role: (payload && payload.role) || undefined,
+        iat: Date.now()
+    };
+    const bodyB64 = Buffer.from(JSON.stringify(bodyObj), 'utf8').toString('base64url');
+    const sig = crypto.createHmac('sha256', getSessionSigningKey()).update(bodyB64).digest('base64url');
+    return `v1.${bodyB64}.${sig}`;
+}
+
+function verifySessionToken(token) {
+    if (!token || typeof token !== 'string') return null;
+    if (revokedTokens.has(token)) return null;
+
+    // 1. Compatibilidad con sesiones en RAM de la misma instancia
+    if (sessions[token]) {
+        const s = sessions[token];
+        const cleanUser = normalizeUsername(s.user);
+        return cleanUser ? { ...s, user: cleanUser } : null;
+    }
+
+    // 2. Token stateless firmado con HMAC-SHA256 (sobrevive reinicios / reemplazos de instancia)
+    if (!token.startsWith('v1.')) return null;
+    const parts = token.split('.');
+    if (parts.length !== 3) return null;
+
+    const [, bodyB64, sigB64] = parts;
+    if (!bodyB64 || !sigB64) return null;
+
+    try {
+        const expectedSig = crypto.createHmac('sha256', getSessionSigningKey()).update(bodyB64).digest();
+        const providedSig = Buffer.from(sigB64, 'base64url');
+        if (providedSig.length !== expectedSig.length || !crypto.timingSafeEqual(providedSig, expectedSig)) {
+            return null;
+        }
+        const parsed = JSON.parse(Buffer.from(bodyB64, 'base64url').toString('utf8'));
+        const cleanUser = normalizeUsername(parsed && parsed.user);
+        if (!cleanUser) return null;
+        if (parsed.iat && (Date.now() - Number(parsed.iat)) > SESSION_MAX_AGE_MS) {
+            return null;
+        }
+        return {
+            user: cleanUser,
+            name: parsed.name || cleanUser,
+            agencySlug: parsed.agencySlug || 'urbanqueens',
+            role: parsed.role
+        };
+    } catch (e) {
+        return null;
+    }
+}
+
+function revokeSessionToken(token) {
+    if (!token || typeof token !== 'string') return;
+    delete sessions[token];
+    revokedTokens.add(token);
+    // Evitar crecimiento indefinido del set en instancias de larga vida
+    if (revokedTokens.size > 5000) {
+        const first = revokedTokens.values().next().value;
+        if (first) revokedTokens.delete(first);
+    }
+}
 
 function setProcesarPuntosFn(fn) {
     _procesarPuntosFn = fn;
@@ -20,20 +109,30 @@ function setProcesarPuntosFn(fn) {
 }
 
 function getUserId(req) {
-    if (req.query && req.query.user) return req.query.user;
-    if (req.body && req.body.user) return req.body.user;
-    if (req.session && req.session.user) return req.session.user;
+    if (req.query && req.query.user) {
+        const u = normalizeUsername(req.query.user);
+        if (u) return u;
+    }
+    if (req.body && req.body.user) {
+        const u = normalizeUsername(req.body.user);
+        if (u) return u;
+    }
+    if (req.session && req.session.user) {
+        const u = normalizeUsername(req.session.user);
+        if (u) return u;
+    }
 
     // Fallback por Referer (si la petición proviene de un iframe o una pestaña con ?user=)
     const referer = req.headers && (req.headers.referer || req.headers.origin);
     if (referer) {
         try {
             const urlObj = new URL(referer);
-            const userFromRef = urlObj.searchParams.get('user');
+            const userFromRef = normalizeUsername(urlObj.searchParams.get('user'));
             if (userFromRef) return userFromRef;
             const pathParts = urlObj.pathname.split('/').filter(Boolean);
-            if (pathParts.length > 0 && activeSessions[pathParts[0]]) {
-                return pathParts[0];
+            const firstPart = pathParts.length > 0 ? normalizeUsername(pathParts[0]) : null;
+            if (firstPart && activeSessions[firstPart]) {
+                return firstPart;
             }
         } catch(e) {}
     }
@@ -49,7 +148,8 @@ function getUserId(req) {
 
 function getSocketUser(socket) {
     if (socket.handshake.query && socket.handshake.query.user) {
-        return socket.handshake.query.user;
+        const u = normalizeUsername(socket.handshake.query.user);
+        if (u) return u;
     }
     
     const cookieHeader = socket.handshake.headers.cookie;
@@ -58,18 +158,20 @@ function getSocketUser(socket) {
         cookieHeader.split(';').forEach(cookie => {
             const parts = cookie.split('=');
             if (parts[0]) {
-                list[parts[0].trim()] = decodeURIComponent(parts[1] || '').trim();
+                list[parts[0].trim()] = decodeURIComponent(parts.slice(1).join('=') || '').trim();
             }
         });
         const sessionToken = list['session_token'];
-        if (sessionToken && sessions[sessionToken]) {
-            return sessions[sessionToken].user;
+        const verified = verifySessionToken(sessionToken);
+        if (verified && verified.user) {
+            return verified.user;
         }
     }
     return null;
 }
 
 async function getUserSessionAsync(username, io, procesarPuntosFn) {
+    username = normalizeUsername(username);
     if (!username) return null;
     const fnBatch = procesarPuntosFn || _procesarPuntosFn;
 
@@ -232,6 +334,7 @@ async function getUserSessionAsync(username, io, procesarPuntosFn) {
 }
 
 function getUserSession(username, io, procesarPuntosFn) {
+    username = normalizeUsername(username);
     if (!username) return null;
     const fnBatch = procesarPuntosFn || _procesarPuntosFn;
     if (!activeSessions[username]) {
@@ -437,6 +540,10 @@ function cleanupUserSession(session, io = null, username = null) {
         clearInterval(session.batchInterval);
         session.batchInterval = null;
     }
+    if (session.tiktokOwnerInterval) {
+        clearInterval(session.tiktokOwnerInterval);
+        session.tiktokOwnerInterval = null;
+    }
 
     // 2. Resetear estados de la sesión
     session.estadoBatalla = 'inactiva';
@@ -477,8 +584,13 @@ function cleanupUserSession(session, io = null, username = null) {
 }
 
 module.exports = {
+    INSTANCE_ID,
     sessions,
     activeSessions,
+    normalizeUsername,
+    signSessionToken,
+    verifySessionToken,
+    revokeSessionToken,
     setProcesarPuntosFn,
     getUserId,
     getSocketUser,
