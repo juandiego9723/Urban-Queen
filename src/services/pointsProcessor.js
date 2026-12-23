@@ -1,4 +1,5 @@
 const clasicoGoleadoresService = require('./clasicoGoleadoresService');
+const controlMensualService = require('./controlMensualService');
 
 function createPointsProcessor(io, activeSessions, resolverNombreFn, timerHandlers, conociendoHandlers, revivirHandlers, penaltiHandlers, ruletaHandlers, elegirEquipoHandlers) {
 
@@ -590,6 +591,9 @@ function createPointsProcessor(io, activeSessions, resolverNombreFn, timerHandle
                 } else {
                     const giftImgFinal = resolverImagenRegalo(giftImgSrc, giftName, '');
                     session.queueUpdate.push({ nombre: null, puntos: coins, saltaTurno: queenSalto, viewer, avatar, giftName, giftImg: giftImgFinal, repeat: deltaRepeat });
+                    if (session.db && coins > 0) {
+                        controlMensualService.registrarRegaloSinAsignar(session.db, coins).catch(() => {});
+                    }
                     
                     const giftId = `gift-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
                     const giftInstance = {

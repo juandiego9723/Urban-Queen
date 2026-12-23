@@ -1393,8 +1393,8 @@
                         </div>
                     </div>
 
-                    <!-- Sub-pestañas de Analíticas -->
-                    <div style="display: flex; gap: 10px; margin-bottom: 16px;">
+                    <!-- Sub-pestañas de Analíticas (Profundas solo para Admin) -->
+                    <div id="analytics-subtabs-bar" style="display: none; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
                         <button id="btn-subtab-agencia" class="btn btn-primary"
                             onclick="cambiarSubTabAnalytics('agencia')"
                             style="padding: 10px 20px; font-weight: 700; border-radius: 8px;">🏢 Vista de
@@ -1402,13 +1402,49 @@
                         <button id="btn-subtab-bailarinas" class="btn" onclick="cambiarSubTabAnalytics('bailarinas')"
                             style="padding: 10px 20px; font-weight: 700; border-radius: 8px; background: var(--surface2); color: var(--muted); border: 1px solid var(--border);">💃
                             Perfil de Bailarina</button>
+                        <button id="btn-subtab-control-mensual" class="btn" onclick="cambiarSubTabAnalytics('control-mensual')"
+                            style="padding: 10px 20px; font-weight: 700; border-radius: 8px; background: var(--surface2); color: var(--muted); border: 1px solid var(--border);">📊
+                            Control Mensual y Bonos</button>
                     </div>
 
                     <!-- SECCIÓN: VISTA DE AGENCIA -->
                     <div id="analytics-section-agencia" class="col" style="gap: 16px; width: 100%;">
-                        <!-- Barra de Filtro de Agencia por Calendario -->
-                        <div class="card"
-                            style="padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; width: 100%;">
+                        <!-- Barra de Filtro Básico (Solo usuarios normales: Diario / Semanal / Acumulado Mensual / Rango) -->
+                        <div id="analytics-filtro-basico" class="card"
+                            style="padding: 12px 18px; display: none; flex-direction: column; gap: 10px; width: 100%;">
+                            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; width: 100%;">
+                                <span style="font-size: 13px; font-weight: 700; color: #fff;">📊 Período de Vista:</span>
+                                <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                                    <button id="btn-basico-diario" class="btn" onclick="cambiarPeriodoBasicoAnalytics('diario')"
+                                        style="padding: 8px 14px; font-size: 12.5px; font-weight: 700; border-radius: 8px; background: var(--surface2); color: var(--muted); border: 1px solid var(--border);">📅 Diario (Hoy)</button>
+                                    <button id="btn-basico-semanal" class="btn" onclick="cambiarPeriodoBasicoAnalytics('semanal')"
+                                        style="padding: 8px 14px; font-size: 12.5px; font-weight: 700; border-radius: 8px; background: var(--surface2); color: var(--muted); border: 1px solid var(--border);">📆 Semanal (Lun–Dom)</button>
+                                    <button id="btn-basico-mensual" class="btn btn-primary" onclick="cambiarPeriodoBasicoAnalytics('mensual')"
+                                        style="padding: 8px 14px; font-size: 12.5px; font-weight: 700; border-radius: 8px;">🗓️ Acumulado Mensual</button>
+                                    <button id="btn-basico-rango" class="btn" onclick="cambiarPeriodoBasicoAnalytics('rango')"
+                                        style="padding: 8px 14px; font-size: 12.5px; font-weight: 700; border-radius: 8px; background: var(--surface2); color: var(--muted); border: 1px solid var(--border);">🔍 Rango de Fechas</button>
+                                </div>
+                            </div>
+                            <div id="basico-rango-inputs" style="display: none; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 8px; border-top: 1px solid var(--border);">
+                                <div style="display: flex; align-items: center; gap: 6px;">
+                                    <label for="input-basico-fecha-inicio" style="font-size: 11px; color: var(--muted); font-weight: 600;">Desde:</label>
+                                    <input type="date" id="input-basico-fecha-inicio" class="input"
+                                        style="height: 34px; width: 145px; font-size: 12px; padding: 4px 8px; border-radius: 8px; background: var(--surface3); color: #fff; border: 1px solid var(--border);" />
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 6px;">
+                                    <label for="input-basico-fecha-fin" style="font-size: 11px; color: var(--muted); font-weight: 600;">Hasta:</label>
+                                    <input type="date" id="input-basico-fecha-fin" class="input"
+                                        style="height: 34px; width: 145px; font-size: 12px; padding: 4px 8px; border-radius: 8px; background: var(--surface3); color: #fff; border: 1px solid var(--border);" />
+                                </div>
+                                <button class="btn btn-primary" onclick="aplicarRangoBasicoAnalytics()"
+                                    style="padding: 6px 14px; font-size: 12px; height: 34px; border-radius: 8px; font-weight: 700;">🔍 Aplicar Rango</button>
+                                <span id="badge-basico-rango-total" style="display: none; font-size: 12px; font-weight: 700; color: #6ee7b7; background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.3); padding: 4px 10px; border-radius: 999px;"></span>
+                            </div>
+                        </div>
+
+                        <!-- Barra de Filtro de Agencia por Calendario (Solo Admin) -->
+                        <div id="analytics-filtro-calendario" class="card analytics-admin-only"
+                            style="padding: 14px 20px; display: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; width: 100%;">
                             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                                 <span style="font-size: 13px; font-weight: 700; color: #fff;">📅 Período de
                                     Agencia:</span>
@@ -1418,7 +1454,7 @@
                                     <option value="historico">Histórico Completo</option>
                                     <option value="diario">Hoy</option>
                                     <option value="ayer">Ayer</option>
-                                    <option value="semanal">Últimos 7 Días</option>
+                                    <option value="semanal">Esta Semana (Lun–Dom)</option>
                                     <option value="mensual">Este Mes</option>
                                     <option value="dia">Día Específico 📆</option>
                                     <option value="rango">Rango de Fechas 📅</option>
@@ -1556,9 +1592,9 @@
                             </div>
                         </div>
 
-                        <!-- Fila Nueva: Horas Pico y Equipos -->
-                        <div
-                            style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; width: 100%; align-items: start;">
+                        <!-- Fila Nueva: Horas Pico y Equipos (Solo Admin) -->
+                        <div id="analytics-fila-profunda" class="analytics-admin-only"
+                            style="display: none; grid-template-columns: 1.2fr 1fr; gap: 20px; width: 100%; align-items: start;">
                             <!-- Horas Pico -->
                             <div class="card">
                                 <div class="card-title">🕒 <span class="card-title-accent">Horas Pico de Mayor
@@ -1585,8 +1621,8 @@
                             </div>
                         </div>
 
-                        <!-- Historial de Regalos Recientes -->
-                        <div class="card" style="width: 100%;">
+                        <!-- Historial de Regalos Recientes (Solo Admin) -->
+                        <div id="analytics-card-historial" class="card analytics-admin-only" style="width: 100%; display: none;">
                             <div class="card-title">📋 <span class="card-title-accent">Registro de Transacciones
                                     Recientes (Historial)</span></div>
                             <div style="max-height: 250px; overflow-y: auto; padding-right: 6px;">
@@ -1647,7 +1683,7 @@
                                         <option value="historico">Histórico Completo</option>
                                         <option value="diario">Hoy</option>
                                         <option value="ayer">Ayer</option>
-                                        <option value="semanal">Últimos 7 Días</option>
+                                        <option value="semanal">Esta Semana (Lun–Dom)</option>
                                         <option value="mensual">Este Mes</option>
                                         <option value="dia">Día Específico 📆</option>
                                         <option value="rango">Rango de Fechas 📅</option>
@@ -1772,6 +1808,9 @@
                             Selecciona una bailarina del selector superior para cargar su ficha analítica individual.
                         </div>
                     </div>
+
+                    <!-- SECCIÓN: CONTROL MENSUAL Y BONOS (SOLO ADMIN) -->
+                    <div id="analytics-section-control-mensual" class="col" style="gap: 16px; width: 100%; display: none;"></div>
                 </div>
 
                 <!-- ══ CLÁSICO ══ -->
@@ -3686,12 +3725,87 @@
                 actualizarLabelStreamerAnalytics();
             }
 
+            let periodoBasicoAnalytics = 'mensual';
+            let basicoFechaInicio = '';
+            let basicoFechaFin = '';
+
+            function actualizarBotonesPeriodoBasico() {
+                ['diario', 'semanal', 'mensual', 'rango'].forEach(p => {
+                    const btn = document.getElementById(`btn-basico-${p}`);
+                    if (!btn) return;
+                    const active = p === periodoBasicoAnalytics;
+                    btn.className = active ? 'btn btn-primary' : 'btn';
+                    btn.style.background = active ? '' : 'var(--surface2)';
+                    btn.style.border = active ? '' : '1px solid var(--border)';
+                    btn.style.color = active ? '' : 'var(--muted)';
+                });
+                const rangoBox = document.getElementById('basico-rango-inputs');
+                if (rangoBox) rangoBox.style.display = periodoBasicoAnalytics === 'rango' ? 'flex' : 'none';
+            }
+
+            function cambiarPeriodoBasicoAnalytics(periodo) {
+                if (!['diario', 'semanal', 'mensual', 'rango'].includes(periodo)) return;
+                periodoBasicoAnalytics = periodo;
+                actualizarBotonesPeriodoBasico();
+                if (periodo === 'rango') {
+                    const inpIni = document.getElementById('input-basico-fecha-inicio');
+                    const inpFin = document.getElementById('input-basico-fecha-fin');
+                    const d = new Date();
+                    const hoy = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                    if (inpIni && !inpIni.value) inpIni.value = basicoFechaInicio || hoy;
+                    if (inpFin && !inpFin.value) inpFin.value = basicoFechaFin || hoy;
+                    return;
+                }
+                basicoFechaInicio = '';
+                basicoFechaFin = '';
+                const badge = document.getElementById('badge-basico-rango-total');
+                if (badge) badge.style.display = 'none';
+                cargarAnaliticas();
+            }
+
+            function aplicarRangoBasicoAnalytics() {
+                const ini = document.getElementById('input-basico-fecha-inicio')?.value || '';
+                const fin = document.getElementById('input-basico-fecha-fin')?.value || '';
+                if (!ini || !fin) return alert('Por favor selecciona fecha de inicio y fecha de fin');
+                if (ini > fin) return alert('La fecha de inicio no puede ser posterior a la fecha de fin');
+                basicoFechaInicio = ini;
+                basicoFechaFin = fin;
+                periodoBasicoAnalytics = 'rango';
+                actualizarBotonesPeriodoBasico();
+                cargarAnaliticas();
+            }
+
+            function aplicarPermisosAnaliticas() {
+                const isUserAdmin = !!(currentUserIsAdmin || currentUsername === 'admin' || currentUsername === 'master');
+                const subtabsBar = document.getElementById('analytics-subtabs-bar');
+                const filtroBasico = document.getElementById('analytics-filtro-basico');
+                const filtroCal = document.getElementById('analytics-filtro-calendario');
+                const filaProf = document.getElementById('analytics-fila-profunda');
+                const cardHist = document.getElementById('analytics-card-historial');
+
+                if (subtabsBar) subtabsBar.style.display = isUserAdmin ? 'flex' : 'none';
+                if (filtroBasico) filtroBasico.style.display = isUserAdmin ? 'none' : 'flex';
+                if (filtroCal) filtroCal.style.display = isUserAdmin ? 'flex' : 'none';
+                if (filaProf) filaProf.style.display = isUserAdmin ? 'grid' : 'none';
+                if (cardHist) cardHist.style.display = isUserAdmin ? 'block' : 'none';
+
+                if (!isUserAdmin) {
+                    actualizarBotonesPeriodoBasico();
+                }
+                if (!isUserAdmin && subTabAnalyticsActual !== 'agencia') {
+                    cambiarSubTabAnalytics('agencia');
+                }
+            }
+
             function cambiarStreamerAnalytics(streamer) {
                 if (!streamer) return;
                 analyticsStreamerActual = streamer;
                 actualizarLabelStreamerAnalytics();
                 cargarOpcionesBailarinas();
                 cargarAnaliticas();
+                if (subTabAnalyticsActual === 'control-mensual' && window.ControlMensualUI) {
+                    window.ControlMensualUI.cargar(analyticsStreamerActual);
+                }
             }
 
             function actualizarLabelStreamerAnalytics() {
@@ -3871,58 +3985,88 @@
 
             async function cargarAnaliticas() {
                 try {
+                    aplicarPermisosAnaliticas();
                     actualizarLabelStreamerAnalytics();
-                    await cargarMesesHistorial();
-                    await cargarOpcionesBailarinas();
+                    const isUserAdmin = !!(currentUserIsAdmin || currentUsername === 'admin' || currentUsername === 'master');
+                    if (isUserAdmin) {
+                        await cargarMesesHistorial();
+                        await cargarOpcionesBailarinas();
+                    }
 
-                    let dateQueryParams = `periodo=${encodeURIComponent(agencyPeriodoActualUrban)}&user=${encodeURIComponent(analyticsStreamerActual)}`;
-                    if (agencyFechaInicioUrban) dateQueryParams += `&fechaInicio=${encodeURIComponent(agencyFechaInicioUrban)}`;
-                    if (agencyFechaFinUrban) dateQueryParams += `&fechaFin=${encodeURIComponent(agencyFechaFinUrban)}`;
+                    const periodoEfectivo = isUserAdmin ? agencyPeriodoActualUrban : periodoBasicoAnalytics;
+                    let dateQueryParams = `periodo=${encodeURIComponent(periodoEfectivo)}&user=${encodeURIComponent(analyticsStreamerActual)}`;
+                    if (isUserAdmin && agencyFechaInicioUrban) dateQueryParams += `&fechaInicio=${encodeURIComponent(agencyFechaInicioUrban)}`;
+                    if (isUserAdmin && agencyFechaFinUrban) dateQueryParams += `&fechaFin=${encodeURIComponent(agencyFechaFinUrban)}`;
+                    if (!isUserAdmin && periodoBasicoAnalytics === 'rango' && basicoFechaInicio && basicoFechaFin) {
+                        dateQueryParams += `&fechaInicio=${encodeURIComponent(basicoFechaInicio)}&fechaFin=${encodeURIComponent(basicoFechaFin)}`;
+                    }
 
                     const [resumen, historial, topGifters, graficaDiaria, graficaMensual, horasPico, futbolConfig] = await Promise.all([
                         fetch(`/api/analytics/resumen?${dateQueryParams}`).then(r => r.json()),
-                        fetch(`/api/analytics/historial?${dateQueryParams}`).then(r => r.json()),
+                        isUserAdmin ? fetch(`/api/analytics/historial?${dateQueryParams}`).then(r => r.json()) : Promise.resolve([]),
                         fetch(`/api/analytics/top-gifters?${dateQueryParams}`).then(r => r.json()),
                         fetch(`/api/analytics/grafica?${dateQueryParams}`).then(r => r.json()),
                         fetch(`/api/analytics/grafica-mensual?${dateQueryParams}`).then(r => r.json()),
-                        fetch(`/api/analytics/horas-pico?${dateQueryParams}`).then(r => r.json()),
-                        fetch(`/api/futbol/config?user=${encodeURIComponent(analyticsStreamerActual)}`).then(r => r.json()).catch(() => ({}))
+                        isUserAdmin ? fetch(`/api/analytics/horas-pico?${dateQueryParams}`).then(r => r.json()) : Promise.resolve([]),
+                        isUserAdmin ? fetch(`/api/futbol/config?user=${encodeURIComponent(analyticsStreamerActual)}`).then(r => r.json()).catch(() => ({})) : Promise.resolve({})
                     ]);
 
                     cacheGraficaDiaria = graficaDiaria || [];
                     cacheGraficaMensual = graficaMensual || [];
 
-                    // KPIs Globales Dinámicos según el Filtro
+                    // KPIs Globales Dinámicos según el Filtro (Admin) o Diario/Semanal/Mensual (Básico)
                     const lblHoy = document.getElementById('label-kpi-hoy');
+                    const lblMes = document.getElementById('label-kpi-mes');
+                    const lblHistorico = document.getElementById('label-kpi-historico');
                     const elHoy = document.getElementById('kpi-hoy');
                     const elMes = document.getElementById('kpi-mes');
                     const elHistorico = document.getElementById('kpi-historico');
 
-                    if (agencyPeriodoActualUrban === 'semanal') {
-                        if (lblHoy) lblHoy.textContent = 'Diamantes Últimos 7 Días';
-                        if (elHoy) elHoy.textContent = (Number(resumen.totalFiltrado ?? resumen.totalHistorico)).toLocaleString() + ' 💎';
-                    } else if (agencyPeriodoActualUrban === 'ayer') {
-                        if (lblHoy) lblHoy.textContent = 'Diamantes Recibidos Ayer';
-                        if (elHoy) elHoy.textContent = (Number(resumen.totalFiltrado ?? 0)).toLocaleString() + ' 💎';
-                    } else if (agencyPeriodoActualUrban === 'diario') {
-                        if (lblHoy) lblHoy.textContent = 'Diamantes Recibidos Hoy';
+                    if (!isUserAdmin) {
+                        if (lblHoy) lblHoy.textContent = 'Diario (Hoy)';
                         if (elHoy) elHoy.textContent = (Number(resumen.totalHoy || 0)).toLocaleString() + ' 💎';
-                    } else if (agencyPeriodoActualUrban === 'mensual') {
-                        if (lblHoy) lblHoy.textContent = 'Diamantes de este Mes';
-                        if (elHoy) elHoy.textContent = (Number(resumen.totalMes || 0)).toLocaleString() + ' 💎';
-                    } else if (agencyPeriodoActualUrban === 'rango') {
-                        if (lblHoy) lblHoy.textContent = `Diamantes en Rango (${agencyFechaInicioUrban} - ${agencyFechaFinUrban})`;
-                        if (elHoy) elHoy.textContent = (Number(resumen.totalFiltrado ?? 0)).toLocaleString() + ' 💎';
-                    } else if (agencyFechaInicioUrban && agencyFechaInicioUrban === agencyFechaFinUrban) {
-                        if (lblHoy) lblHoy.textContent = `Diamantes del Día (${agencyFechaInicioUrban})`;
-                        if (elHoy) elHoy.textContent = (Number(resumen.totalFiltrado ?? 0)).toLocaleString() + ' 💎';
+                        if (lblMes) lblMes.textContent = 'Semanal (Lun–Dom)';
+                        if (elMes) elMes.textContent = (Number(resumen.totalSemana || 0)).toLocaleString() + ' 💎';
+                        if (lblHistorico) lblHistorico.textContent = 'Acumulado Mensual';
+                        if (elHistorico) elHistorico.textContent = (Number(resumen.totalMes || 0)).toLocaleString() + ' 💎';
+                        const badgeRango = document.getElementById('badge-basico-rango-total');
+                        if (badgeRango) {
+                            if (periodoBasicoAnalytics === 'rango' && basicoFechaInicio && basicoFechaFin) {
+                                badgeRango.textContent = `Total (${basicoFechaInicio} → ${basicoFechaFin}): ${(Number(resumen.totalFiltrado || 0)).toLocaleString()} 💎`;
+                                badgeRango.style.display = 'inline-flex';
+                            } else {
+                                badgeRango.style.display = 'none';
+                            }
+                        }
                     } else {
-                        if (lblHoy) lblHoy.textContent = 'Diamantes Recibidos Hoy';
-                        if (elHoy) elHoy.textContent = (Number(resumen.totalHoy || 0)).toLocaleString() + ' 💎';
-                    }
+                        if (lblMes) lblMes.textContent = 'Diamantes de este Mes';
+                        if (lblHistorico) lblHistorico.textContent = 'Acumulado Histórico';
+                        if (agencyPeriodoActualUrban === 'semanal') {
+                            if (lblHoy) lblHoy.textContent = 'Diamantes Esta Semana (Lun–Dom)';
+                            if (elHoy) elHoy.textContent = (Number(resumen.totalFiltrado ?? resumen.totalHistorico)).toLocaleString() + ' 💎';
+                        } else if (agencyPeriodoActualUrban === 'ayer') {
+                            if (lblHoy) lblHoy.textContent = 'Diamantes Recibidos Ayer';
+                            if (elHoy) elHoy.textContent = (Number(resumen.totalFiltrado ?? 0)).toLocaleString() + ' 💎';
+                        } else if (agencyPeriodoActualUrban === 'diario') {
+                            if (lblHoy) lblHoy.textContent = 'Diamantes Recibidos Hoy';
+                            if (elHoy) elHoy.textContent = (Number(resumen.totalHoy || 0)).toLocaleString() + ' 💎';
+                        } else if (agencyPeriodoActualUrban === 'mensual') {
+                            if (lblHoy) lblHoy.textContent = 'Diamantes de este Mes';
+                            if (elHoy) elHoy.textContent = (Number(resumen.totalMes || 0)).toLocaleString() + ' 💎';
+                        } else if (agencyPeriodoActualUrban === 'rango') {
+                            if (lblHoy) lblHoy.textContent = `Diamantes en Rango (${agencyFechaInicioUrban} - ${agencyFechaFinUrban})`;
+                            if (elHoy) elHoy.textContent = (Number(resumen.totalFiltrado ?? 0)).toLocaleString() + ' 💎';
+                        } else if (agencyFechaInicioUrban && agencyFechaInicioUrban === agencyFechaFinUrban) {
+                            if (lblHoy) lblHoy.textContent = `Diamantes del Día (${agencyFechaInicioUrban})`;
+                            if (elHoy) elHoy.textContent = (Number(resumen.totalFiltrado ?? 0)).toLocaleString() + ' 💎';
+                        } else {
+                            if (lblHoy) lblHoy.textContent = 'Diamantes Recibidos Hoy';
+                            if (elHoy) elHoy.textContent = (Number(resumen.totalHoy || 0)).toLocaleString() + ' 💎';
+                        }
 
-                    if (elMes) elMes.textContent = (Number(resumen.totalMes || 0)).toLocaleString() + ' 💎';
-                    if (elHistorico) elHistorico.textContent = (Number(resumen.totalHistorico || 0)).toLocaleString() + ' 💎';
+                        if (elMes) elMes.textContent = (Number(resumen.totalMes || 0)).toLocaleString() + ' 💎';
+                        if (elHistorico) elHistorico.textContent = (Number(resumen.totalHistorico || 0)).toLocaleString() + ' 💎';
+                    }
 
                     // Tabla Queens (Rendimiento por Queen filtrado)
                     const tableQueensBody = document.getElementById('table-queens-body');
@@ -4664,38 +4808,33 @@
             }
 
             function cambiarSubTabAnalytics(tab) {
+                const isUserAdmin = !!(currentUserIsAdmin || currentUsername === 'admin' || currentUsername === 'master');
+                if (!isUserAdmin && tab !== 'agencia') {
+                    tab = 'agencia';
+                }
                 subTabAnalyticsActual = tab;
-                const btnAgencia = document.getElementById('btn-subtab-agencia');
-                const btnBailarinas = document.getElementById('btn-subtab-bailarinas');
-                const secAgencia = document.getElementById('analytics-section-agencia');
-                const secBailarinas = document.getElementById('analytics-section-bailarinas');
 
-                if (tab === 'agencia') {
-                    btnAgencia.className = 'btn btn-primary';
-                    btnAgencia.style.background = '';
-                    btnAgencia.style.border = '';
-                    btnAgencia.style.color = '';
+                const tabsMap = [
+                    { key: 'agencia', btn: document.getElementById('btn-subtab-agencia'), sec: document.getElementById('analytics-section-agencia') },
+                    { key: 'bailarinas', btn: document.getElementById('btn-subtab-bailarinas'), sec: document.getElementById('analytics-section-bailarinas') },
+                    { key: 'control-mensual', btn: document.getElementById('btn-subtab-control-mensual'), sec: document.getElementById('analytics-section-control-mensual') }
+                ];
 
-                    btnBailarinas.className = 'btn';
-                    btnBailarinas.style.background = 'var(--surface2)';
-                    btnBailarinas.style.border = '1px solid var(--border)';
-                    btnBailarinas.style.color = 'var(--muted)';
+                tabsMap.forEach(({ key, btn, sec }) => {
+                    const active = key === tab;
+                    if (btn) {
+                        btn.className = active ? 'btn btn-primary' : 'btn';
+                        btn.style.background = active ? '' : 'var(--surface2)';
+                        btn.style.border = active ? '' : '1px solid var(--border)';
+                        btn.style.color = active ? '' : 'var(--muted)';
+                    }
+                    if (sec) {
+                        sec.style.display = active ? 'flex' : 'none';
+                    }
+                });
 
-                    secAgencia.style.display = 'flex';
-                    secBailarinas.style.display = 'none';
-                } else {
-                    btnBailarinas.className = 'btn btn-primary';
-                    btnBailarinas.style.background = '';
-                    btnBailarinas.style.border = '';
-                    btnBailarinas.style.color = '';
-
-                    btnAgencia.className = 'btn';
-                    btnAgencia.style.background = 'var(--surface2)';
-                    btnAgencia.style.border = '1px solid var(--border)';
-                    btnAgencia.style.color = 'var(--muted)';
-
-                    secAgencia.style.display = 'none';
-                    secBailarinas.style.display = 'flex';
+                if (tab === 'control-mensual' && window.ControlMensualUI) {
+                    window.ControlMensualUI.cargar(analyticsStreamerActual);
                 }
             }
 
@@ -6226,6 +6365,7 @@
                             analyticsStreamerActual = currentUsername;
                             actualizarLabelStreamerAnalytics();
                         }
+                        aplicarPermisosAnaliticas();
                     } else if (res.status === 401) {
                         window.location.href = '/login';
                     }
@@ -8524,6 +8664,7 @@
             }
         </script>
         <script src="/js/elegir-equipo-control.js"></script>
+        <script src="/js/control-mensual.js"></script>
 
 </body>
 

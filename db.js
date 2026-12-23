@@ -986,7 +986,7 @@ class DBInstance {
     // CONSULTAS DE ANALÍTICAS
     async getResumenAnalytics(periodo = 'historico', fechaInicio = null, fechaFin = null) {
         const uId = await this.ensureUserId();
-        if (!uId) return { totalHistorico: 0, totalHoy: 0, totalMes: 0, totalFiltrado: 0, porQueen: [] };
+        if (!uId) return { totalHistorico: 0, totalHoy: 0, totalSemana: 0, totalMes: 0, totalFiltrado: 0, porQueen: [] };
         const tz = this.getTimezone();
         const tzCol = `(timestamp AT TIME ZONE '${tz}')`;
         const hoyLocal = `(CURRENT_TIMESTAMP AT TIME ZONE '${tz}')::date`;
@@ -994,6 +994,7 @@ class DBInstance {
         try {
             const hist = await query("SELECT COALESCE(SUM(diamonds), 0) as total FROM historial_regalos WHERE user_id = $1", [uId]);
             const hoy = await query(`SELECT COALESCE(SUM(diamonds), 0) as total FROM historial_regalos WHERE user_id = $1 AND ${tzCol}::date = ${hoyLocal}`, [uId]);
+            const semana = await query(`SELECT COALESCE(SUM(diamonds), 0) as total FROM historial_regalos WHERE user_id = $1 AND DATE_TRUNC('week', ${tzCol}) = DATE_TRUNC('week', CURRENT_TIMESTAMP AT TIME ZONE '${tz}')`, [uId]);
             const mes = await query(`SELECT COALESCE(SUM(diamonds), 0) as total FROM historial_regalos WHERE user_id = $1 AND DATE_TRUNC('month', ${tzCol}) = DATE_TRUNC('month', CURRENT_TIMESTAMP AT TIME ZONE '${tz}')`, [uId]);
             const filtrado = await query(`SELECT COALESCE(SUM(diamonds), 0) as total FROM historial_regalos WHERE user_id = $1 AND ${filter}`, [uId]);
 
@@ -1009,6 +1010,7 @@ class DBInstance {
             return {
                 totalHistorico: parseInt(hist.rows[0].total, 10) || 0,
                 totalHoy: parseInt(hoy.rows[0].total, 10) || 0,
+                totalSemana: parseInt(semana.rows[0].total, 10) || 0,
                 totalMes: parseInt(mes.rows[0].total, 10) || 0,
                 totalFiltrado: parseInt(filtrado.rows[0].total, 10) || 0,
                 porQueen: (pq.rows || []).map(r => ({
@@ -1019,7 +1021,7 @@ class DBInstance {
             };
         } catch (e) {
             console.error('Error en getResumenAnalytics:', e.message);
-            return { totalHistorico: 0, totalHoy: 0, totalMes: 0, totalFiltrado: 0, porQueen: [] };
+            return { totalHistorico: 0, totalHoy: 0, totalSemana: 0, totalMes: 0, totalFiltrado: 0, porQueen: [] };
         }
     }
 
@@ -1158,7 +1160,7 @@ class DBInstance {
         if (p.startsWith('mes:')) p = p.slice(4).trim();
         if (p === 'diario')  return `${tzCol}::date = ${hoyLocal}`;
         if (p === 'ayer')    return `${tzCol}::date = (${hoyLocal} - INTERVAL '1 day')::date`;
-        if (p === 'semanal') return `${tzCol} >= (CURRENT_TIMESTAMP AT TIME ZONE '${tz}') - INTERVAL '7 days'`;
+        if (p === 'semanal') return `DATE_TRUNC('week', ${tzCol}) = DATE_TRUNC('week', CURRENT_TIMESTAMP AT TIME ZONE '${tz}')`;
         if (p === 'mensual') return `DATE_TRUNC('month', ${tzCol}) = DATE_TRUNC('month', CURRENT_TIMESTAMP AT TIME ZONE '${tz}')`;
         if (/^\d{4}-\d{2}-\d{2}$/.test(p)) return `${tzCol}::date = '${p}'`;
         if (/^\d{4}-\d{2}$/.test(p)) return `TO_CHAR(${tzCol}, 'YYYY-MM') = '${p}'`;

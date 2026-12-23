@@ -117,12 +117,65 @@ CREATE TABLE IF NOT EXISTS clasico_goleadores (
     UNIQUE (user_id, mes_key, equipo, viewer_name)
 );
 
+-- 12. Conciliación Diaria Manual vs. TikTok App (Control Mensual - Solo Admin)
+CREATE TABLE IF NOT EXISTS conciliacion_diaria (
+    id SERIAL PRIMARY KEY,
+    user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    fecha DATE NOT NULL,
+    diamantes_app INT,
+    diamantes_app_expr VARCHAR(120) NOT NULL DEFAULT '',
+    dinero_usd NUMERIC(12, 2),
+    dinero_usd_expr VARCHAR(120) NOT NULL DEFAULT '',
+    nota TEXT NOT NULL DEFAULT '',
+    updated_by VARCHAR(50) NOT NULL DEFAULT '',
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_conciliacion_diaria UNIQUE (user_id, fecha)
+);
+
+-- 13. Ajustes Manuales Auditados por Bailarina y Día (Control Mensual - Solo Admin)
+CREATE TABLE IF NOT EXISTS conciliacion_ajustes_queen (
+    id SERIAL PRIMARY KEY,
+    user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    fecha DATE NOT NULL,
+    queen_id INT NOT NULL REFERENCES queens(id) ON DELETE CASCADE,
+    ajuste_diamantes INT NOT NULL DEFAULT 0,
+    motivo TEXT NOT NULL DEFAULT '',
+    updated_by VARCHAR(50) NOT NULL DEFAULT '',
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_conciliacion_ajuste_queen UNIQUE (user_id, fecha, queen_id)
+);
+
+-- 14. Configuración de Metas, Bonificaciones, Productores y TRM por Mes
+CREATE TABLE IF NOT EXISTS conciliacion_config_mensual (
+    id SERIAL PRIMARY KEY,
+    user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    mes_key VARCHAR(7) NOT NULL,
+    config_json JSONB NOT NULL DEFAULT '{}'::jsonb,
+    updated_by VARCHAR(50) NOT NULL DEFAULT '',
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_conciliacion_config_mes UNIQUE (user_id, mes_key)
+);
+
+-- 15. Conteo Diario de Regalos Recibidos Sin Bailarina Asignada (Diagnóstico de Diferencias)
+CREATE TABLE IF NOT EXISTS conciliacion_sin_asignar_diario (
+    id SERIAL PRIMARY KEY,
+    user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    fecha DATE NOT NULL,
+    diamantes INT NOT NULL DEFAULT 0,
+    cantidad_regalos INT NOT NULL DEFAULT 0,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_conciliacion_sin_asignar UNIQUE (user_id, fecha)
+);
+
 -- Índices de Optimización para Consultas Frecuentes
 CREATE INDEX IF NOT EXISTS idx_queens_user ON queens(user_id);
 CREATE INDEX IF NOT EXISTS idx_historial_user_queen ON historial_regalos(user_id, queen_id);
 CREATE INDEX IF NOT EXISTS idx_historial_timestamp ON historial_regalos(timestamp);
 CREATE INDEX IF NOT EXISTS idx_historial_user_ts ON historial_regalos(user_id, timestamp);
 CREATE INDEX IF NOT EXISTS idx_clasico_goleadores_lookup ON clasico_goleadores(user_id, mes_key, equipo, puntos DESC, goles DESC);
+CREATE INDEX IF NOT EXISTS idx_conciliacion_diaria_lookup ON conciliacion_diaria(user_id, fecha);
+CREATE INDEX IF NOT EXISTS idx_conciliacion_ajustes_lookup ON conciliacion_ajustes_queen(user_id, fecha);
+CREATE INDEX IF NOT EXISTS idx_conciliacion_sin_asignar_lookup ON conciliacion_sin_asignar_diario(user_id, fecha);
 
 -- Seguridad: Habilitar Row Level Security (RLS) en todas las tablas públicas
 -- El backend Node.js se conecta vía DATABASE_URL (rol postgres) y omite RLS;
