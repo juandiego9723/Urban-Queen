@@ -189,52 +189,122 @@ function createPointsProcessor(io, activeSessions, resolverNombreFn, timerHandle
         // Manejo universal de ráfagas/combos para CUALQUIER regalo de TikTok:
         // En TikTok, cuando un usuario envía regalos en ráfaga o combo, cada evento emite
         // el conteo acumulado actual (repeatCount: 1, luego 2, 3, etc.) y finalmente un paquete
-        // de cierre con repeatEnd: true. Calculamos siempre la diferencia neta (deltaRepeat)
-        // para evitar duplicar puntos en cierres de combo o perder regalos individuales en ráfaga.
+        // de cierre con repeatEnd: true. Sin embargo, TikTok puede entregar paquetes desordenados
+        // (p. ej. repeatEnd: true llegando 1-900ms ANTES que repeatEnd: false con el mismo repeatCount).
+        // Priorizamos el groupId único del combo (si viene en el protobuf) y, como respaldo,
+        // protegemos también contra paquetes tardíos cuando no hay groupId.
         if (!session.giftStreaks) session.giftStreaks = {};
-        const streakKey = `${viewer}_${giftName}_${data.giftId || 'g'}`;
-        const previousStreak = session.giftStreaks[streakKey];
+        const streakEntries = Object.keys(session.giftStreaks);
+        if (streakEntries.length > 500) {
+            for (const k of streakEntries) {
+                if (now - session.giftStreaks[k].lastTime > 60000) {
+                    delete session.giftStreaks[k];
+                }
+            }
+        }
+
+        const rawGroupId = data.groupId || data.group_id;
+        const groupIdStr = rawGroupId !== undefined && rawGroupId !== null ? String(rawGroupId).trim() : '';
+        const hasValidGroupId = !!(groupIdStr && groupIdStr !== '0');
 
         let deltaRepeat = 1;
 
-        if (currentRepeat > 1) {
-            // Ráfaga o combo acumulado (repeatCount >= 2)
-            if (previousStreak && (now - previousStreak.lastTime < 8000)) {
-                if (!previousStreak.ended) {
-                    if (currentRepeat > previousStreak.count) {
-                        deltaRepeat = currentRepeat - previousStreak.count;
-                    } else {
-                        deltaRepeat = 0; // Cierre de combo (repeatEnd: true) o paquete fuera de orden
-                    }
-                } else if (data.repeatEnd && currentRepeat === previousStreak.count) {
-                    deltaRepeat = 0; // Retransmisión duplicada del cierre de combo
+        if (hasValidGroupId) {
+            const gidKey = `gid:${viewer}_${data.giftId || giftName}_${groupIdStr}`;
+            const prevGid = session.giftStreaks[gidKey];
+            const effectiveCount = currentRepeat > 1 ? currentRepeat : (currentGroup > 1 ? currentGroup : 1);
+
+            if (prevGid) {
+                if (effectiveCount > prevGid.count) {
+                    deltaRepeat = effectiveCount - prevGid.count;
+                    prevGid.count = effectiveCount;
+                    prevGid.lastTime = now;
+                    if (data.repeatEnd) prevGid.ended = true;
                 } else {
-                    deltaRepeat = currentRepeat;
+                    // Cierre normal (repeatEnd: true), retransmisión o paquete fuera de orden (p. ej. end:false después de end:true)
+                    if (data.repeatEnd) prevGid.ended = true;
+                    return;
                 }
             } else {
-                deltaRepeat = currentRepeat;
+                deltaRepeat = effectiveCount;
+                session.giftStreaks[gidKey] = {
+                    count: effectiveCount,
+                    lastTime: now,
+                    ended: !!data.repeatEnd,
+                    startedWithEnd: !!data.repeatEnd
+                };
             }
-
-            session.giftStreaks[streakKey] = {
-                count: Math.max(currentRepeat, previousStreak && !previousStreak.ended ? previousStreak.count : 0),
-                lastTime: now,
-                ended: !!data.repeatEnd
-            };
-
-            if (deltaRepeat <= 0) return;
-        } else if (currentGroup > 1) {
-            // Envío en lote explícito (ej. paquete de 5 o 10 regalos enviados de una sola vez)
-            deltaRepeat = currentGroup;
-            session.giftStreaks[streakKey] = { count: currentGroup, lastTime: now, ended: true };
         } else {
-            // Regalo unitario o primer toque de combo (currentRepeat <= 1 y currentGroup <= 1)
-            if (data.repeatEnd && previousStreak && !previousStreak.ended && (now - previousStreak.lastTime < 8000)) {
-                // Evento de cierre (repeatEnd: true) de un combo de 1 solo toque que ya fue sumado al iniciar
-                session.giftStreaks[streakKey] = { count: previousStreak.count, lastTime: now, ended: true };
-                return;
+            const streakKey = `${viewer}_${giftName}_${data.giftId || 'g'}`;
+            const previousStreak = session.giftStreaks[streakKey];
+
+            if (currentRepeat > 1) {
+                // Ráfaga o combo acumulado (repeatCount >= 2)
+                if (previousStreak && (now - previousStreak.lastTime < 8000)) {
+                    if (!previousStreak.ended) {
+                        if (currentRepeat > previousStreak.count) {
+                            deltaRepeat = currentRepeat - previousStreak.count;
+                            session.giftStreaks[streakKey] = {
+                                count: currentRepeat,
+                                lastTime: now,
+                                ended: !!data.repeatEnd,
+                                startedWithEnd: false
+                            };
+                        } else {
+                            // Cierre de combo (repeatEnd: true) o paquete intermedio fuera de orden
+                            session.giftStreaks[streakKey] = {
+                                count: previousStreak.count,
+                                lastTime: now,
+                                ended: previousStreak.ended || !!data.repeatEnd,
+                                startedWithEnd: previousStreak.startedWithEnd
+                            };
+                            return;
+                        }
+                    } else if (data.repeatEnd && currentRepeat === previousStreak.count) {
+                        return; // Retransmisión duplicada del cierre de combo
+                    } else if (!data.repeatEnd && currentRepeat <= previousStreak.count && (now - previousStreak.lastTime < 2000)) {
+                        // Paquete intermedio (repeatEnd: false) que llegó desordenado después del cierre (repeatEnd: true):
+                        // ignorar sin reabrir el estado ended para no afectar un combo nuevo posterior.
+                        return;
+                    } else {
+                        deltaRepeat = currentRepeat;
+                        session.giftStreaks[streakKey] = {
+                            count: currentRepeat,
+                            lastTime: now,
+                            ended: !!data.repeatEnd,
+                            startedWithEnd: !!data.repeatEnd
+                        };
+                    }
+                } else {
+                    deltaRepeat = currentRepeat;
+                    session.giftStreaks[streakKey] = {
+                        count: currentRepeat,
+                        lastTime: now,
+                        ended: !!data.repeatEnd,
+                        startedWithEnd: !!data.repeatEnd
+                    };
+                }
+
+                if (deltaRepeat <= 0) return;
+            } else if (currentGroup > 1) {
+                // Envío en lote explícito (ej. paquete de 5 o 10 regalos enviados de una sola vez)
+                deltaRepeat = currentGroup;
+                session.giftStreaks[streakKey] = { count: currentGroup, lastTime: now, ended: true, startedWithEnd: true };
+            } else {
+                // Regalo unitario o primer toque de combo (currentRepeat <= 1 y currentGroup <= 1)
+                if (data.repeatEnd && previousStreak && !previousStreak.ended && (now - previousStreak.lastTime < 8000)) {
+                    // Evento de cierre (repeatEnd: true) de un combo de 1 solo toque que ya fue sumado al iniciar
+                    session.giftStreaks[streakKey] = { count: previousStreak.count, lastTime: now, ended: true, startedWithEnd: false };
+                    return;
+                }
+                if (!data.repeatEnd && previousStreak && previousStreak.ended && previousStreak.startedWithEnd && previousStreak.count === 1 && (now - previousStreak.lastTime < 1500)) {
+                    // Paquete repeat:1 end:false que llegó desordenado después de su propio repeat:1 end:true
+                    previousStreak.startedWithEnd = false;
+                    return;
+                }
+                deltaRepeat = 1;
+                session.giftStreaks[streakKey] = { count: 1, lastTime: now, ended: !!data.repeatEnd, startedWithEnd: !!data.repeatEnd };
             }
-            deltaRepeat = 1;
-            session.giftStreaks[streakKey] = { count: 1, lastTime: now, ended: !!data.repeatEnd };
         }
 
         const MAPA_REGALOS_RESPALDO = {

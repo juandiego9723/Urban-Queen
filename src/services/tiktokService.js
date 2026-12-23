@@ -392,7 +392,7 @@ function createTikTokService(app, io, requireSession, activeSessions, procesarRe
             }
 
             const giftLogDiamonds = data.diamondCount || (gid && GIFT_ID_MAP[gid] ? GIFT_ID_MAP[gid].diamonds : 1);
-            console.log(`🎁 [Gift Received] ${data.uniqueId || 'Anónimo'} -> "${data.giftName || 'Regalo'}" (💎${giftLogDiamonds} | groupCount:${data.groupCount || 1} | repeat:${data.repeatCount || 1} | end:${!!data.repeatEnd})`);
+            console.log(`🎁 [Gift Received] ${data.uniqueId || 'Anónimo'} -> "${data.giftName || 'Regalo'}" (💎${giftLogDiamonds} | groupCount:${data.groupCount || 1} | repeat:${data.repeatCount || 1} | end:${!!data.repeatEnd} | gid:${data.groupId || 0})`);
 
             if (typeof procesarRegaloTikTokFn === 'function') {
                 procesarRegaloTikTokFn(username, data);
