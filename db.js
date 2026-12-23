@@ -232,6 +232,35 @@ class DBInstance {
         }
     }
 
+    async setQueensActivas(activeNames = []) {
+        const uId = await this.ensureUserId();
+        if (!uId) return this.getActiveQueenNames();
+        const normalizedSet = new Set(
+            (Array.isArray(activeNames) ? activeNames : [])
+                .map(n => String(n || '').trim().toLowerCase())
+                .filter(Boolean)
+        );
+        if (normalizedSet.size === 0) return this.getActiveQueenNames();
+
+        const validCanonicalNames = this.cacheQueens
+            .filter(q => normalizedSet.has(String(q.name || '').trim().toLowerCase()))
+            .map(q => q.name);
+        if (validCanonicalNames.length === 0) return this.getActiveQueenNames();
+
+        try {
+            await query(
+                `UPDATE queens
+                 SET activo = CASE WHEN name = ANY($2::text[]) THEN 1 ELSE 0 END
+                 WHERE user_id = $1`,
+                [uId, validCanonicalNames]
+            );
+            await this.recargarQueensCache();
+        } catch (e) {
+            console.error('Error en setQueensActivas:', e.message);
+        }
+        return this.getActiveQueenNames();
+    }
+
     async renombrarQueen(nombreViejo, nombreNuevo) {
         const uId = await this.ensureUserId();
         if (!uId) return;

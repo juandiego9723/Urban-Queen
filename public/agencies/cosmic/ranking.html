@@ -524,8 +524,22 @@
             }
         });
 
-        socket.on('queensActualizadas', () => {
-            throttledInit();
+        socket.on('queensActualizadas', (data) => {
+            if (data && Array.isArray(data.queens)) {
+                QUEENS = data.queens;
+                if (data.equipos) {
+                    Object.keys(data.equipos).forEach(n => {
+                        COLORES[n] = data.equipos[n].color;
+                        AVATAR_IMGS_MAP[n] = data.equipos[n].avatar_img || '';
+                        REGALOS_IMGS_MAP[n] = data.equipos[n].regalo_img || '';
+                    });
+                }
+                if (data.apodos) APODOS = data.apodos;
+                crearFilas();
+                reordenarTabla();
+            } else {
+                throttledInit();
+            }
         });
 
         socket.on('actualizarRanking', (data) => {

@@ -1,4 +1,5 @@
 const { checkIsCosmic } = require('../utils/agencyUtils');
+const { reconstruirQueens } = require('../config/sessionStore');
 
 const URBAN_HIELO_VIDEO = '/regalos/hielo_cristal_transparente.webm';
 const COSMIC_HIELO_VIDEO = '/regalos/hielo_congelando_suave.webm';
@@ -117,16 +118,12 @@ function limpiarDinamicasEnConflictoConBatalla(s, io, user) {
 }
 
 function setupBatallaDynamics(app, io, requireSession) {
-    app.all('/batalla/start', requireSession, (req, res) => {
+    app.all('/batalla/start', requireSession, async (req, res) => {
         const s = req.userSession;
         const user = req.username;
         limpiarDinamicasEnConflictoConBatalla(s, io, user);
         const isCosmic = checkIsCosmic(req, s);
         s.tiempoBatalla = (parseInt(req.query.m) || 3) * 60;
-        s.participantesActuales = req.query.p ? req.query.p.split(',') : [...s.QUEENS];
-        s.puntosBatalla = {};
-        s.participantesActuales.forEach(p => s.puntosBatalla[p] = 0);
-        s.estadoBatalla = 'activa';
         const tipoSolicitado = req.query.tipo || req.query.modo;
         s.esBatallaVS = tipoSolicitado
             ? (tipoSolicitado === 'vs')
@@ -134,6 +131,54 @@ function setupBatallaDynamics(app, io, requireSession) {
         s.esBatallaFutbol = tipoSolicitado
             ? (tipoSolicitado === 'futbol')
             : (typeof s.vistaActiva === 'string' && s.vistaActiva.includes('batalla-futbol'));
+
+        const rawP = req.query.p || (req.body && req.body.p) || '';
+        const allQueens = (s.db && typeof s.db.getAllQueensFull === 'function') ? s.db.getAllQueensFull() : [];
+        let participantesSolicitados = [];
+        if (rawP) {
+            const rawList = (Array.isArray(rawP) ? rawP : String(rawP).split(','))
+                .map(x => String(x || '').trim())
+                .filter(Boolean);
+            const seen = new Set();
+            rawList.forEach(item => {
+                const match = allQueens.find(q => String(q.name || '').trim().toLowerCase() === item.toLowerCase());
+                const canonical = match ? match.name : item;
+                const key = canonical.toLowerCase();
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    participantesSolicitados.push(canonical);
+                }
+            });
+        }
+
+        // Solo para Cosmic: en Modo Batalla (Normal / Activadores), sincronizar las bailarinas elegidas como activas en BD y Ranking
+        const debeSincronizarActivas = isCosmic && !s.esBatallaVS && !s.esBatallaFutbol && participantesSolicitados.length > 0 && (
+            tipoSolicitado === 'normal' ||
+            req.query.syncRanking === '1' ||
+            req.query.syncRanking === 'true'
+        );
+
+        if (debeSincronizarActivas && s.db && typeof s.db.setQueensActivas === 'function') {
+            await s.db.setQueensActivas(participantesSolicitados);
+            reconstruirQueens(s);
+            io.to(user).emit('queensActualizadas', {
+                queens: s.QUEENS,
+                equipos: s.equipos,
+                apodos: s.db.getApodosMap()
+            });
+            if (typeof s.db.getRankingsPayload === 'function') {
+                io.to(user).emit('rankingActualizado', s.db.getRankingsPayload());
+            }
+        }
+
+        s.participantesActuales = participantesSolicitados.length > 0 ? participantesSolicitados : [...s.QUEENS];
+        s.puntosBatalla = {};
+        s.participantesActuales.forEach(p => {
+            s.puntosBatalla[p] = 0;
+            if (s.rachasPerdidas[p] === undefined) s.rachasPerdidas[p] = 0;
+            if (s.amarillasAcumuladas[p] === undefined) s.amarillasAcumuladas[p] = 0;
+        });
+        s.estadoBatalla = 'activa';
         
         if (s.esBatallaVS) {
             if (isCosmic) {

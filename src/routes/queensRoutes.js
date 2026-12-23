@@ -1,6 +1,7 @@
 const { reconstruirQueens, reconstruirEquipos, resolverNombre } = require('../config/sessionStore');
 const { verificarResetParaSesion } = require('../services/rankingResetService');
 const { uploadBase64Image } = require('../services/storageService');
+const { checkIsCosmic } = require('../utils/agencyUtils');
 
 function setupQueensRoutes(app, io, requireSession) {
     app.get('/api/queens', requireSession, (req, res) => {
@@ -100,6 +101,38 @@ function setupQueensRoutes(app, io, requireSession) {
         reconstruirQueens(s);
         io.to(req.username).emit('queensActualizadas', { queens: s.QUEENS, equipos: s.equipos, apodos: s.db.getApodosMap() });
         res.json({ activo: nuevoEstado });
+    });
+
+    app.all('/api/queens/set-active', requireSession, async (req, res) => {
+        const s = req.userSession;
+        if (!checkIsCosmic(req, s)) {
+            return res.status(403).json({ error: 'Función disponible solo para Cosmic' });
+        }
+        const raw = (req.body && (req.body.participantes || req.body.queens || req.body.p))
+            ?? req.query.participantes
+            ?? req.query.queens
+            ?? req.query.p;
+        const lista = Array.isArray(raw)
+            ? raw.map(x => String(x || '').trim()).filter(Boolean)
+            : String(raw || '').split(',').map(x => x.trim()).filter(Boolean);
+        if (lista.length === 0) {
+            return res.status(400).json({ error: 'Debes seleccionar al menos una bailarina activa' });
+        }
+        await s.db.setQueensActivas(lista);
+        reconstruirQueens(s);
+        s.QUEENS.forEach(q => {
+            if (s.rachasPerdidas[q] === undefined) s.rachasPerdidas[q] = 0;
+            if (s.amarillasAcumuladas[q] === undefined) s.amarillasAcumuladas[q] = 0;
+        });
+        io.to(req.username).emit('queensActualizadas', {
+            queens: s.QUEENS,
+            equipos: s.equipos,
+            apodos: s.db.getApodosMap()
+        });
+        if (typeof s.db.getRankingsPayload === 'function') {
+            io.to(req.username).emit('rankingActualizado', s.db.getRankingsPayload());
+        }
+        res.json({ status: 'OK', queens: s.QUEENS });
     });
 
     app.get('/api/ranking', requireSession, async (req, res) => {

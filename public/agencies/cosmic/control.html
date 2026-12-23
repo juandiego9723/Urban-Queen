@@ -802,6 +802,64 @@
             margin: 3px;
         }
 
+        /* ── SELECTOR BAILARINAS MODO BATALLA ── */
+        .batalla-dancers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+            gap: 8px;
+        }
+
+        .batalla-dancer-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1.5px solid var(--border);
+            cursor: pointer;
+            transition: all 0.18s ease;
+            user-select: none;
+            opacity: 0.62;
+        }
+
+        .batalla-dancer-chip:hover {
+            opacity: 0.92;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .batalla-dancer-chip.is-selected {
+            opacity: 1;
+            background: rgba(16, 185, 129, 0.12);
+            border-color: var(--chip-color, var(--green));
+            box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.25);
+        }
+
+        .batalla-dancer-chip input[type="checkbox"] {
+            width: 15px;
+            height: 15px;
+            accent-color: #10b981;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .batalla-dancer-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .batalla-dancer-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex: 1;
+        }
+
         /* ── PANTALLAS GRID ── */
         .page-grid {
             display: grid;
@@ -1335,8 +1393,18 @@
                         </div>
                         <div class="col">
                             <div>
-                                <div class="label" style="margin-bottom:6px">Participantes</div>
-                                <select id="participantesBatalla" class="select"></select>
+                                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+                                    <div class="label" style="margin:0;">Bailarinas activas <span id="batalla-sel-count" style="color:var(--green); font-weight:800; margin-left:4px;">0/0</span></div>
+                                    <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                                        <button type="button" class="btn btn-ghost" style="padding:4px 8px; font-size:11px;" onclick="seleccionarTodasBatalla(true)">✅ Todas</button>
+                                        <button type="button" class="btn btn-ghost" style="padding:4px 8px; font-size:11px;" onclick="seleccionarTodasBatalla(false)">🧹 Ninguna</button>
+                                        <button type="button" id="btn-aplicar-ranking-batalla" class="btn btn-ghost" style="padding:4px 8px; font-size:11px; border-color:rgba(16,185,129,0.4); color:#34d399;" onclick="aplicarActivasAlRanking()" title="Reflejar las bailarinas seleccionadas en el Ranking sin iniciar todavía el reloj">📊 Aplicar al Ranking</button>
+                                    </div>
+                                </div>
+                                <div id="batalla-participantes-grid" class="batalla-dancers-grid"></div>
+                                <div style="font-size:11px; color:var(--muted); margin-top:6px;">
+                                    Las bailarinas seleccionadas participarán en esta batalla y quedarán activas en el Ranking.
+                                </div>
                             </div>
                             <div id="gruposBatallaContainer"></div>
                             <div class="row-2">
@@ -6518,12 +6586,15 @@
                 } catch (e) { console.error('Error cargando vista acumulados activa:', e); }
             }
 
+            let ALL_QUEENS = [];
+
             async function cargarColores() {
                 const [all, ap] = await Promise.all([
                     fetch('/api/queens/all').then(r => r.json()),
                     fetch('/api/apodos').then(r => r.json())
                 ]);
-                all.forEach(q => { QUEEN_COLORS[q.name] = q.color; });
+                ALL_QUEENS = Array.isArray(all) ? all : [];
+                ALL_QUEENS.forEach(q => { QUEEN_COLORS[q.name] = q.color; });
                 APODOS = ap || {};
             }
 
@@ -6728,20 +6799,132 @@
             });
             cargarConfigHielo();
 
-            function renderBatallaOptions() {
-                renderVSSelects();
-                const sel = document.getElementById('participantesBatalla');
-                if (!sel || QUEENS.length < 2) return; sel.innerHTML = `<option value="${QUEENS.join(',')}">🛡 Todas (${QUEENS.length})</option>`;
-                if (QUEENS.length > 2) QUEENS.forEach(q => {
-                    sel.innerHTML += `<option value="${QUEENS.filter(x => x !== q).join(',')}">🛡 Sin ${q}</option>`;
+            function actualizarContadorBatalla() {
+                const cbs = Array.from(document.querySelectorAll('.batalla-participante-cb'));
+                let seleccionadas = 0;
+                cbs.forEach(cb => {
+                    if (cb.checked) seleccionadas++;
+                    const chip = cb.closest('.batalla-dancer-chip');
+                    if (chip) chip.classList.toggle('is-selected', cb.checked);
                 });
-                for (let i = 0; i < QUEENS.length; i++) for (let j = i + 1; j < QUEENS.length; j++) sel.innerHTML += `<option value="${QUEENS[i]},${QUEENS[j]}">⚔ ${QUEENS[i]} vs ${QUEENS[j]}</option>`;
+                const lbl = document.getElementById('batalla-sel-count');
+                if (lbl) lbl.textContent = `${seleccionadas}/${cbs.length}`;
+            }
+
+            function getParticipantesBatallaSeleccionados() {
+                return Array.from(document.querySelectorAll('.batalla-participante-cb:checked')).map(cb => cb.value);
+            }
+
+            function seleccionarTodasBatalla(estado) {
+                document.querySelectorAll('.batalla-participante-cb').forEach(cb => {
+                    cb.checked = Boolean(estado);
+                });
+                actualizarContadorBatalla();
+            }
+
+            function seleccionarParticipantesBatalla(nombres) {
+                const set = new Set((nombres || []).map(n => String(n || '').trim().toLowerCase()));
+                document.querySelectorAll('.batalla-participante-cb').forEach(cb => {
+                    cb.checked = set.has(String(cb.value || '').trim().toLowerCase());
+                });
+                actualizarContadorBatalla();
+            }
+
+            async function aplicarActivasAlRanking() {
+                const seleccionadas = getParticipantesBatallaSeleccionados();
+                if (seleccionadas.length === 0) {
+                    alert('⚠️ Selecciona al menos 1 bailarina activa para reflejar en el Ranking.');
+                    return;
+                }
+                const btn = document.getElementById('btn-aplicar-ranking-batalla');
+                const textoOriginal = btn ? btn.textContent : '';
+                try {
+                    const res = await fetch('/api/queens/set-active?agency=cosmic', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ participantes: seleccionadas })
+                    });
+                    if (!res.ok) throw new Error('No se pudo actualizar el Ranking');
+                    if (btn) {
+                        btn.textContent = '✅ Ranking actualizado';
+                        setTimeout(() => { btn.textContent = textoOriginal || '📊 Aplicar al Ranking'; }, 1800);
+                    }
+                } catch (e) {
+                    alert('⚠️ Error actualizando las bailarinas activas en el Ranking.');
+                }
+            }
+
+            function renderBatallaOptions(syncFromActive = false) {
+                renderVSSelects();
+                const grid = document.getElementById('batalla-participantes-grid');
+                if (!grid) return;
+
+                const lista = (ALL_QUEENS && ALL_QUEENS.length > 0)
+                    ? ALL_QUEENS
+                    : (QUEENS || []).map(name => ({
+                        name,
+                        apodo: (APODOS && APODOS[name]) || '',
+                        color: QUEEN_COLORS[name] || '#ffffff',
+                        activo: 1
+                    }));
+
+                if (lista.length === 0) {
+                    grid.innerHTML = '<div style="font-size:12px; color:var(--muted);">No hay bailarinas registradas.</div>';
+                    actualizarContadorBatalla();
+                    return;
+                }
+
+                const existingCbs = grid.querySelectorAll('.batalla-participante-cb');
+                const preserveSelection = !syncFromActive && existingCbs.length > 0;
+                const selectedBefore = preserveSelection
+                    ? new Set(Array.from(grid.querySelectorAll('.batalla-participante-cb:checked')).map(cb => cb.value))
+                    : null;
+
+                grid.innerHTML = '';
+                lista.forEach(q => {
+                    const isChecked = preserveSelection
+                        ? selectedBefore.has(q.name)
+                        : (q.activo == 1 || q.activo === true);
+                    const color = q.color || QUEEN_COLORS[q.name] || '#10b981';
+                    const displayName = (q.apodo && q.apodo.trim()) ? q.apodo.trim() : ((APODOS && APODOS[q.name]) || q.name);
+
+                    const chip = document.createElement('label');
+                    chip.className = 'batalla-dancer-chip' + (isChecked ? ' is-selected' : '');
+                    chip.style.setProperty('--chip-color', color);
+                    chip.title = displayName !== q.name ? `${displayName} (${q.name})` : q.name;
+
+                    const cb = document.createElement('input');
+                    cb.type = 'checkbox';
+                    cb.className = 'batalla-participante-cb';
+                    cb.value = q.name;
+                    cb.checked = isChecked;
+                    cb.addEventListener('change', actualizarContadorBatalla);
+
+                    const dot = document.createElement('span');
+                    dot.className = 'batalla-dancer-dot';
+                    dot.style.background = color;
+
+                    const span = document.createElement('span');
+                    span.className = 'batalla-dancer-label';
+                    span.textContent = displayName;
+
+                    chip.appendChild(cb);
+                    chip.appendChild(dot);
+                    chip.appendChild(span);
+                    grid.appendChild(chip);
+                });
+
+                actualizarContadorBatalla();
             }
 
             function iniciarBatalla() {
                 const m = document.getElementById('tiempoBatalla').value;
-                const p = document.getElementById('participantesBatalla').value;
-                hacerFetch('/batalla/start?tipo=normal&agency=cosmic&m=' + encodeURIComponent(m) + '&p=' + encodeURIComponent(p));
+                const seleccionadas = getParticipantesBatallaSeleccionados();
+                if (seleccionadas.length < 2) {
+                    alert('⚠️ Selecciona al menos 2 bailarinas activas para iniciar la batalla.');
+                    return;
+                }
+                hacerFetch('/batalla/start?tipo=normal&syncRanking=1&agency=cosmic&m=' + encodeURIComponent(m) + '&p=' + encodeURIComponent(seleccionadas.join(',')));
             }
 
             function iniciarBatallaActivadores() {
@@ -6873,8 +7056,10 @@
             }
 
             // ── Bailarinas ──
-            async function cargarBailarinas() {
+            async function cargarBailarinas(syncBatallaFromActive = false) {
                 const todas = await (await fetch('/api/queens/all')).json();
+                ALL_QUEENS = Array.isArray(todas) ? todas : [];
+                renderBatallaOptions(syncBatallaFromActive);
 
                 // Rellenar select de regalos en el formulario de creación si está vacío
                 const selRegalo = document.getElementById('regaloBailarina');
@@ -7369,16 +7554,20 @@
                 btn.style.color = data.activo ? '#052e10' : 'var(--muted)';
                 btn.innerText = data.activo ? '✅ Activa' : '⏸ Inactiva';
                 QUEENS = await (await fetch('/api/queens')).json();
-                renderPuntos(); renderBatallaOptions(); renderBotonesTimer();
-                renderBotonesConociendo(); renderBotonesPodio(); cargarBailarinas();
+                renderPuntos(); renderBatallaOptions(true); renderBotonesTimer();
+                renderBotonesConociendo(); renderBotonesPodio(); cargarBailarinas(true);
             }
 
             socket.on('queensActualizadas', async (data) => {
                 QUEENS = data.queens;
                 if (data.equipos) Object.keys(data.equipos).forEach(n => { QUEEN_COLORS[n] = data.equipos[n].color; });
                 if (data.apodos) APODOS = data.apodos;
-                renderPuntos(); renderBatallaOptions(); renderBotonesTimer();
-                renderBotonesConociendo(); renderBotonesPodio(); cargarBailarinas();
+                if (ALL_QUEENS && ALL_QUEENS.length > 0) {
+                    const activeSet = new Set(QUEENS || []);
+                    ALL_QUEENS.forEach(q => { q.activo = activeSet.has(q.name) ? 1 : 0; });
+                }
+                renderPuntos(); renderBatallaOptions(true); renderBotonesTimer();
+                renderBotonesConociendo(); renderBotonesPodio(); cargarBailarinas(true);
             });
 
             // ── Sockets del Torneo de Rondas ──
@@ -7833,7 +8022,8 @@
                     grupos.forEach(g => {
                         if (g.miembros.length > 0) {
                             const tc = isLightColor(g.color) ? '#111' : '#fff';
-                            html += `<button class="btn btn-sm" style="background:${g.color};color:${tc};margin:2px" onclick="document.getElementById('participantesBatalla').value='${g.miembros.join(',')}'">
+                            const encodedMembers = encodeURIComponent(g.miembros.join(','));
+                            html += `<button type="button" class="btn btn-sm" style="background:${g.color};color:${tc};margin:2px" onclick="seleccionarParticipantesBatalla(decodeURIComponent('${encodedMembers}').split(','))">
                 ${g.nombre} (${g.miembros.join(', ')})</button>`;
                         }
                     });
