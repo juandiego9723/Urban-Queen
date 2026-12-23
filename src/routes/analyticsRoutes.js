@@ -1,22 +1,45 @@
 const controlMensualService = require('../services/controlMensualService');
 
-function isSessionAdmin(req) {
+function isSessionSuperAdmin(req) {
     const sess = req && req.session;
     if (!sess) return false;
     const u = String(sess.user || '').trim().toLowerCase();
     const role = String(sess.role || '').trim().toLowerCase();
-    return u === 'admin' || u === 'master' || role === 'admin' || role === 'superadmin';
+    return u === 'admin' || u === 'master' || role === 'superadmin';
+}
+
+function isSessionAdmin(req) {
+    const sess = req && req.session;
+    if (!sess) return false;
+    const role = String(sess.role || '').trim().toLowerCase();
+    return isSessionSuperAdmin(req) || role === 'admin';
 }
 
 function requireAdmin(req, res, next) {
     if (!isSessionAdmin(req)) {
         return res.status(403).json({ error: 'Acceso restringido: solo administradores pueden ver analíticas avanzadas.' });
     }
+    if (!isSessionSuperAdmin(req)) {
+        const myAgency = String((req.session && req.session.agencySlug) || '').trim().toLowerCase();
+        const targetAgency = String((req.userSession && req.userSession.agencySlug) || '').trim().toLowerCase();
+        if (myAgency && targetAgency && myAgency !== targetAgency) {
+            return res.status(403).json({ error: 'Solo puedes consultar cuentas de tu propia agencia.' });
+        }
+    }
     next();
 }
 
 function ensureOwnAccountOrAdmin(req, res, next) {
-    if (isSessionAdmin(req)) return next();
+    if (isSessionAdmin(req)) {
+        if (!isSessionSuperAdmin(req)) {
+            const myAgency = String((req.session && req.session.agencySlug) || '').trim().toLowerCase();
+            const targetAgency = String((req.userSession && req.userSession.agencySlug) || '').trim().toLowerCase();
+            if (myAgency && targetAgency && myAgency !== targetAgency) {
+                return res.status(403).json({ error: 'Solo puedes consultar cuentas de tu propia agencia.' });
+            }
+        }
+        return next();
+    }
     const sessUser = req.session && req.session.user ? String(req.session.user).trim().toLowerCase() : null;
     const targetUser = req.username ? String(req.username).trim().toLowerCase() : null;
     if (sessUser && targetUser && sessUser !== targetUser) {
