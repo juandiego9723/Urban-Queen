@@ -389,6 +389,72 @@ function setupSystemRoutes(app, io, requireSession, activeSessions) {
         }
     });
 
+    // ── Goal Meter (Meta de Puntos) ───────────────────────────────
+    app.get('/api/goal', requireSession, (req, res) => {
+        const s = req.userSession;
+        if (!s.goalConfig) {
+            try {
+                const rawGoal = s.db.getConfigVal('goal_config');
+                if (rawGoal) s.goalConfig = normalizeGoalConfig(JSON.parse(rawGoal));
+            } catch (e) {}
+        }
+        if (!s.goalConfig) {
+            s.goalConfig = { ...DEFAULT_GOAL_CONFIG };
+        }
+        res.json(s.goalConfig);
+    });
+
+    app.post('/api/goal', requireSession, async (req, res) => {
+        try {
+            const s = req.userSession;
+            const currentBase = s.goalConfig || DEFAULT_GOAL_CONFIG;
+            s.goalConfig = normalizeGoalConfig(req.body || {}, currentBase);
+            await persistGoalConfig(s, { immediate: true });
+            io.to(req.username).emit('metaConfigActualizada', s.goalConfig);
+            res.json({ ok: true, goal: s.goalConfig });
+        } catch (e) {
+            console.error('Error en POST /api/goal:', e);
+            res.status(500).json({ ok: false, error: 'Error guardando la meta' });
+        }
+    });
+
+    app.post('/api/goal/add', requireSession, async (req, res) => {
+        try {
+            const s = req.userSession;
+            const puntos = parseInt(req.body && req.body.puntos, 10);
+            if (!Number.isFinite(puntos) || puntos === 0) {
+                return res.status(400).json({ ok: false, error: 'Cantidad inválida' });
+            }
+            if (!s.goalConfig) {
+                s.goalConfig = { ...DEFAULT_GOAL_CONFIG };
+            }
+            s.goalConfig.current = Math.max(0, (parseInt(s.goalConfig.current, 10) || 0) + puntos);
+            await persistGoalConfig(s, { immediate: true });
+            io.to(req.username).emit('metaConfigActualizada', s.goalConfig);
+            res.json({ ok: true, goal: s.goalConfig });
+        } catch (e) {
+            console.error('Error en POST /api/goal/add:', e);
+            res.status(500).json({ ok: false, error: 'Error sumando puntos a la meta' });
+        }
+    });
+
+    app.post('/api/goal/reset', requireSession, async (req, res) => {
+        try {
+            const s = req.userSession;
+            if (!s.goalConfig) {
+                s.goalConfig = { ...DEFAULT_GOAL_CONFIG };
+            } else {
+                s.goalConfig.current = 0;
+            }
+            await persistGoalConfig(s, { immediate: true });
+            io.to(req.username).emit('metaConfigActualizada', s.goalConfig);
+            res.json({ ok: true, goal: s.goalConfig });
+        } catch (e) {
+            console.error('Error en POST /api/goal/reset:', e);
+            res.status(500).json({ ok: false, error: 'Error reiniciando la meta' });
+        }
+    });
+
     // Apagado
     app.all('/api/sistema/shutdown', requireSession, (req, res) => {
         const user = req.username;
@@ -402,7 +468,7 @@ function setupSystemRoutes(app, io, requireSession, activeSessions) {
     });
 }
 
-const { cleanupUserSession } = require('../config/sessionStore');
+const { cleanupUserSession, DEFAULT_GOAL_CONFIG, normalizeGoalConfig, persistGoalConfig } = require('../config/sessionStore');
 
 function cleanupAllSessions(activeSessions, io = null) {
     console.log('🧹 Cerrando bases de datos y conexiones de todas las sesiones...');

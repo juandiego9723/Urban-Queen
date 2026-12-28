@@ -3,7 +3,7 @@ try {
 } catch (e) {}
 
 const { verificarResetParaSesion } = require('./rankingResetService');
-const { INSTANCE_ID } = require('../config/sessionStore');
+const { INSTANCE_ID, DEFAULT_GOAL_CONFIG, normalizeGoalConfig } = require('../config/sessionStore');
 
 const TIKTOK_OWNER_CONFIG_KEY = 'tiktok_owner_instance';
 const TIKTOK_OWNER_CHECK_MS = 4000;
@@ -224,20 +224,16 @@ function createTikTokService(app, io, requireSession, activeSessions, procesarRe
             await reclamarPropiedadTikTok(session, usuarioTikTok);
             iniciarWatchdogPropietario(username, session, connection, usuarioTikTok);
 
-            // Reiniciar contador de la meta a 0 para el nuevo live (conservando título y objetivo)
+            // Conservar la meta actual (título, objetivo y progreso) al conectar o reconectar TikTok Live
+            // para evitar reinicios inesperados; el reinicio a 0 se realiza manualmente desde el panel.
             if (!session.goalConfig) {
                 try {
                     const rawGoal = session.db.getConfigVal('goal_config');
-                    if (rawGoal) session.goalConfig = JSON.parse(rawGoal);
+                    if (rawGoal) session.goalConfig = normalizeGoalConfig(JSON.parse(rawGoal));
                 } catch (e) {}
             }
             if (!session.goalConfig) {
-                session.goalConfig = { title: '¡NUEVA QUEEN!', target: 10000, current: 0 };
-            } else {
-                session.goalConfig.current = 0;
-            }
-            if (session.db && typeof session.db.setConfigVal === 'function') {
-                try { session.db.setConfigVal('goal_config', JSON.stringify(session.goalConfig)); } catch (e) {}
+                session.goalConfig = { ...DEFAULT_GOAL_CONFIG };
             }
             io.to(username).emit('metaConfigActualizada', session.goalConfig);
 

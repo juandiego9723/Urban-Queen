@@ -6401,6 +6401,7 @@
                 cargarVistaUniversalActiva();
                 cargarVistaAcumuladosActiva();
                 cargarTitulosRanking();
+                cargarMetaGoal();
             }
 
             async function cargarTitulosRanking() {
@@ -6476,46 +6477,37 @@
                 window.open(obtenerUrlOverlay(tipo), '_blank');
             }
 
-            function guardarMetaGoal() {
-                const title = (document.getElementById('goalTitleInput').value || '').trim() || '¡NUEVA QUEEN!';
-                const target = parseInt(document.getElementById('goalTargetInput').value) || 10000;
-                const current = parseInt(document.getElementById('goalCurrentInput').value) || 0;
-                if (socket) {
-                    socket.emit('actualizarMeta', { title, target, current });
-                    showToast('✅ Meta de puntos actualizada en vivo', 'success');
-                }
-            }
+            const _goalDirtyFields = { title: false, target: false, current: false };
 
-            function resetearMetaGoal() {
-                uiConfirm('¿Reiniciar los puntos acumulados de la meta a 0?', () => {
-                    const currentInput = document.getElementById('goalCurrentInput');
-                    if (currentInput) currentInput.value = 0;
-                    if (socket) {
-                        socket.emit('resetearMetaGoal');
-                        showToast('🔄 Puntos de la meta reiniciados a 0', 'info');
+            function _initGoalDirtyListeners() {
+                [
+                    ['goalTitleInput', 'title'],
+                    ['goalTargetInput', 'target'],
+                    ['goalCurrentInput', 'current']
+                ].forEach(([id, key]) => {
+                    const el = document.getElementById(id);
+                    if (el && !el.dataset.goalDirtyBound) {
+                        el.dataset.goalDirtyBound = '1';
+                        el.addEventListener('input', () => { _goalDirtyFields[key] = true; });
                     }
                 });
             }
+            _initGoalDirtyListeners();
 
-            function sumarMonedasMetaGoal(pts) {
-                const currentInput = document.getElementById('goalCurrentInput');
-                let currentVal = parseInt(currentInput.value) || 0;
-                currentVal += pts;
-                currentInput.value = currentVal;
-                if (socket) {
-                    socket.emit('sumarPuntosGoal', { puntos: pts });
-                    showToast(`💎 +${pts.toLocaleString()} diamantes añadidos a la meta`, 'success');
-                }
-            }
-
-            socket.on('metaConfigActualizada', (config) => {
+            function aplicarMetaGoalEnUI(config, { forceInputs = false } = {}) {
                 if (!config) return;
                 const titleInput = document.getElementById('goalTitleInput');
                 const targetInput = document.getElementById('goalTargetInput');
                 const currentInput = document.getElementById('goalCurrentInput');
-                if (titleInput && document.activeElement !== titleInput) titleInput.value = config.title || '¡NUEVA QUEEN!';
-                if (targetInput && document.activeElement !== targetInput) targetInput.value = config.target || 10000;
-                if (currentInput && document.activeElement !== currentInput) currentInput.value = config.current || 0;
+                if (titleInput && (forceInputs || (!_goalDirtyFields.title && document.activeElement !== titleInput))) {
+                    titleInput.value = config.title || '¡NUEVA QUEEN!';
+                }
+                if (targetInput && (forceInputs || (!_goalDirtyFields.target && document.activeElement !== targetInput))) {
+                    targetInput.value = config.target || 10000;
+                }
+                if (currentInput && (forceInputs || (!_goalDirtyFields.current && document.activeElement !== currentInput))) {
+                    currentInput.value = config.current || 0;
+                }
                 const elStatus = document.getElementById('goalLivePreviewText');
                 if (elStatus) {
                     const cur = config.current || 0;
@@ -6523,6 +6515,89 @@
                     const pct = Math.min(100, Math.floor((cur / Math.max(1, tar)) * 100));
                     elStatus.innerHTML = `🎯 Meta Activa: <strong>${(config.title || '').toUpperCase()}</strong> (${cur.toLocaleString()} / ${tar.toLocaleString()} 💎 — ${pct}%)`;
                 }
+            }
+
+            async function cargarMetaGoal() {
+                try {
+                    const res = await fetch('/api/goal');
+                    if (res.ok) {
+                        const data = await res.json();
+                        aplicarMetaGoalEnUI(data);
+                    }
+                } catch (e) {
+                    console.error('Error cargando meta Goal Meter:', e);
+                }
+            }
+
+            async function guardarMetaGoal() {
+                const titleEl = document.getElementById('goalTitleInput');
+                const targetEl = document.getElementById('goalTargetInput');
+                const currentEl = document.getElementById('goalCurrentInput');
+                const title = ((titleEl && titleEl.value) || '').trim() || '¡NUEVA QUEEN!';
+                const rawTarget = String((targetEl && targetEl.value) || '').replace(/[.,\s]/g, '');
+                const target = Math.max(1, parseInt(rawTarget, 10) || 10000);
+
+                const payload = { title, target };
+                if (_goalDirtyFields.current && currentEl) {
+                    const rawCurrent = String(currentEl.value || '').replace(/[.,\s]/g, '');
+                    payload.current = Math.max(0, parseInt(rawCurrent, 10) || 0);
+                }
+
+                try {
+                    const res = await fetch('/api/goal', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    const data = await res.json();
+                    _goalDirtyFields.title = false;
+                    _goalDirtyFields.target = false;
+                    _goalDirtyFields.current = false;
+                    if (data && data.goal) aplicarMetaGoalEnUI(data.goal, { forceInputs: true });
+                    showToast('✅ Meta de puntos actualizada en vivo', 'success');
+                } catch (e) {
+                    console.error('Error guardando meta:', e);
+                    showToast('⚠️ No se pudo guardar la meta. Revisa la conexión e intenta de nuevo.', 'error');
+                }
+            }
+
+            function resetearMetaGoal() {
+                uiConfirm('¿Reiniciar los puntos acumulados de la meta a 0?', async () => {
+                    try {
+                        const res = await fetch('/api/goal/reset', { method: 'POST' });
+                        if (!res.ok) throw new Error('HTTP ' + res.status);
+                        const data = await res.json();
+                        _goalDirtyFields.current = false;
+                        if (data && data.goal) aplicarMetaGoalEnUI(data.goal);
+                        showToast('🔄 Puntos de la meta reiniciados a 0', 'info');
+                    } catch (e) {
+                        console.error('Error reiniciando meta:', e);
+                        showToast('⚠️ Error al reiniciar puntos de la meta', 'error');
+                    }
+                });
+            }
+
+            async function sumarMonedasMetaGoal(pts) {
+                try {
+                    const res = await fetch('/api/goal/add', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ puntos: pts })
+                    });
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    const data = await res.json();
+                    _goalDirtyFields.current = false;
+                    if (data && data.goal) aplicarMetaGoalEnUI(data.goal);
+                    showToast(`💎 +${pts.toLocaleString()} diamantes añadidos a la meta`, 'success');
+                } catch (e) {
+                    console.error('Error sumando puntos a la meta:', e);
+                    showToast('⚠️ Error al sumar puntos a la meta', 'error');
+                }
+            }
+
+            socket.on('metaConfigActualizada', (config) => {
+                aplicarMetaGoalEnUI(config);
             });
 
             async function cambiarVistaUniversal(vista) {

@@ -9,6 +9,70 @@ const sessionInitPromises = {}; // username (normalizado lowercase) -> Promise
 let _procesarPuntosFn = null;
 
 // Identificador único de esta instancia/contenedor (para coordinación distribuida en Cloud Run)
+const DEFAULT_GOAL_CONFIG = { title: '¡NUEVA QUEEN!', target: 10000, current: 0 };
+
+function normalizeGoalConfig(raw, fallback = DEFAULT_GOAL_CONFIG) {
+    const base = fallback || DEFAULT_GOAL_CONFIG;
+    const src = (raw && typeof raw === 'object') ? raw : {};
+
+    const title = (typeof src.title === 'string' && src.title.trim())
+        ? src.title.trim()
+        : ((typeof base.title === 'string' && base.title.trim()) ? base.title.trim() : DEFAULT_GOAL_CONFIG.title);
+
+    const parsedTarget = parseInt(src.target, 10);
+    const fallbackTarget = Math.max(1, parseInt(base.target, 10) || DEFAULT_GOAL_CONFIG.target);
+    const target = Number.isFinite(parsedTarget) && parsedTarget >= 1 ? parsedTarget : fallbackTarget;
+
+    const hasExplicitCurrent = src.current !== undefined && src.current !== null && src.current !== '';
+    const parsedCurrent = hasExplicitCurrent ? parseInt(src.current, 10) : NaN;
+    const fallbackCurrent = Math.max(0, parseInt(base.current, 10) || 0);
+    const current = Number.isFinite(parsedCurrent) && parsedCurrent >= 0 ? parsedCurrent : fallbackCurrent;
+
+    return { title, target, current };
+}
+
+function persistGoalConfig(session, { immediate = true, debounceMs = 400 } = {}) {
+    if (!session) return Promise.resolve();
+    session.goalConfig = normalizeGoalConfig(session.goalConfig);
+    session._goalConfigDirty = true;
+
+    const db = session.db;
+    if (!db || typeof db.setConfigVal !== 'function') return Promise.resolve();
+
+    const snapshotNow = JSON.stringify(session.goalConfig);
+    if (db.cacheConfig && typeof db.cacheConfig === 'object') {
+        db.cacheConfig['goal_config'] = snapshotNow;
+    }
+
+    const enqueueWrite = () => {
+        const prev = session._goalWriteChain || Promise.resolve();
+        const next = prev.catch(() => {}).then(async () => {
+            if (!session.db || typeof session.db.setConfigVal !== 'function') return;
+            const latest = JSON.stringify(normalizeGoalConfig(session.goalConfig));
+            await session.db.setConfigVal('goal_config', latest);
+        });
+        session._goalWriteChain = next;
+        return next;
+    };
+
+    if (immediate) {
+        if (session._goalSaveTimer) {
+            clearTimeout(session._goalSaveTimer);
+            session._goalSaveTimer = null;
+        }
+        return enqueueWrite();
+    }
+
+    if (session._goalSaveTimer) {
+        clearTimeout(session._goalSaveTimer);
+    }
+    session._goalSaveTimer = setTimeout(() => {
+        session._goalSaveTimer = null;
+        enqueueWrite().catch(() => {});
+    }, debounceMs);
+    return Promise.resolve();
+}
+
 const INSTANCE_ID = `${process.env.K_REVISION || 'local'}-${process.pid}-${crypto.randomBytes(6).toString('hex')}`;
 
 const SESSION_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000; // 30 días
@@ -269,10 +333,12 @@ async function getUserSessionAsync(username, io, procesarPuntosFn) {
             goalConfig: (() => {
                 try {
                     const raw = dbInstance.getConfigVal('goal_config');
-                    if (raw) return JSON.parse(raw);
+                    if (raw) return normalizeGoalConfig(JSON.parse(raw));
                 } catch (e) {}
-                return { title: '¡NUEVA QUEEN!', target: 10000, current: 0 };
+                return { ...DEFAULT_GOAL_CONFIG };
             })(),
+            _goalConfigDirty: false,
+            _goalConfigLoadedFromDb: true,
             hieloConfig: (() => {
                 const isCosmicAgency = (dbInstance.agencySlug || (username && username.toLowerCase().includes('cosmic') ? 'cosmic' : 'urbanqueens')) === 'cosmic';
                 const agencyVideoUrl = isCosmicAgency
@@ -389,7 +455,9 @@ function getUserSession(username, io, procesarPuntosFn) {
             giftStreaks: {},
             vistaActiva: '/batalla',
             vistaAcumuladosActiva: '/',
-            goalConfig: { title: '¡NUEVA QUEEN!', target: 10000, current: 0 },
+            goalConfig: { ...DEFAULT_GOAL_CONFIG },
+            _goalConfigDirty: false,
+            _goalConfigLoadedFromDb: false,
             hieloConfig: {
                 activo: true,
                 modo: 'split',
@@ -414,8 +482,13 @@ function getUserSession(username, io, procesarPuntosFn) {
                     : '/regalos/hielo_cristal_transparente.webm';
                 session.hieloConfig.videoUrl = agencyVideoUrl;
 
-                const rawGoal = session.db.getConfigVal('goal_config');
-                if (rawGoal) session.goalConfig = JSON.parse(rawGoal);
+                if (session._goalConfigDirty) {
+                    persistGoalConfig(session, { immediate: true }).catch(() => {});
+                } else {
+                    const rawGoal = session.db.getConfigVal('goal_config');
+                    if (rawGoal) session.goalConfig = normalizeGoalConfig(JSON.parse(rawGoal));
+                }
+                session._goalConfigLoadedFromDb = true;
                 const rawHielo = session.db.getConfigVal('hielo_config');
                 if (rawHielo) {
                     const parsedHielo = JSON.parse(rawHielo);
@@ -441,6 +514,7 @@ function getUserSession(username, io, procesarPuntosFn) {
                 io.to(username).emit('queensActualizadas', { queens: session.QUEENS, equipos: session.equipos, apodos: session.db.getApodosMap() });
                 io.to(username).emit('rankingActualizado', session.db.getRankingsPayload());
                 io.to(username).emit('configHieloActualizada', session.hieloConfig);
+                io.to(username).emit('metaConfigActualizada', session.goalConfig);
             }
         }).catch(err => console.error('Error cargando BD Supabase para usuario:', username, err));
 
@@ -544,6 +618,11 @@ function cleanupUserSession(session, io = null, username = null) {
         clearInterval(session.tiktokOwnerInterval);
         session.tiktokOwnerInterval = null;
     }
+    if (session._goalSaveTimer) {
+        clearTimeout(session._goalSaveTimer);
+        session._goalSaveTimer = null;
+        persistGoalConfig(session, { immediate: true }).catch(() => {});
+    }
 
     // 2. Resetear estados de la sesión
     session.estadoBatalla = 'inactiva';
@@ -600,5 +679,8 @@ module.exports = {
     reconstruirQueens,
     requireSession,
     resolverNombre,
-    cleanupUserSession
+    cleanupUserSession,
+    DEFAULT_GOAL_CONFIG,
+    normalizeGoalConfig,
+    persistGoalConfig
 };

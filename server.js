@@ -23,7 +23,8 @@ const {
     INSTANCE_ID, sessions, activeSessions,
     normalizeUsername, signSessionToken, verifySessionToken, revokeSessionToken,
     getUserId, getSocketUser, getUserSession,
-    setProcesarPuntosFn, requireSession, resolverNombre, cleanupUserSession
+    setProcesarPuntosFn, requireSession, resolverNombre, cleanupUserSession,
+    DEFAULT_GOAL_CONFIG, normalizeGoalConfig, persistGoalConfig
 } = require('./src/config/sessionStore');
 
 const createPointsProcessor   = require('./src/services/pointsProcessor');
@@ -668,10 +669,10 @@ io.on('connection', (socket) => {
         if (!session.goalConfig) {
             try {
                 const rawGoal = session.db.getConfigVal('goal_config');
-                if (rawGoal) session.goalConfig = JSON.parse(rawGoal);
+                if (rawGoal) session.goalConfig = normalizeGoalConfig(JSON.parse(rawGoal));
             } catch (e) {}
             if (!session.goalConfig) {
-                session.goalConfig = { title: '¡NUEVA QUEEN!', target: 10000, current: 0 };
+                session.goalConfig = { ...DEFAULT_GOAL_CONFIG };
             }
         }
         socket.emit('metaConfigActualizada', session.goalConfig);
@@ -687,11 +688,19 @@ io.on('connection', (socket) => {
             session.db.init()
                 .then(() => {
                     if (session.db.agencySlug) session.agencySlug = session.db.agencySlug;
+                    if (!session._goalConfigDirty) {
+                        try {
+                            const rawGoal = session.db.getConfigVal('goal_config');
+                            if (rawGoal) session.goalConfig = normalizeGoalConfig(JSON.parse(rawGoal));
+                        } catch (e) {}
+                        session._goalConfigLoadedFromDb = true;
+                    }
                     return session.db.sincronizarRankingsSiNecesario(3000);
                 })
                 .then(async () => {
                     if (socket.connected) {
                         socket.emit('rankingActualizado', session.db.getRankingsPayload());
+                        socket.emit('metaConfigActualizada', session.goalConfig);
                         if (checkIsCosmic(null, session)) {
                             await emitirEstadoGoleadores(session, io, socket);
                         }
@@ -716,27 +725,20 @@ io.on('connection', (socket) => {
 
     socket.on('actualizarMeta', (data) => {
         if (session && data) {
-            session.goalConfig = {
-                title: (data.title || '¡NUEVA QUEEN!').trim(),
-                target: Math.max(1, parseInt(data.target) || 10000),
-                current: Math.max(0, parseInt(data.current) || 0)
-            };
-            if (session.db && typeof session.db.setConfigVal === 'function') {
-                try { session.db.setConfigVal('goal_config', JSON.stringify(session.goalConfig)); } catch (e) {}
-            }
+            const currentBase = session.goalConfig || DEFAULT_GOAL_CONFIG;
+            session.goalConfig = normalizeGoalConfig(data, currentBase);
+            persistGoalConfig(session, { immediate: true }).catch(() => {});
             io.to(username).emit('metaConfigActualizada', session.goalConfig);
         }
     });
 
     socket.on('sumarPuntosGoal', (data) => {
-        if (session && data && typeof data.puntos === 'number') {
+        if (session && data && typeof data.puntos === 'number' && Number.isFinite(data.puntos)) {
             if (!session.goalConfig) {
-                session.goalConfig = { title: '¡NUEVA QUEEN!', target: 10000, current: 0 };
+                session.goalConfig = { ...DEFAULT_GOAL_CONFIG };
             }
-            session.goalConfig.current += data.puntos;
-            if (session.db && typeof session.db.setConfigVal === 'function') {
-                try { session.db.setConfigVal('goal_config', JSON.stringify(session.goalConfig)); } catch (e) {}
-            }
+            session.goalConfig.current = Math.max(0, (parseInt(session.goalConfig.current, 10) || 0) + Math.trunc(data.puntos));
+            persistGoalConfig(session, { immediate: true }).catch(() => {});
             io.to(username).emit('metaConfigActualizada', session.goalConfig);
         }
     });
@@ -744,13 +746,11 @@ io.on('connection', (socket) => {
     socket.on('resetearMetaGoal', () => {
         if (session) {
             if (!session.goalConfig) {
-                session.goalConfig = { title: '¡NUEVA QUEEN!', target: 10000, current: 0 };
+                session.goalConfig = { ...DEFAULT_GOAL_CONFIG };
             } else {
                 session.goalConfig.current = 0;
             }
-            if (session.db && typeof session.db.setConfigVal === 'function') {
-                try { session.db.setConfigVal('goal_config', JSON.stringify(session.goalConfig)); } catch (e) {}
-            }
+            persistGoalConfig(session, { immediate: true }).catch(() => {});
             io.to(username).emit('metaConfigActualizada', session.goalConfig);
         }
     });

@@ -1,3 +1,4 @@
+const { DEFAULT_GOAL_CONFIG, persistGoalConfig } = require('../config/sessionStore');
 const clasicoGoleadoresService = require('./clasicoGoleadoresService');
 const controlMensualService = require('./controlMensualService');
 
@@ -389,14 +390,10 @@ function createPointsProcessor(io, activeSessions, resolverNombreFn, timerHandle
         }
         
         if (!session.goalConfig) {
-            session.goalConfig = { title: '¡NUEVA QUEEN!', target: 10000, current: 0 };
+            session.goalConfig = { ...DEFAULT_GOAL_CONFIG };
         }
-        session.goalConfig.current += coins;
-        if (session.db && typeof session.db.setConfigVal === 'function') {
-            try {
-                session.db.setConfigVal('goal_config', JSON.stringify(session.goalConfig));
-            } catch (e) {}
-        }
+        session.goalConfig.current = Math.max(0, (parseInt(session.goalConfig.current, 10) || 0) + coins);
+        persistGoalConfig(session, { immediate: false });
         io.to(username).emit('metaConfigActualizada', session.goalConfig);
         
         let rawMapa = session.db.getConfigVal('tiktok_regalo_mapa');
