@@ -155,20 +155,36 @@ function createPointsProcessor(io, activeSessions, resolverNombreFn, timerHandle
             0
         );
 
-        if ((!diamondUnit || diamondUnit <= 0) && session.catalogoRegalos && session.catalogoRegalos.length > 0) {
-            const matchInCat = session.catalogoRegalos.find(g => 
+        let matchInCat = null;
+        if (session.catalogoRegalos && session.catalogoRegalos.length > 0) {
+            matchInCat = session.catalogoRegalos.find(g => 
                 (data.giftId && parseInt(g.id) === parseInt(data.giftId)) ||
                 (g.name && giftName && g.name.toLowerCase() === giftName.toLowerCase())
             );
-            if (matchInCat && matchInCat.diamondCount > 0) {
-                diamondUnit = matchInCat.diamondCount;
-            }
+        }
+
+        if ((!diamondUnit || diamondUnit <= 0) && matchInCat && matchInCat.diamondCount > 0) {
+            diamondUnit = matchInCat.diamondCount;
         }
         if (!diamondUnit || diamondUnit <= 0) {
             diamondUnit = 1;
         }
 
+        // Resolución de giftType (en TikTok: giftType === 1 es streakable/combo con repeatEnd;
+        // cualquier otro giftType como 2, 4, etc. NO es streakable y cada paquete es un regalo independiente,
+        // incluso si TikTok comparte el mismo groupId entre varios envíos rápidos como Confetti, Hand Heart o Star Fall).
+        const rawGiftType =
+            (data.giftType !== undefined && data.giftType !== null && data.giftType !== '') ? data.giftType :
+            (data.gift && data.gift.gift_type !== undefined && data.gift.gift_type !== null && data.gift.gift_type !== '') ? data.gift.gift_type :
+            (data.giftDetails && data.giftDetails.giftType !== undefined && data.giftDetails.giftType !== null && data.giftDetails.giftType !== '') ? data.giftDetails.giftType :
+            (data.extendedGiftInfo && data.extendedGiftInfo.type !== undefined && data.extendedGiftInfo.type !== null && data.extendedGiftInfo.type !== '') ? data.extendedGiftInfo.type :
+            (matchInCat && matchInCat.giftType !== undefined && matchInCat.giftType !== null && matchInCat.giftType !== '') ? matchInCat.giftType :
+            null;
+        const giftTypeNum = rawGiftType !== null ? Number(rawGiftType) : null;
+        const isNonStreakable = !data.repeatEnd && giftTypeNum !== null && Number.isFinite(giftTypeNum) && giftTypeNum !== 1;
+
         // 1. Desduplicación por identificador único de mensaje (evita retransmisiones duplicadas de red)
+        // Nota: NO usar data.id porque tiktok-live-connector aplana giftDetails.id (ID del regalo, no del mensaje).
         if (!session.processedGiftIds) session.processedGiftIds = new Map();
         for (const [id, ts] of session.processedGiftIds.entries()) {
             if (now - ts > 30000) session.processedGiftIds.delete(id);
@@ -177,8 +193,9 @@ function createPointsProcessor(io, activeSessions, resolverNombreFn, timerHandle
         const currentRepeat = Math.max(0, repeatCountRaw, comboCountRaw);
         const currentGroup = groupCountRaw > 1 ? groupCountRaw : 0;
 
-        const rawMsgId = data.msgId || data.id || data.orderId;
-        const msgId = rawMsgId ? (typeof rawMsgId === 'object' && rawMsgId.toString ? rawMsgId.toString() : String(rawMsgId)) : null;
+        const msgId = [data.msgId, data.common && data.common.msgId, data.orderId]
+            .map(v => (v !== undefined && v !== null) ? (typeof v === 'object' && v.toString ? v.toString() : String(v)).trim() : '')
+            .find(v => v && v !== '0') || null;
 
         if (msgId) {
             const uniqueEventKey = `${msgId}_${currentRepeat || 1}_${data.repeatEnd ? 'end' : 'mid'}`;
@@ -188,13 +205,14 @@ function createPointsProcessor(io, activeSessions, resolverNombreFn, timerHandle
             session.processedGiftIds.set(uniqueEventKey, now);
         }
 
-        // Manejo universal de ráfagas/combos para CUALQUIER regalo de TikTok:
-        // En TikTok, cuando un usuario envía regalos en ráfaga o combo, cada evento emite
-        // el conteo acumulado actual (repeatCount: 1, luego 2, 3, etc.) y finalmente un paquete
-        // de cierre con repeatEnd: true. Sin embargo, TikTok puede entregar paquetes desordenados
-        // (p. ej. repeatEnd: true llegando 1-900ms ANTES que repeatEnd: false con el mismo repeatCount).
-        // Priorizamos el groupId único del combo (si viene en el protobuf) y, como respaldo,
-        // protegemos también contra paquetes tardíos cuando no hay groupId.
+        // Manejo universal de ráfagas/combos para regalos de TikTok:
+        // - Regalos NO streakable (giftType !== 1, p. ej. Confetti, Hand Heart, Forever Rosa, Star Fall):
+        //   TikTok envía 1 paquete independiente por cada regalo (repeatCount: 1, repeatEnd: false) y puede
+        //   reutilizar el mismo groupId si el usuario toca varias veces seguidas. Cada paquete suma por separado
+        //   (y la desduplicación de retransmisiones queda cubierta por msgId arriba).
+        // - Regalos streakable (giftType === 1, p. ej. Rose, GG, Doughnut):
+        //   Cada evento emite el conteo acumulado actual (1, 2, 3...) y cierra con repeatEnd: true.
+        //   Calculamos siempre el delta usando groupId para soportar paquetes desordenados sin duplicar.
         if (!session.giftStreaks) session.giftStreaks = {};
         const streakEntries = Object.keys(session.giftStreaks);
         if (streakEntries.length > 500) {
@@ -211,7 +229,9 @@ function createPointsProcessor(io, activeSessions, resolverNombreFn, timerHandle
 
         let deltaRepeat = 1;
 
-        if (hasValidGroupId) {
+        if (isNonStreakable) {
+            deltaRepeat = currentRepeat > 1 ? currentRepeat : (currentGroup > 1 ? currentGroup : 1);
+        } else if (hasValidGroupId) {
             const gidKey = `gid:${viewer}_${data.giftId || giftName}_${groupIdStr}`;
             const prevGid = session.giftStreaks[gidKey];
             const effectiveCount = currentRepeat > 1 ? currentRepeat : (currentGroup > 1 ? currentGroup : 1);

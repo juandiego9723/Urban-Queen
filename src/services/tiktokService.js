@@ -249,6 +249,8 @@ function createTikTokService(app, io, requireSession, activeSessions, procesarRe
                     id: g.id || g.giftId,
                     name: g.name,
                     diamondCount: g.diamond_count || g.diamondCount || g.cost || 0,
+                    giftType: (g.type !== undefined && g.type !== null) ? Number(g.type)
+                        : ((g.giftType !== undefined && g.giftType !== null) ? Number(g.giftType) : null),
                     imageUrl: g.image?.url_list?.[0] || g.imageUrl || ''
                 }));
                 io.to(username).emit('catalogoCargado', session.catalogoRegalos.length);
@@ -388,7 +390,8 @@ function createTikTokService(app, io, requireSession, activeSessions, procesarRe
             }
 
             const giftLogDiamonds = data.diamondCount || (gid && GIFT_ID_MAP[gid] ? GIFT_ID_MAP[gid].diamonds : 1);
-            console.log(`🎁 [Gift Received] ${data.uniqueId || 'Anónimo'} -> "${data.giftName || 'Regalo'}" (💎${giftLogDiamonds} | groupCount:${data.groupCount || 1} | repeat:${data.repeatCount || 1} | end:${!!data.repeatEnd} | gid:${data.groupId || 0})`);
+            const giftLogType = data.giftType ?? data.gift?.gift_type ?? data.extendedGiftInfo?.type ?? found?.giftType ?? '?';
+            console.log(`🎁 [Gift Received] ${data.uniqueId || 'Anónimo'} -> "${data.giftName || 'Regalo'}" (💎${giftLogDiamonds} | type:${giftLogType} | groupCount:${data.groupCount || 1} | repeat:${data.repeatCount || 1} | end:${!!data.repeatEnd} | gid:${data.groupId || 0})`);
 
             if (typeof procesarRegaloTikTokFn === 'function') {
                 procesarRegaloTikTokFn(username, data);
